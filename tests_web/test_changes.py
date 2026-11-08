@@ -24,6 +24,7 @@ from web_api.server import WebService, create_app
 
 from tests_support.safety import require_isolated
 from tests_support.data import fixture
+from tests_support.lifecycle import prepare_line_removal
 
 class ChangesTests(unittest.TestCase):
     @classmethod
@@ -48,6 +49,8 @@ class ChangesTests(unittest.TestCase):
     def tearDown(self):
         try:
             for name, key in reversed(self.created):
+                if name == 'LINEA':
+                    prepare_line_removal(self.svc, key)
                 row = self.svc.get(name, key)
                 if row:
                     self.svc.delete(name, key, changes.version(row), actor='prueba:limpieza')

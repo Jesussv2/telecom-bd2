@@ -61,6 +61,7 @@ def run(svc,store,actor='programador'):
  return result
 
 def repair(svc,name,key,replacements,expected,actor,reason):
+ svc.write_allowed()
  if name not in REFERENCES or not replacements:raise BusinessError('Selecciona referencias válidas para corregir.')
  if not 10<=len(reason.strip())<=300:raise BusinessError('Explica el motivo de la corrección con entre 10 y 300 caracteres.')
  before=svc.get(name,key);changes.check(before,expected);after=copy.deepcopy(before)
@@ -72,12 +73,10 @@ def repair(svc,name,key,replacements,expected,actor,reason):
   for part in parts[:-1]:node=node[int(part)] if isinstance(node,list) else node[part]
   if isinstance(node,list):node[int(parts[-1])]=value
   else:node[parts[-1]]=value
- def nested(path):
-  item=after
-  for part in path.split('.'):item=item.get(part) if isinstance(item,dict) else None
-  return item
- values={path:nested(path) for path,spec in fields(name).items() if not spec.get('readonly') and nested(path) is not None}
+ # La reparación cambia solo referencias: no reconstruye ni normaliza el formulario.
+ # Conserva incluso grupos opcionales que contienen únicamente propiedades adicionales.
+ after.pop('_version',None)
  # El historial del motor conserva actor, valores y un identificador rastreable.
  operation=str(uuid.uuid4())
- svc.save(name,values,key,expected,actor,operation)
+ changes.mongo_write(svc,name,after,key,expected,actor,operation)
  return {'operation':operation,'collection':name,'key':key,'reason':reason.strip()}

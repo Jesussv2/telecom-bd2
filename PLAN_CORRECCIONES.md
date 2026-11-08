@@ -2,7 +2,7 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado actualizado: fases 0 y 1 verificadas el 7 de noviembre de 2026 (hora de Lima). H05 y H19 cerrados con evidencia; H03 continúa abierto por el respaldo de identidades. La fase 2 es el siguiente bloque de implementación.
+Estado actualizado: fases 0 y 1 verificadas; fase 2 en curso. H01, H02, H05 y H19 cerrados con evidencia el 7 de noviembre de 2026 (hora de Lima). H14 y H06 son los siguientes pendientes de la fase 2; H03 sigue abierto por el respaldo completo de identidades.
 
 La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
@@ -50,6 +50,8 @@ Trabajo:
 ## Fase 2. Integridad de datos y coexistencia con escritorio
 
 **Hallazgos:** H01, H02, H06 y H14. **Dependencia:** fase 1.
+
+Avance verificado: H01 y H02 corregidos. La edición y reparación de referencias conservan campos adicionales; las transiciones comerciales se validan con bloqueos compartidos. La comprobación final aprobó 83 pruebas por muestra, con 30 y 60 registros por entidad, más navegador. Detalles: [INTEGRIDAD_DE_DATOS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/INTEGRIDAD_DE_DATOS.md>). Evidencia: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_integridad/resumen.json>). H06 y H14 permanecen pendientes.
 
 Trabajo:
 
@@ -156,8 +158,8 @@ Trabajo:
 
 La casilla se marcará únicamente con evidencia de aceptación. Preparar un cambio o compilar no basta para cerrar un hallazgo.
 
-- [ ] H01 — Preservación de campos MongoDB — fase 2.
-- [ ] H02 — Reglas contrato/línea — fase 2.
+- [x] H01 — Preservación de campos MongoDB — fase 2; incluye edición, reparación y grupos opcionales con metadatos adicionales.
+- [x] H02 — Reglas contrato/línea — fase 2; altas, cambios de estado, reasignación, borrado y concurrencia verificados.
 - [ ] H03 — Respaldo y restauración completos — preparación en fases 0/1; cierre en fase 7.
 - [ ] H04 — Entrega sincronizada — fase 7.
 - [x] H05 — Pruebas aisladas y corregidas — fase 1; 53 web y 15 escritorio aprobadas en cada una de las dos muestras, más navegador.
@@ -182,4 +184,4 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 
 Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
 
-El bloque de fases 0 y 1 quedó verificado: recuperación inicial, historial y aislamiento de pruebas. El siguiente bloque de correcciones funcionales corresponde a H01 y H02, seguido de H14 y del aislamiento del escritorio. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.
+El bloque de fases 0 y 1 quedó verificado, seguido de las correcciones H01 y H02. El siguiente bloque de la fase 2 corresponde a H14 y al aislamiento del escritorio H06. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.

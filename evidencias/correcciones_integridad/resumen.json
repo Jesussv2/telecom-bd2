@@ -1,0 +1,41 @@
+{
+  "estado": "VERIFICADO",
+  "creado_utc": "2026-11-08T00:37:59.603220+00:00",
+  "corte_anterior": "083b638",
+  "hallazgos_cerrados": [
+    "H01",
+    "H02"
+  ],
+  "regresiones_nuevas": 15,
+  "validaciones": [
+    {
+      "por_entidad": 30,
+      "pruebas_aprobadas": {
+        "web": 68,
+        "escritorio": 15
+      },
+      "recorridos_navegador": 5,
+      "demostracion_sin_cambios": true,
+      "temporales_eliminados": true,
+      "evidencia": "evidencias\\pruebas_aisladas\\20261108T003539Z_eafc91"
+    },
+    {
+      "por_entidad": 60,
+      "pruebas_aprobadas": {
+        "web": 68,
+        "escritorio": 15
+      },
+      "recorridos_navegador": 5,
+      "demostracion_sin_cambios": true,
+      "temporales_eliminados": true,
+      "evidencia": "evidencias\\pruebas_aisladas\\20261108T003620Z_134e41"
+    }
+  ],
+  "total_ejecuciones_pruebas": 166,
+  "reproduccion_previa": "evidencias/pruebas_aisladas/20261108T002654Z_c7460c/web.log",
+  "esquemas_y_datos_demostracion_modificados": false,
+  "siguientes_hallazgos_fase2": [
+    "H14",
+    "H06"
+  ]
+}

@@ -14,15 +14,14 @@ from pymongo.write_concern import WriteConcern
 
 from app.metadata import fields
 from app.service import BusinessError, decode
+from app.errors import ConcurrentChange as Conflict
+from app.documents import updated_document
+from app import commercial
 from scripts.modelo_telecom import TABLES, COLLECTIONS
 from web_api import geography
 
 
 class VersionRequired(BusinessError):
-    pass
-
-
-class Conflict(BusinessError):
     pass
 
 
@@ -129,6 +128,7 @@ def save(svc, name, values, key=None, expected=None, actor='sistema', request_id
     if name not in TABLES:
         return mongo_write(svc, name, data, key, expected, actor, request_id)
     with svc.oracle() as conn, conn.cursor() as cur:
+        commercial.lock(cur, name, data, key)
         before = oracle_record(cur, name, key, lock=True) if key is not None else None
         if key is not None:
             check(before, expected)
@@ -159,7 +159,7 @@ def mongo_write(svc, name, data, key, expected, actor, request_id, deleting=Fals
         if deleting:
             collection.delete_one({'_id': oid}, session=session)
         elif key is not None:
-            collection.replace_one({'_id': oid}, data, session=session)
+            collection.replace_one({'_id': oid}, updated_document(name, before, data), session=session)
         else:
             collection.insert_one(data, session=session)
         # Captura lo realmente almacenado (BSON redondea fechas a milisegundos).
@@ -188,8 +188,11 @@ def delete(svc, name, key, expected=None, actor='sistema', request_id=None):
     if name not in TABLES:
         return mongo_write(svc, name, None, key, expected, actor, request_id, deleting=True)
     with svc.oracle() as conn, conn.cursor() as cur:
+        commercial.lock(cur, name, key=key)
         before = oracle_record(cur, name, key, lock=True)
         check(before, expected)
+        if name == 'LINEA':
+            commercial.ensure_line_can_leave(cur, key)
         primary = next(iter(fields(name)))
         if name in ('LINEA', 'ANTENA', 'EQUIPO', 'ESTACION_BASE', 'SOLICITUD_ATENCION'):
             for collection in COLLECTIONS:
@@ -207,6 +210,7 @@ def contract(svc, contract_values, line_values, actor, request_id):
         svc.validate(cur, 'CONTRATO', c)
         cid = svc._insert(cur, 'CONTRATO', c)
         line['id_contrato'] = cid
+        svc.validate(cur, 'LINEA', line)
         lid = svc._insert(cur, 'LINEA', line)
         for name, key in [('CONTRATO', cid), ('LINEA', lid)]:
             oracle_audit(cur, event(name, key, 'CREAR', None, oracle_record(cur, name, key), actor, request_id))

@@ -10,8 +10,9 @@ import oracledb
 from pymongo import MongoClient
 from app.metadata import fields, mongo_schema, LIMA
 from scripts.modelo_telecom import TABLES, COLLECTIONS
-
-class BusinessError(ValueError): pass
+from app.errors import BusinessError
+from app.documents import updated_document
+from app import commercial
 
 def user_message(exc):
     if isinstance(exc,(BusinessError,PermissionError)): return str(exc)
@@ -163,9 +164,7 @@ class Service:
             for field,spec in fields(name).items():
                 if spec.get('ref'):
                     table,pk=spec['ref']; self._exists(cur,table,pk,int(data[field]),name=='CONTRATO' and key is None)
-            if name=='CONTRATO' and data['estado']=='ACTIVO' and key is not None:
-                cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.LINEA WHERE id_contrato=:v',v=int(key))
-                if not cur.fetchone()[0]: raise BusinessError('Activa el contrato mediante el alta conjunta de contrato y línea.')
+            commercial.validate(cur,name,data,key)
             if name in ('ANTENA','EQUIPO') and key is not None:
                 field=next(iter(fields(name)))
                 if self.db.eventos_red.find_one({field:int(key),'id_estacion':{'$ne':data['id_estacion']}}):
@@ -193,6 +192,7 @@ class Service:
         self.write_allowed(); self.check_name(name); data=decode(name,values)
         if name=='CONTRATO' and key is None and data['estado']=='ACTIVO': raise BusinessError('Utiliza «Alta de contrato y línea» para crear un contrato activo.')
         with self.oracle() as conn, conn.cursor() as cur:
+            commercial.lock(cur,name,data,key)
             self.validate(cur,name,data,key)
             if name in TABLES:
                 if key is None: key=self._insert(cur,name,data)
@@ -205,18 +205,23 @@ class Service:
             oid=ObjectId(str(key)) if key else ObjectId()
             data['_id']=oid
             if key:
-                if not self.db[name].replace_one({'_id':oid},data).matched_count: raise BusinessError('El documento ya no existe. Actualiza el listado.')
+                before=self.db[name].find_one({'_id':oid})
+                if before is None: raise BusinessError('El documento ya no existe. Actualiza el listado.')
+                after=updated_document(name,before,data)
+                if not self.db[name].replace_one({'_id':oid},after).matched_count: raise BusinessError('El documento ya no existe. Actualiza el listado.')
             else: self.db[name].insert_one(data)
             return oid
     def delete(self,name,key):
         self.write_allowed(); self.check_name(name)
         if name in TABLES:
             pk=next(iter(fields(name)))
-            if name in ('LINEA','ANTENA','EQUIPO','ESTACION_BASE','SOLICITUD_ATENCION'):
-                for collection in COLLECTIONS:
-                    if self.db[collection].find_one({'$or':[{pk:int(key)},{'recursos.'+pk:int(key)}]}):
-                        raise BusinessError('Hay registros de monitoreo asociados. Conserva el registro y cambia su estado.')
             with self.oracle() as conn, conn.cursor() as cur:
+                commercial.lock(cur,name,key=key)
+                if name=='LINEA': commercial.ensure_line_can_leave(cur,key)
+                if name in ('LINEA','ANTENA','EQUIPO','ESTACION_BASE','SOLICITUD_ATENCION'):
+                    for collection in COLLECTIONS:
+                        if self.db[collection].find_one({'$or':[{pk:int(key)},{'recursos.'+pk:int(key)}]}):
+                            raise BusinessError('Hay registros de monitoreo asociados. Conserva el registro y cambia su estado.')
                 cur.execute(f'DELETE FROM {SCHEMA}.{name} WHERE {pk}=:v',v=int(key))
                 if cur.rowcount!=1: raise BusinessError('El registro ya no existe.')
                 conn.commit()
@@ -229,6 +234,7 @@ class Service:
             self.validate(cur,'CONTRATO',c)
             cid=self._insert(cur,'CONTRATO',c)
             l['id_contrato']=cid
+            self.validate(cur,'LINEA',l)
             lid=self._insert(cur,'LINEA',l)
             conn.commit()
             return cid,lid

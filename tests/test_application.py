@@ -21,6 +21,7 @@ def form(name,record):
 
 from tests_support.safety import require_isolated
 from tests_support.data import fixture
+from tests_support.lifecycle import prepare_line_removal
 
 class ApplicationTests(unittest.TestCase):
     def setUp(self):
@@ -30,7 +31,9 @@ class ApplicationTests(unittest.TestCase):
     def tearDown(self):
         try:
             for name,key in reversed(self.mongo_records): self.service.delete(name,key)
-            for name,key in reversed(self.oracle_records): self.service.delete(name,key)
+            for name,key in reversed(self.oracle_records):
+                if name=='LINEA': prepare_line_removal(self.service,key)
+                self.service.delete(name,key)
         finally: self.service.close()
     def create(self,name,values):
         key=self.service.save(name,values); self.oracle_records.append((name,key)); return key
@@ -43,6 +46,7 @@ class ApplicationTests(unittest.TestCase):
             for key,spec in fields(name).items():
                 if spec.get('ref'): values[key]=ids[spec['ref'][0]]
             if name=='CONTRATO': values['estado']='SUSPENDIDO'
+            if name=='LINEA': values['estado']='SUSPENDIDA'
             key=self.create(name,form(name,values)); ids[name]=key
             pk=next(iter(fields(name)))
             actual=next(r for r in self.service.list(name,str(key)) if r[pk]==key)
@@ -74,7 +78,9 @@ class ApplicationTests(unittest.TestCase):
             name,key=self.mongo_records[-1]; self.service.delete(name,key); self.mongo_records.pop()
             self.assertIsNone(self.service.db[name].find_one({'_id':key}))
         while self.oracle_records:
-            name,key=self.oracle_records[-1]; self.service.delete(name,key); self.oracle_records.pop()
+            name,key=self.oracle_records[-1]
+            if name=='LINEA': prepare_line_removal(self.service,key)
+            self.service.delete(name,key); self.oracle_records.pop()
             pk=next(iter(fields(name)))
             self.assertFalse(any(r[pk]==key for r in self.service.list(name,str(key))))
     def test_contract_atomicity_and_missing_reference(self):

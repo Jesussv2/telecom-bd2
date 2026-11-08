@@ -24,6 +24,7 @@ def form(name,row):
 
 from tests_support.safety import require_isolated
 from tests_support.data import fixture
+from tests_support.lifecycle import prepare_line_removal
 
 class WebTests(unittest.TestCase):
     @classmethod
@@ -46,7 +47,9 @@ class WebTests(unittest.TestCase):
         self.mobile=f'{910000000+self.numeric:09d}'
     def tearDown(self):
         try:
-            for name,key in reversed(self.created): self.services['operator'].delete(name,key,expected=version(self.services['operator'].get(name,key)),actor='prueba:limpieza')
+            for name,key in reversed(self.created):
+                if name=='LINEA': prepare_line_removal(self.services['operator'],key)
+                self.services['operator'].delete(name,key,expected=version(self.services['operator'].get(name,key)),actor='prueba:limpieza')
             self.assertEqual(self.services['operator'].overview(),self.baseline)
         finally: self.client.close()
     def login(self,username='operador'):
@@ -113,6 +116,7 @@ class WebTests(unittest.TestCase):
             for key,spec in fields(name).items():
                 if spec.get('ref'): values[key]=ids[spec['ref'][0]]
             if name=='CONTRATO': values['estado']='SUSPENDIDO'
+            if name=='LINEA': values['estado']='SUSPENDIDA'
             ids[name]=self.create(name,form(name,values))
         for name,records in docs.items():
             record=dict(records[0]); record.pop('_id')
