@@ -96,7 +96,7 @@ class ReportsTests(unittest.TestCase):
         selected=[row for row in docs['consumos_servicio'] if row['fecha'].astimezone(LIMA).strftime('%Y-%m')=='2026-10']
         expected={unit:sum(row['cantidad'] for row in selected if row['unidad']==unit) for unit in {row['unidad'] for row in selected}}
         data=self.get('/api/reports/consumos',month='2026-10');self.assertEqual(data['total'],len(selected))
-        self.assertEqual({r['unit']:r['value'] for r in data['summary']},expected)
+        self.assertEqual({r['unit']:Decimal(str(r['value'])) for r in data['summary']},expected)
         self.assertEqual(self.get('/api/reports/consumos',month='2026-09')['total'],0)
         self.assertEqual(self.get('/api/reports/solicitudes')['total'],sum(row[6] in ('ABIERTA','EN_PROCESO') for row in rows['SOLICITUD_ATENCION']))
         self.assertEqual(self.get('/api/reports/solicitudes',state='CERRADA')['total'],sum(row[6]=='CERRADA' for row in rows['SOLICITUD_ATENCION']))

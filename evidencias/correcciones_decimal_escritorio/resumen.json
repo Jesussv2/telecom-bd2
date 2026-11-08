@@ -1,0 +1,56 @@
+{
+  "estado": "VERIFICADO",
+  "creado_utc": "2026-11-08T01:15:29.256766+00:00",
+  "hallazgos_cerrados": [
+    "H14",
+    "H06"
+  ],
+  "fase_2_completa": true,
+  "corte_anterior": "34dbe31",
+  "validaciones": [
+    {
+      "muestra_por_entidad": 30,
+      "pruebas_aprobadas": {
+        "web": 73,
+        "escritorio": 21
+      },
+      "recorridos_navegador": 6,
+      "origen_sin_cambios": true,
+      "temporales_eliminados": true,
+      "evidencia": "evidencias\\pruebas_aisladas\\20261108T011048Z_bddf63"
+    },
+    {
+      "muestra_por_entidad": 60,
+      "pruebas_aprobadas": {
+        "web": 73,
+        "escritorio": 21
+      },
+      "recorridos_navegador": 6,
+      "origen_sin_cambios": true,
+      "temporales_eliminados": true,
+      "evidencia": "evidencias\\pruebas_aisladas\\20261108T011126Z_31d117"
+    }
+  ],
+  "ejecuciones_pruebas": 188,
+  "comparacion": {
+    "registros": 900,
+    "origen_sin_cambios": true,
+    "evidencia": "evidencias\\comparacion_escritorio\\187f6dddc406",
+    "oracle": "BD2_D_675804173C60_B",
+    "mongodb": "telecom_desktop_675804173c60",
+    "perfil_privado_incluido": false,
+    "roles_probados": [
+      "operator",
+      "reader"
+    ],
+    "widgets_tk_probados": true,
+    "archivos_originales_verificados": 13
+  },
+  "precision_exportada": {
+    "csv_sha256": "db6c24ec3fdeed934c6e1ade3db8393bdafc960ee8fe99235100a92042369537",
+    "pdf_sha256": "3c040cad0054093c0dc3a7da71f859240e0007abc269555398d141c2b073e712",
+    "digitos_verificados": 34
+  },
+  "observacion_operativa": "Se observó un rechazo transitorio DPY-6000/ORA-12516 durante una ejecución intensiva. Se añadió reutilización acotada de conexiones de escritorio; la validación final pasó. La consulta posterior registró un máximo de 97 procesos frente al límite 200; no se acreditó saturación del límite global.",
+  "siguiente_fase": 3
+}

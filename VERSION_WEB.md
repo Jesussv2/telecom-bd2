@@ -6,7 +6,7 @@ Actualización del 4 de noviembre: la versión 2 incorpora cuentas individuales,
 
 Los desplegables de formularios, filtros, reportes, auditoría, permisos y UBIGEO comparten estilo, foco visible y selección por teclado. Los catálogos de más de siete opciones incluyen búsqueda local sin distinguir tildes; las referencias comerciales conservan su búsqueda en el servidor. Los menús se muestran mediante portales para evitar recortes dentro de paneles o diálogos. `evidencias/selectores/resultado.json` contiene la verificación de siete escenarios Chrome, incluidos campos dependientes y móvil.
 
-La segunda interfaz está implementada en React y TypeScript, con Vite, Tailwind CSS y componentes de shadcn/ui. FastAPI atiende las operaciones y reutiliza `app/service.py`, `app/metadata.py` y `app/presentation.py`. Los archivos de la aplicación de escritorio y sus accesos originales se conservaron sin cambios.
+La segunda interfaz está implementada en React y TypeScript, con Vite, Tailwind CSS y componentes de shadcn/ui. FastAPI atiende las operaciones y reutiliza `app/service.py`, `app/metadata.py` y `app/presentation.py`. La versión original de escritorio está archivada y verificada; la versión activa incorpora las correcciones compartidas y usa un entorno independiente de comparación.
 
 ## Abrir y comparar
 
@@ -15,15 +15,15 @@ La segunda interfaz está implementada en React y TypeScript, con Vite, Tailwind
 3. Abre **Abrir-Aplicacion.cmd** para la versión de escritorio, o **Abrir-Consulta.cmd** para usarla con permisos de lectura.
 4. En ambas interfaces compara el resumen, Clientes, solicitudes, reportes de incidencias y el expediente de una misma línea. En la web también encontrarás **Comparar versiones** en el menú lateral.
 
-Ambas aplicaciones utilizan **las mismas bases y registros**. Un cambio guardado desde una se refleja en la otra al actualizar la consulta. Utiliza el rol `consulta` para una comparación sin modificaciones. No se creó una segunda copia de los datos.
+La web y el escritorio utilizan **destinos separados**. El escritorio parte de una copia certificada de la muestra y sus cambios permanecen allí; no se reflejan en la web. `Preparar-Comparacion.cmd` comprueba o prepara el perfil cifrado. Consulta `COMPARACION_ESCRITORIO.md` para renovar la copia sin sobrescribir el origen ni copias anteriores.
 
 Las muestras están adaptadas al contexto peruano: DNI/RUC de demostración, celulares, distritos y ciudades de Perú, planes en soles e incidencias de esas zonas. Consulta `DATOS_PERU.md`. Actualiza la vista para consultar los datos nuevos; las credenciales se mantienen.
 
-La web incorpora validación de documentos, celulares y correos, errores por campo, protección frente a duplicados de documento/línea y selectores con búsqueda. Consulta `FORMULARIOS_WEB.md` para conocer los formatos admitidos y las pruebas. Estas mejoras conservan intacta la versión de escritorio para la comparación.
+La web incorpora validación de documentos, celulares y correos, errores por campo, protección frente a duplicados de documento/línea y selectores con búsqueda. Consulta `FORMULARIOS_WEB.md` para conocer los formatos admitidos y las pruebas. La versión original se conserva en archivo y el escritorio sigue disponible para comparación.
 
 También dispone de ubicaciones con departamento/provincia/distrito vinculados y del apartado **Reportes**, con filtros por mes y zona según el tipo de consulta y descargas CSV/PDF. Consulta `UBICACIONES_Y_REPORTES.md` para conocer los criterios de cada reporte.
 
-La web añade **Historial de cambios**, con usuario, fecha y valores antes/después, y rechaza ediciones o eliminaciones basadas en una versión antigua. El historial se guarda en la misma transacción que el cambio. Consulta `AUDITORIA_Y_CONCURRENCIA.md` para el alcance, las pruebas y la configuración transaccional de MongoDB. Estas garantías corresponden a las escrituras web; escritorio mantiene su comportamiento original.
+La web añade **Historial de cambios**, con usuario, fecha y valores antes/después, y rechaza ediciones o eliminaciones basadas en una versión antigua. El historial se guarda en la misma transacción que el cambio. Consulta `AUDITORIA_Y_CONCURRENCIA.md` para el alcance, las pruebas y la configuración transaccional de MongoDB. Estas garantías corresponden a las escrituras web; el escritorio realiza sus operaciones en una copia independiente con cuentas propias.
 
 Cerrar la pestaña no detiene el servidor local. **Detener-Web.cmd** cierra únicamente el servidor web iniciado por este proyecto; conserva las bases y la aplicación de escritorio. Al volver a ejecutar Abrir-Web.cmd se inicia otra vez.
 

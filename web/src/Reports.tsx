@@ -6,10 +6,11 @@ import {Button} from '@/components/ui/button';
 import {api,ApiError,human,lima,type Json} from './api';
 import {GeoPicker,geoPrefix,emptyGeo,type GeoSelection} from './Geography';
 import ReferenceSelect from './ReferenceSelect';
+import {exactNumber} from './numbers';
 
 type Options=Record<string,{title:string;states:string[];default:string;geography:boolean}>;
 type Report={kind:string;title:string;columns:{key:string;label:string}[];rows:Record<string,Json>[];total:number;summary:{label:string;value:string|number;unit?:string}[];groups:{label:string;value:number}[];description:string;filters:{month:string;state:string;geo:string;station:number|null};generated_at:string};
-function metric(value:string|number,unit?:string){return unit==='PEN'?new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(Number(value)):new Intl.NumberFormat('es-PE',{maximumFractionDigits:2}).format(Number(value))+(unit?' '+unit:'')}
+function metric(value:string|number,unit?:string){return unit==='PEN'?new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(Number(value)):exactNumber(value)+(unit?' '+unit:'')}
 function cell(key:string,value:Json){if(value===null||value===undefined)return '—';if(key==='fecha')return lima(String(value));if(key==='monto')return metric(String(value),'PEN');if(['estado','medio','servicio','tipo','severidad','prioridad','categoria'].includes(key))return human(value);return String(value)}
 function message(error:unknown){return error instanceof ApiError&&Object.keys(error.errors).length?Object.values(error.errors).join(' '):error instanceof TypeError?'No se pudo conectar con el servidor local. Abre Abrir-Web.cmd y vuelve a intentarlo.':(error as Error).message}
 

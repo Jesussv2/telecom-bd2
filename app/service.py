@@ -3,6 +3,7 @@ from app.database import BUSINESS_SCHEMA as SCHEMA
 import json
 import math
 import os
+import threading
 from datetime import datetime, timezone
 from decimal import Decimal
 from bson import ObjectId
@@ -13,6 +14,7 @@ from scripts.modelo_telecom import TABLES, COLLECTIONS
 from app.errors import BusinessError
 from app.documents import updated_document
 from app import commercial
+from app.numbers import bson_decimal, decimal_value
 
 def user_message(exc):
     if isinstance(exc,(BusinessError,PermissionError)): return str(exc)
@@ -37,9 +39,21 @@ def parse_date(value,date_only=False,oracle=False):
 
 def convert_nested(value,spec):
     kind=spec.get('bsonType')
+    if isinstance(value,float) and not math.isfinite(value): raise ValueError()
+    if isinstance(value,dict) and set(value)=={'$numberDecimal'}: return bson_decimal(value)
+    if isinstance(value,dict) and set(value)=={'$numberLong'}:
+        number=int(value['$numberLong'])
+        if not -9223372036854775808<=number<=9223372036854775807: raise ValueError()
+        return number
+    if isinstance(value,dict) and set(value)=={'$numberDouble'}:
+        number=float(value['$numberDouble'])
+        if not math.isfinite(number): raise ValueError()
+        return number
+    if isinstance(kind,list) and 'decimal' in kind: return bson_decimal(value)
+    if isinstance(value,Decimal): return bson_decimal(value)
     if kind=='date': return value if isinstance(value,datetime) else parse_date(value)
-    if kind=='array' and isinstance(value,list): return [convert_nested(v,spec['items']) for v in value]
-    if kind=='object' and isinstance(value,dict):
+    if isinstance(value,list): return [convert_nested(v,spec.get('items',{})) for v in value]
+    if isinstance(value,dict):
         return {k:convert_nested(v,spec.get('properties',{}).get(k,{})) for k,v in value.items()}
     return value
 
@@ -56,15 +70,18 @@ def decode(name,values):
         kind=spec['kind']
         try:
             if kind=='number':
-                value=Decimal(str(value))
+                value=decimal_value(value)
                 if not value.is_finite(): raise ValueError()
                 if spec['integer']:
                     if value!=value.to_integral_value(): raise ValueError()
                     value=int(value)
-                elif name not in TABLES: value=float(value)
+                elif name=='consumos_servicio' and path=='cantidad' and values.get('servicio')=='SMS':
+                    if value!=value.to_integral_value() or not 0<=value<=9223372036854775807: raise ValueError()
+                    value=int(value)
+                elif name not in TABLES: value=bson_decimal(value)
             elif kind in ('date','timestamp'):
                 value=parse_date(value,kind=='date',name in TABLES)
-            elif kind=='json': value=convert_nested(json.loads(value) if isinstance(value,str) else value,spec['spec'])
+            elif kind=='json': value=convert_nested(json.loads(value,parse_float=Decimal) if isinstance(value,str) else value,spec['spec'])
         except (ValueError,TypeError,ArithmeticError):
             raise BusinessError('Valor inválido en '+path+'. Revisa el formato indicado.') from None
         if spec.get('enum') and value not in spec['enum']: raise BusinessError('Selecciona un valor permitido para '+path+'.')
@@ -82,9 +99,19 @@ class Service:
         self.oracle_user=os.environ['ORACLE_USER']; self.oracle_password=os.environ['ORACLE_PASSWORD']; self.dsn=os.environ['ORACLE_DSN']
         self.mongo=MongoClient(host=os.environ['MONGO_HOST'],port=int(os.environ['MONGO_PORT']),username=os.environ['MONGO_USER'],password=os.environ['MONGO_PASSWORD'],authSource=os.environ['MONGO_AUTH_SOURCE'],serverSelectionTimeoutMS=5000,connectTimeoutMS=5000,socketTimeoutMS=10000,tz_aware=True)
         self.db=self.mongo[os.environ['MONGO_DB']]
-    def close(self): self.mongo.close()
+        self.pool=None;self._pool_lock=threading.Lock();self._closed=False
+    def close(self):
+        self.mongo.close()
+        with self._pool_lock:
+            if self._closed:return
+            self._closed=True
+            if self.pool is not None:self.pool.close(force=True)
     def oracle(self):
-        conn=oracledb.connect(user=self.oracle_user,password=self.oracle_password,dsn=self.dsn,tcp_connect_timeout=5)
+        with self._pool_lock:
+            if self._closed:raise RuntimeError('El servicio ya está cerrado.')
+            if self.pool is None:
+                self.pool=oracledb.create_pool(user=self.oracle_user,password=self.oracle_password,dsn=self.dsn,min=1,max=4,increment=1,getmode=oracledb.POOL_GETMODE_TIMEDWAIT,wait_timeout=5000,tcp_connect_timeout=5)
+        conn=self.pool.acquire()
         conn.call_timeout=10000
         return conn
     def write_allowed(self):
@@ -251,4 +278,4 @@ class Service:
             row=cur.fetchone()
             if not row: raise BusinessError('La línea no existe.')
             cur.execute(f'SELECT id_solicitud,codigo,estado FROM {SCHEMA}.SOLICITUD_ATENCION WHERE id_linea=:v',v=int(line_id)); requests=cur.fetchall()
-        return {'cliente':row[0],'linea':row[1],'plan':row[2],'precio_pactado':row[3],'estado':row[4], 'consumo_por_servicio':list(self.db.consumos_servicio.aggregate([{'$match':{'id_linea':int(line_id)}},{'$group':{'_id':{'servicio':'$servicio','unidad':'$unidad'},'total':{'$sum':'$cantidad'}}}])), 'conexiones':list(self.db.registros_conexion.find({'id_linea':int(line_id)}).sort('inicio',-1).limit(20)), 'solicitudes':[dict(zip(['id','codigo','estado'],r)) for r in requests], 'informes':list(self.db.reportes_incidencia.find({'id_solicitud':{'$in':[int(r[0]) for r in requests]}}).sort('fecha',-1).limit(20))}
+        return {'cliente':row[0],'linea':row[1],'plan':row[2],'precio_pactado':row[3],'estado':row[4], 'consumo_por_servicio':list(self.db.consumos_servicio.aggregate([{'$match':{'id_linea':int(line_id)}},{'$group':{'_id':{'servicio':'$servicio','unidad':'$unidad'},'total':{'$sum':{'$toDecimal':'$cantidad'}}}}])), 'conexiones':list(self.db.registros_conexion.find({'id_linea':int(line_id)}).sort('inicio',-1).limit(20)), 'solicitudes':[dict(zip(['id','codigo','estado'],r)) for r in requests], 'informes':list(self.db.reportes_incidencia.find({'id_solicitud':{'$in':[int(r[0]) for r in requests]}}).sort('fecha',-1).limit(20))}

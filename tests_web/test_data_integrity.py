@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from app.database import BUSINESS_SCHEMA as SCHEMA
 from app.metadata import fields
 from app.service import BusinessError, Service
+from app.numbers import decimal_value
 from tests_support.data import fixture
 from tests_support.lifecycle import prepare_line_removal
 from tests_support.safety import require_isolated
@@ -97,7 +98,7 @@ class DataIntegrityTests(unittest.TestCase):
                 after = self.svc.db.mediciones_senal.find_one({'_id':key})
                 self.assertEqual(after['external_metadata'], {'sensor':'RG','nested':[1,2]})
                 self.assertEqual(after['metricas']['calibracion'], {'fuente':'laboratorio'})
-                self.assertEqual(after['metricas']['sinr_db'], 19.5)
+                self.assertEqual(decimal_value(after['metricas']['sinr_db']), 19.5)
                 if writer == 'web':
                     audit = self.svc.db.auditoria_web.find_one({'entidad':'mediciones_senal','registro':str(key)})
                     self.assertEqual(audit['antes']['external_metadata'], audit['despues']['external_metadata'])

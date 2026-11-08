@@ -2,6 +2,8 @@
 import re
 from decimal import Decimal,InvalidOperation
 from app.metadata import fields
+from scripts.modelo_telecom import TABLES
+from app.numbers import decimal_value,bson_decimal
 
 DOCUMENT_LENGTHS={'DNI':8,'CE':9,'RUC':11}
 INPUT_RULES={
@@ -57,9 +59,11 @@ def validate_form(name,values,scope=None):
         if spec['kind']=='number':
             try:
                 if isinstance(value,bool): raise ValueError()
-                number=Decimal(str(value))
+                number=decimal_value(value)
                 if not number.is_finite() or (spec.get('integer') and number!=number.to_integral_value()): raise ValueError()
-            except (ValueError,InvalidOperation): errors[path]='Escribe un número válido.'
+                if name not in TABLES and not spec.get('integer'): bson_decimal(number)
+                if name=='consumos_servicio' and path=='cantidad' and cleaned.get('servicio')=='SMS' and (number!=number.to_integral_value() or not 0<=number<=9223372036854775807): raise ValueError()
+            except (ValueError,ArithmeticError): errors[path]='Escribe un número finito representable exactamente; para SMS usa un entero válido.'
         rule=INPUT_RULES.get(name,{}).get(path,{}).get('format')
         try:
             if rule=='documento_peru':

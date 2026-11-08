@@ -16,7 +16,7 @@ El contrato de actualización es explícito:
 - Los objetos JSON libres, como `contexto` y `detalle`, se reemplazan por el valor enviado: el usuario puede quitar propiedades al editar ese objeto completo.
 - Los campos adicionales ajenos al formulario no se editan ni se eliminan por enviar parámetros desconocidos al formulario.
 
-MongoDB conserva escritura y auditoría dentro de la misma transacción de la web. Un fallo al guardar la auditoría revierte la edición. El servicio de escritorio reutiliza la composición de documentos; su auditoría personal y su aislamiento operativo siguen formando parte de H06, pendiente.
+MongoDB conserva escritura y auditoría dentro de la misma transacción de la web. Un fallo al guardar la auditoría revierte la edición. El servicio de escritorio reutiliza la composición de documentos y ahora opera sobre una copia independiente de comparación, solución aplicada a H06. La auditoría personal de la aplicación principal corresponde a la web.
 
 ## Reglas de contratos y líneas
 
@@ -51,4 +51,4 @@ La verificación completa se ejecuta con:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1
 ```
 
-El resultado y los conteos finales de este bloque se registran en `evidencias/correcciones_integridad/resumen.json`. H14 (tipos BSON/Decimal128) y H06 (escritorio sobre datos de comparación) permanecen como los siguientes pendientes de la fase 2.
+El resultado de H01/H02 se registra en `evidencias/correcciones_integridad/resumen.json`. H14 y H06 se cerraron después, con su verificación en `evidencias/correcciones_decimal_escritorio/resumen.json`; sus detalles están en `NUMEROS_EXACTOS.md` y `COMPARACION_ESCRITORIO.md`.

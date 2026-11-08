@@ -3,6 +3,7 @@ from app.database import BUSINESS_SCHEMA as SCHEMA
 import re
 from datetime import datetime,timezone
 from decimal import Decimal
+from app.numbers import exact_total
 from app.metadata import LIMA,fields
 from web_api.validation import FormValidationError
 from web_api.geography import station_ids,decorate,validate_filter,by_code
@@ -62,11 +63,14 @@ def build(svc,kind,month='',state=None,geo='',station=None):
         summary=[{'label':label,'value':sum(r['estado']==code for r in rows)} for code,label in [('ABIERTA','Abiertas'),('EN_PROCESO','En proceso'),('CERRADA','Cerradas')]]
     elif kind=='consumos':
         condition={'fecha':{'$gte':start,'$lt':end}} if start else {}
-        grouped=list(svc.db.consumos_servicio.aggregate([{'$match':condition},{'$group':{'_id':{'id_linea':'$id_linea','servicio':'$servicio','unidad':'$unidad'},'cantidad':{'$sum':'$cantidad'}}},{'$sort':{'_id.id_linea':1,'_id.servicio':1}},{'$limit':MAX_ROWS+1}]))
+        grouped=list(svc.db.consumos_servicio.aggregate([{'$match':condition},{'$group':{'_id':{'id_linea':'$id_linea','servicio':'$servicio','unidad':'$unidad'},'cantidad':{'$sum':{'$toDecimal':'$cantidad'}}}},{'$sort':{'_id.id_linea':1,'_id.servicio':1}},{'$limit':MAX_ROWS+1}]))
         lines=selected_rows(svc,f'SELECT l.id_linea,l.numero AS linea,c.nombre AS cliente FROM {SCHEMA}.LINEA l JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente','l.id_linea',[r['_id']['id_linea'] for r in grouped])
         lookup={r['id_linea']:r for r in lines}
         rows=[dict(linea=lookup.get(r['_id']['id_linea'],{}).get('linea','Referencia no disponible'),cliente=lookup.get(r['_id']['id_linea'],{}).get('cliente','Referencia no disponible'),servicio=r['_id']['servicio'],unidad=r['_id']['unidad'],cantidad=r['cantidad']) for r in grouped]
-        summary=[{'label':label,'value':sum(r['cantidad'] for r in rows if r['servicio']==service),'unit':unit} for service,label,unit in [('DATOS','Datos consumidos','MB'),('VOZ','Llamadas consumidas','MIN'),('SMS','Mensajes consumidos','SMS')]]
+        try:
+            summary=[{'label':label,'value':exact_total(r['cantidad'] for r in rows if r['servicio']==service),'unit':unit} for service,label,unit in [('DATOS','Datos consumidos','MB'),('VOZ','Llamadas consumidas','MIN'),('SMS','Mensajes consumidos','SMS')]]
+        except (ValueError,ArithmeticError):
+            raise FormValidationError({'filters':'El consumo contiene valores no finitos o un total fuera de rango. Revisa los registros o acota los filtros.'}) from None
     else:
         condition={'fecha':{'$gte':start,'$lt':end}} if start else {}
         if state: condition['tipo']=state

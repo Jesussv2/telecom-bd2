@@ -1,6 +1,6 @@
 # Aplicación de operaciones de telecomunicaciones
 
-Versión UI/UX 2, 3 de noviembre de 2026. Interfaz de escritorio en Python/Tkinter conectada a las bases locales Oracle y MongoDB del proyecto.
+Interfaz de escritorio en Python/Tkinter conectada a una copia local independiente de Oracle y MongoDB para comparación. La web conserva los datos operativos. La versión original de escritorio está archivada y verificada; la versión activa incorpora las correcciones de integridad compartidas.
 
 ## Abrir y utilizar
 
@@ -9,7 +9,7 @@ Versión UI/UX 2, 3 de noviembre de 2026. Interfaz de escritorio en Python/Tkint
 - La aplicación usa las credenciales cifradas del usuario de Windows. No se escriben contraseñas en el código fuente.
 - Cerrar la aplicación no apaga los motores. Para terminar la sesión de trabajo, usar `Detener-Entorno.cmd` después de cerrar las ventanas de la aplicación.
 
-Las bases y las cuentas de esta máquina ya están preparadas. Para reconstruir los permisos Oracle, ejecutar `scripts/Preparar-Aplicacion.ps1` desde PowerShell; crea las cuentas de aplicación y lectura si faltan y asigna sus permisos, conservando las claves ya generadas.
+Las bases y las cuentas de comparación de esta máquina están preparadas. Para comprobar o preparar el perfil, ejecutar `Preparar-Comparacion.cmd`; reutiliza una copia existente y no descarta sus cambios. `Preparar-Comparacion.cmd -NuevaCopia` crea otro destino y conserva el anterior. Requiere un respaldo nativo certificado cuyos datos coincidan con el origen; si han cambiado, ejecutar primero `Respaldar-Y-Probar.cmd`. Los cambios del escritorio no se sincronizan con la web. Consulta `COMPARACION_ESCRITORIO.md`.
 
 ## Áreas y operaciones
 

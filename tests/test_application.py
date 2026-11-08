@@ -8,6 +8,7 @@ import oracledb
 from app.service import Service, BusinessError
 from app.metadata import fields
 from app.ui import nested, json_default
+from app.numbers import decimal_value
 from scripts.modelo_telecom import TABLES, COLLECTIONS, fixture
 
 def form(name,record):
@@ -67,7 +68,8 @@ class ApplicationTests(unittest.TestCase):
             updates={'consumos_servicio':('cantidad',77),'mediciones_senal':('metricas.sinr_db',20),'registros_conexion':('motivo','Revisión'),'eventos_red':('descripcion','Evento editado'),'logs_tecnicos':('mensaje','Log editado'),'reportes_incidencia':('diagnostico','Diagnóstico editado')}
             values=form(name,self.service.db[name].find_one({'_id':key})); field,value=updates[name]; values[field]=value
             self.service.save(name,values,key)
-            self.assertEqual(nested(self.service.db[name].find_one({'_id':key}),field),value)
+            actual=nested(self.service.db[name].find_one({'_id':key}),field)
+            self.assertEqual(decimal_value(actual),decimal_value(value)) if isinstance(value,(int,float)) else self.assertEqual(actual,value)
         with self.assertRaises(BusinessError): self.service.delete('LINEA',ids['LINEA'])
         with self.assertRaises(BusinessError): self.service.save('eventos_red',dict(form('eventos_red',docs['eventos_red'][0]),id_antena=999999))
         dossier=self.service.dossier(ids['LINEA'])

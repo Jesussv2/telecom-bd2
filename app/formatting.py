@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timezone
 from decimal import Decimal
 from app.metadata import LIMA, present
+from bson.decimal128 import Decimal128
 
 def nested(data,path):
     for key in path.split('.'):
@@ -12,7 +13,8 @@ def nested(data,path):
 def json_default(value):
     if isinstance(value,datetime):
         return (value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value).astimezone(LIMA).isoformat()
-    if isinstance(value,Decimal): return float(value)
+    if isinstance(value,Decimal128): return {'$numberDecimal':str(value)}
+    if isinstance(value,Decimal): return str(value)
     return str(value)
 
 def display_value(path,value):

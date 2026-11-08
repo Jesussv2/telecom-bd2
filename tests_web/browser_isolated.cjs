@@ -24,7 +24,8 @@ const folder = process.env.BD2_TEST_EVIDENCE;
   async function api(route, method='GET', values) {
     return page.evaluate(async ({route,method,values}) => {
       const me = await fetch('/api/auth/me').then(r => r.json());
-      const response = await fetch('/api'+route, {method, headers:{'content-type':'application/json','x-csrf-token':me.csrf}, body:values === undefined ? undefined : JSON.stringify(values)});
+      const current = ['PUT','DELETE'].includes(method) ? await fetch('/api'+route).then(r=>r.json()) : null;
+      const response = await fetch('/api'+route, {method, headers:{'content-type':'application/json','x-csrf-token':me.csrf,...(current?{'If-Match':current._version}:{})}, body:values === undefined ? undefined : JSON.stringify(values)});
       return {status:response.status,body:await response.json()};
     },{route,method,values});
   }
@@ -71,6 +72,27 @@ const folder = process.env.BD2_TEST_EVIDENCE;
     await page.getByRole('dialog').waitFor({state:'hidden'});
     assert.equal((await api('/entities/CLIENTE/'+key)).status,404);
     checks.push('Validación obligatoria y CRUD de cliente desde la interfaz');
+    const decimal='0.1234567890123456789012345678901234',edited='0.1234567890123456789012345678901235';
+    const origin='DEC-'+Date.now();
+    const createdDecimal=await api('/entities/consumos_servicio','POST',{values:{id_linea:1,fecha:'2099-01-10T12:00:00Z',servicio:'DATOS',cantidad:decimal,unidad:'MB',origen:origin,detalle:{}}});
+    assert.equal(createdDecimal.status,201);
+    const decimalKey=createdDecimal.body.id;
+    await route('/module/consumos_servicio');
+    await page.locator('main input[placeholder]').first().fill(origin);
+    await page.locator('main input[placeholder]').first().press('Enter');
+    await page.getByRole('button',{name:'Editar '+decimalKey,exact:true}).click();
+    await page.getByRole('dialog').locator('#field-cantidad').fill(edited);
+    await page.getByRole('button',{name:'Guardar cambios',exact:true}).click();
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    assert.equal((await api('/entities/consumos_servicio/'+decimalKey)).body.cantidad,edited);
+    await route('/reports');
+    await Promise.all([page.waitForResponse(r=>r.url().includes('/api/reports/consumos?')&&r.status()===200),
+      page.locator('.module-tabs').getByRole('button',{name:'Consumo de servicios',exact:true}).click()]);
+    await Promise.all([page.waitForResponse(r=>r.url().includes('/api/reports/consumos?')&&r.url().includes('2099-01')&&r.status()===200),
+      page.locator('#report-month').fill('2099-01')]);
+    await page.locator('.report-metrics strong').filter({hasText:edited}).waitFor();
+    assert.equal((await api('/entities/consumos_servicio/'+decimalKey,'DELETE')).status,200);
+    checks.push('Edición y visualización decimal de 34 cifras sin redondeo');
     await route('/reports');
     await page.screenshot({path:path.join(folder,'reportes.png'),fullPage:true});
     await page.setViewportSize({width:390,height:844});

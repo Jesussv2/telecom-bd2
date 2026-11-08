@@ -2,7 +2,7 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado actualizado: fases 0 y 1 verificadas; fase 2 en curso. H01, H02, H05 y H19 cerrados con evidencia el 7 de noviembre de 2026 (hora de Lima). H14 y H06 son los siguientes pendientes de la fase 2; H03 sigue abierto por el respaldo completo de identidades.
+Estado actualizado: fases 0, 1 y 2 verificadas el 7 de noviembre de 2026 (hora de Lima). H01, H02, H05, H06, H14 y H19 cerrados con evidencia. El siguiente bloque es la fase 3: identidad, contraseñas y registro de accesos. H03 sigue abierto por el respaldo operativo completo de identidades.
 
 La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
@@ -51,7 +51,7 @@ Trabajo:
 
 **Hallazgos:** H01, H02, H06 y H14. **Dependencia:** fase 1.
 
-Avance verificado: H01 y H02 corregidos. La edición y reparación de referencias conservan campos adicionales; las transiciones comerciales se validan con bloqueos compartidos. La comprobación final aprobó 83 pruebas por muestra, con 30 y 60 registros por entidad, más navegador. Detalles: [INTEGRIDAD_DE_DATOS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/INTEGRIDAD_DE_DATOS.md>). Evidencia: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_integridad/resumen.json>). H06 y H14 permanecen pendientes.
+Fase cerrada: H01 y H02 conservaron documentos y protegieron transiciones. H14 añadió decimales exactos y H06 separó el escritorio sobre una copia de 900 registros con cuentas propias. La comprobación final aprobó 94 pruebas por muestra, con 30 y 60 registros por entidad, y seis recorridos de navegador en cada muestra; también se probaron ambos roles y los widgets del escritorio real. El origen permaneció sin cambios. Detalles: [INTEGRIDAD_DE_DATOS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/INTEGRIDAD_DE_DATOS.md>), [NUMEROS_EXACTOS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/NUMEROS_EXACTOS.md>) y [COMPARACION_ESCRITORIO.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/COMPARACION_ESCRITORIO.md>). Evidencia del cierre: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_decimal_escritorio/resumen.json>).
 
 Trabajo:
 
@@ -163,7 +163,7 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [ ] H03 — Respaldo y restauración completos — preparación en fases 0/1; cierre en fase 7.
 - [ ] H04 — Entrega sincronizada — fase 7.
 - [x] H05 — Pruebas aisladas y corregidas — fase 1; 53 web y 15 escritorio aprobadas en cada una de las dos muestras, más navegador.
-- [ ] H06 — Escritura segura de la versión de escritorio — fase 2.
+- [x] H06 — Escritura segura de la versión de escritorio — fase 2; copia persistente y cuentas independientes, sin acceso al negocio ni identidades de la web.
 - [ ] H07 — Límite de intentos y registro de fallos — fase 3.
 - [ ] H08 — Uso de cuentas individuales — fase 3.
 - [ ] H09 — Resultados válidos en selectores — fase 4.
@@ -171,7 +171,7 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [ ] H11 — Validación y errores anidados — fase 4.
 - [ ] H12 — Sesión vencida en descargas — fase 4.
 - [ ] H13 — Nombre accesible y texto visible — fase 4.
-- [ ] H14 — Soporte de Decimal128 — fase 2.
+- [x] H14 — Soporte de Decimal128 — fase 2; precisión en lectura, versión, edición, JSON técnico, auditoría, totales y exportaciones verificada.
 - [ ] H15 — Instalación repetible — fase 5.
 - [ ] H16 — Disponibilidad, recuperación y retención — fase 5.
 - [ ] H17 — Rendimiento representativo — fase 6.
@@ -184,4 +184,4 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 
 Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
 
-El bloque de fases 0 y 1 quedó verificado, seguido de las correcciones H01 y H02. El siguiente bloque de la fase 2 corresponde a H14 y al aislamiento del escritorio H06. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.
+Las fases 0, 1 y 2 quedaron verificadas. El siguiente bloque corresponde a H07, H08 y H21 en la fase 3; antes de migrar identidades se prepara y comprueba su respaldo privado. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.

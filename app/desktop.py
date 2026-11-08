@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from app.metadata import GROUPS,LABELS,fields,label,LIMA,present
 from app.service import Service,user_message
+from app.desktop_environment import make_service
 from app.forms import FormEditor
 from app.formatting import nested,display_value
 from app.presentation import BG,NAVY,ACCENT,INK,MUTED,BORDER,WHITE,SUCCESS,DANGER,COLUMNS,SINGULAR,HELP,human,identity,record_title,filter_field,creation_title
@@ -26,10 +27,11 @@ class TabBar(ttk.Frame):
 class App(tk.Tk):
     PAGE_SIZE=25
     def __init__(self,service=None):
-        super().__init__(); self.service=service or Service(); self.executor=ThreadPoolExecutor(max_workers=1)
+        active_service=service if service is not None else make_service()
+        super().__init__(); self.service=active_service; self.executor=ThreadPoolExecutor(max_workers=1)
         width=min(1340,self.winfo_screenwidth()-100); height=min(860,self.winfo_screenheight()-160)
         x=max(0,(self.winfo_screenwidth()-width)//2); y=max(20,(self.winfo_screenheight()-height-70)//2)
-        self.title('Telecom · Operaciones'); self.geometry(f'{width}x{height}+{x}+{y}'); self.minsize(1000,680); self.configure(bg=BG); self.protocol('WM_DELETE_WINDOW',self.close)
+        self.title('Telecom · Comparación de escritorio' if getattr(self.service,'comparison',False) else 'Telecom · Operaciones'); self.geometry(f'{width}x{height}+{x}+{y}'); self.minsize(1000,680); self.configure(bg=BG); self.protocol('WM_DELETE_WINDOW',self.close)
         self.pending=None; self.entity=None; self.rows=[]; self.dialog=None; self.editors=[]; self.form_buttons=[]; self.controls=[]; self.page_number=0; self.total=0; self.sort=None; self.descending=False
         self.setup_style()
         sidebar=tk.Frame(self,bg=NAVY,width=214); sidebar.pack(side='left',fill='y'); sidebar.pack_propagate(False)

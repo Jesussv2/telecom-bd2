@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from bson import ObjectId
+from bson.decimal128 import Decimal128
 import oracledb
 from pymongo.read_concern import ReadConcern
 from pymongo.write_concern import WriteConcern
@@ -17,6 +18,7 @@ from app.service import BusinessError, decode
 from app.errors import ConcurrentChange as Conflict
 from app.documents import updated_document
 from app import commercial
+from app.serialization import json_safe
 from scripts.modelo_telecom import TABLES, COLLECTIONS
 from web_api import geography
 
@@ -26,17 +28,7 @@ class VersionRequired(BusinessError):
 
 
 def serial(value):
-    if isinstance(value, dict):
-        return {str(k): serial(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [serial(v) for v in value]
-    if isinstance(value, datetime):
-        return (value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)).isoformat()
-    if isinstance(value, Decimal):
-        return str(value)
-    if isinstance(value, ObjectId):
-        return str(value)
-    return value
+    return json_safe(value)
 
 
 def encoded(value):
@@ -57,6 +49,8 @@ def version(row):
             return ['objectId', str(value)]
         if isinstance(value, Decimal):
             return ['decimal', str(value)]
+        if isinstance(value, Decimal128):
+            return ['decimal128', value.bid.hex()]
         if value is None:
             return ['null']
         if isinstance(value, bool):

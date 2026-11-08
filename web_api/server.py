@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel,Field,ConfigDict,StrictInt
 from app.service import Service,BusinessError,user_message
+from app.serialization import json_safe as safe
 from app.metadata import GROUPS,LABELS,fields,label
 from app.presentation import COLUMNS,SECTIONS,SINGULAR,creation_title,filter_field
 from scripts.modelo_telecom import TABLES,COLLECTIONS
@@ -32,14 +33,6 @@ from web_api import geography,reports,report_export,changes,audit,identity,integ
 ROOT=Path(__file__).resolve().parents[1]
 ORIGINS={'http://127.0.0.1:8770','http://localhost:8770','http://127.0.0.1:5173','http://localhost:5173'}
 COOKIE='telecom_session'
-
-def safe(value):
-    if isinstance(value,dict): return {str(k):safe(v) for k,v in value.items()}
-    if isinstance(value,(list,tuple)): return [safe(v) for v in value]
-    if isinstance(value,datetime): return (value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value).isoformat()
-    if isinstance(value,Decimal): return str(value)
-    if isinstance(value,ObjectId): return str(value)
-    return value
 
 class WebService(Service):
     def __init__(self,config,readonly=False):

@@ -157,7 +157,7 @@ class ChangesTests(unittest.TestCase):
             key, old = self.create(name)
             values = form(name, old)
             values[field] = 'Cambio desde escritorio'
-            # Llama la implementación original sin modificar ninguno de sus archivos.
+            # Simula una escritura externa sobre el entorno aislado de esta prueba.
             Service.save(self.svc, name, values, key)
             response = self.client.put(f'/api/entities/{name}/{key}', headers=self.headers(old), json={'values': form(name, old)})
             self.assertEqual(response.status_code, 409, response.text)

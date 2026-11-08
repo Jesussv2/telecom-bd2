@@ -8,6 +8,7 @@ import {api,ApiError,send,human,nested,localDate,display, type Row,type Json,typ
 import ReferenceSelect from './ReferenceSelect';
 import {formatError,hint} from './form-rules';
 import {StationLocation} from './Geography';
+import {decimalText} from './numbers';
 
 type FormValues=Record<string,Json>;
 function initial(entity:Entity,row?:Row,omit:string[]=[]):FormValues{
@@ -29,7 +30,7 @@ function validate(entity:Entity,values:FormValues,omit:string[]=[]){
   if(field.readonly||omit.includes(path))continue;
   const value=values[path];
   if(value===''||value==null||(typeof value==='string'&&!value.trim())){if(field.required)errors[path]='Este campo es obligatorio.';continue}
-  if(field.kind==='number'&&(!Number.isFinite(Number(value))||(field.integer&&!Number.isInteger(Number(value)))))errors[path]='Escribe un número válido.';
+  if(field.kind==='number'&&(!decimalText(value)||(field.integer&&!Number.isSafeInteger(Number(value)))))errors[path]='Escribe un número válido.';
   if(field.maxLength&&String(value).length>field.maxLength)errors[path]=`Máximo ${field.maxLength} caracteres.`;
   const format=formatError(field,value,values);if(format)errors[path]=format;
   if(field.kind==='json'&&typeof value==='string'){try{JSON.parse(value)}catch{errors[path]='Revisa el formato JSON.'}}
@@ -66,7 +67,7 @@ function Fields({entity,values,change,blur,errors,disabled,omit=[]}:{entity:Enti
   else if(f.enum)input=<Select {...props} value={String(value)} onChange={e=>change(path,e.target.value)}>{!f.required&&<option value="">Sin especificar</option>}{f.enum.map(v=><option key={v} value={v}>{['tipo_documento','unidad','tecnologia'].includes(path)?v:human(v)}</option>)}</Select>;
   else if(f.kind==='json')input=f.spec?.bsonType==='array'?<ArrayEditor field={f} value={value} disabled={disabled} change={v=>change(path,v)}/>:<textarea {...props} rows={3} className="json-input" value={typeof value==='string'?value:JSON.stringify(value,null,2)} onChange={e=>change(path,e.target.value)}/>;
   else if(['descripcion','diagnostico','mensaje','direccion'].includes(path))input=<textarea {...props} rows={3} value={String(value)} maxLength={f.maxLength} onChange={e=>change(path,e.target.value)}/>;
-  else input=<Input {...props} type={f.kind==='number'?'number':f.kind==='timestamp'?'datetime-local':f.kind==='date'?'date':f.format==='email'?'email':f.format==='telefono_peru'?'tel':'text'} inputMode={f.inputMode} placeholder={f.placeholder} step={f.kind==='number'?(f.integer?'1':'any'):f.kind==='timestamp'?1:undefined} value={String(value)} maxLength={f.maxLength} onChange={e=>change(path,e.target.value)}/>;
+  else input=<Input {...props} type={f.kind==='number'&&f.integer?'number':f.kind==='timestamp'?'datetime-local':f.kind==='date'?'date':f.format==='email'?'email':f.format==='telefono_peru'?'tel':'text'} inputMode={f.inputMode??(f.kind==='number'?'decimal':undefined)} placeholder={f.placeholder} step={f.kind==='number'&&f.integer?'1':f.kind==='timestamp'?1:undefined} value={String(value)} maxLength={f.maxLength} onChange={e=>change(path,e.target.value)}/>;
   return <div className={'field '+(wide?'wide':'')} key={path}><label htmlFor={id}>{f.label}{f.required&&<span className="required"> *</span>}</label>{input}{help&&<small id={id+'-hint'}>{help}</small>}{errors[path]&&<small className="field-error" id={id+'-error'}>{errors[path]}</small>}</div>
  })}</div></section>})}</>;
 }
