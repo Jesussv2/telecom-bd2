@@ -1,10 +1,11 @@
+const TEST_BASE = require('./browser_env.cjs');
 const {chromium}=require('C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const user=JSON.parse(process.env.WEB_LOGIN_CONFIG).consulta;
 (async()=>{
  fs.mkdirSync('evidencias/expediente',{recursive:true});const browser=await chromium.launch({headless:true,channel:'chrome'});const context=await browser.newContext({viewport:{width:1440,height:1000},locale:'es-PE',timezoneId:'America/Lima'});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  try{
-  await page.goto('http://127.0.0.1:8770/');await page.getByLabel('Usuario',{exact:true}).fill('consulta');await page.getByLabel('Contraseña',{exact:true}).fill(user.password);await page.getByRole('button',{name:'Entrar al panel'}).click();await page.getByRole('heading',{name:'Resumen general'}).waitFor();await page.getByRole('button',{name:'Expediente de línea',exact:true}).click();
+  await page.goto((TEST_BASE+"/"));await page.getByLabel('Usuario',{exact:true}).fill('consulta');await page.getByLabel('Contraseña',{exact:true}).fill(user.password);await page.getByRole('button',{name:'Entrar al panel'}).click();await page.getByRole('heading',{name:'Resumen general'}).waitFor();await page.getByRole('button',{name:'Expediente de línea',exact:true}).click();
   const input=page.getByRole('combobox',{name:'Buscar línea de servicio'}),button=page.getByRole('button',{name:'Consultar expediente',exact:true});assert.equal(await button.isDisabled(),true);
   await input.fill('9');await page.getByRole('option').first().waitFor();assert.equal(await page.getByRole('option').count(),15);await page.screenshot({path:'evidencias/expediente/01-buscador.png',fullPage:true});
   const bounds=await page.getByRole('option').first().boundingBox();assert.ok(bounds&&bounds.height>30);await page.getByRole('option').first().click();assert.equal(await button.isEnabled(),true);await input.fill('9');await page.getByRole('option').first().waitFor();

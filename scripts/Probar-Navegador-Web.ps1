@@ -1,10 +1,3 @@
-$ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot 'Entorno-Web.ps1')
-Set-Location -LiteralPath (Split-Path $PSScriptRoot)
-if (-not $env:BD2_PLAYWRIGHT) {
-    $bundled=Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\playwright'
-    if (-not (Test-Path -LiteralPath $bundled)) { throw 'Indica una instalacion de Playwright con BD2_PLAYWRIGHT.' }
-    $env:BD2_PLAYWRIGHT=$bundled
-}
-& node tests_web/browser.cjs
+# Entrada compatible: toda integración se ejecuta fuera de la demostración.
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Validar-Proyecto.ps1') @args
 exit $LASTEXITCODE

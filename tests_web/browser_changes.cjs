@@ -1,3 +1,4 @@
+const TEST_BASE = require('./browser_env.cjs');
 const {selectValue,selectedValue}=require('./select_control.cjs');
 // Verificación de usuario: dos pestañas, conservación del borrador e historial persistente.
 const {chromium}=require(process.env.BD2_PLAYWRIGHT||'C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
@@ -12,14 +13,14 @@ const folder=path.resolve('evidencias/auditoria');fs.mkdirSync(folder,{recursive
  const checks=[],errors=[],created=[];let readerContext;
  for(const tab of [page,other]){tab.on('pageerror',e=>errors.push(e.message));tab.on('dialog',d=>d.accept())}
  const dialog=tab=>tab.getByRole('dialog');
- async function login(tab,user){await tab.goto('http://127.0.0.1:8770/');await tab.getByLabel('Usuario',{exact:true}).fill(user);await tab.getByLabel('Contraseña',{exact:true}).fill(users[user].password);await tab.getByRole('button',{name:'Entrar al panel'}).click();await tab.getByRole('heading',{name:'Resumen general'}).waitFor()}
+ async function login(tab,user){await tab.goto((TEST_BASE+"/"));await tab.getByLabel('Usuario',{exact:true}).fill(user);await tab.getByLabel('Contraseña',{exact:true}).fill(users[user].password);await tab.getByRole('button',{name:'Entrar al panel'}).click();await tab.getByRole('heading',{name:'Resumen general'}).waitFor()}
  async function api(tab,route,method='GET',body,version){return tab.evaluate(async({route,method,body,version})=>{
   const me=await fetch('/api/auth/me').then(r=>r.json());
   if(['PUT','DELETE'].includes(method)&&!version){const current=await fetch('/api'+route).then(r=>r.json());version=current._version}
   const response=await fetch('/api'+route,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf,...(version?{'If-Match':version}:{})},body:body===undefined?undefined:JSON.stringify(body)});
   return {status:response.status,body:await response.json()};
  },{route,method,body,version})}
- async function goto(tab,name,key){await tab.goto(`http://127.0.0.1:8770/#/module/${name}?q=${key}`);await tab.locator('tbody tr').first().waitFor();assert.equal(await tab.locator('tbody tr').count(),1)}
+ async function goto(tab,name,key){await tab.goto(`${TEST_BASE}/#/module/${name}?q=${key}`);await tab.locator('tbody tr').first().waitFor();assert.equal(await tab.locator('tbody tr').count(),1)}
  async function shot(name){await page.locator('.sidebar').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));await page.screenshot({path:path.join(folder,name+'.png'),fullPage:true})}
  function valueAt(row,key){return key.split('.').reduce((value,part)=>value?.[part],row)}
  try{
@@ -60,13 +61,13 @@ const folder=path.resolve('evidencias/auditoria');fs.mkdirSync(folder,{recursive
    await page.locator('tbody tr').first().getByRole('button',{name:'Ver cambio'}).click();await dialog(page).getByText(winner,{exact:true}).waitFor();await dialog(page).getByRole('button',{name:'Cerrar',exact:true}).first().click();
    checks.push(name+': historial desde la ficha, valores antes y después, eliminación protegida e historial conservado');
   }
-  await page.goto('http://127.0.0.1:8770/#/audit');await page.locator('tbody tr').first().waitFor();
+  await page.goto((TEST_BASE+"/#/audit"));await page.locator('tbody tr').first().waitFor();
   await selectValue(page.getByLabel('Módulo de auditoría'),'CLIENTE');await selectValue(page.getByLabel('Acción de auditoría'),'EDITAR');await Promise.all([page.waitForResponse(response=>response.url().includes('/api/audit?')&&response.status()===200),page.getByRole('button',{name:'Filtrar historial'}).click()]);
   assert.ok(await page.locator('tbody tr').count()>0);await shot('03-historial-filtrado');checks.push('Historial global filtrable por módulo, registro, acción y usuario');
   await page.setViewportSize({width:390,height:844});await shot('04-historial-movil');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));checks.push('Historial adaptable a móvil sin desbordamiento de la página');
   readerContext=await browser.newContext({viewport:{width:1440,height:1000},locale:'es-PE',timezoneId:'America/Lima'});const reader=await readerContext.newPage();reader.on('pageerror',e=>errors.push(e.message));
-  await login(reader,'consulta');await reader.goto('http://127.0.0.1:8770/#/audit');await reader.locator('tbody tr').first().waitFor();await reader.locator('tbody tr').first().getByRole('button',{name:'Ver cambio'}).click();await dialog(reader).waitFor();
+  await login(reader,'consulta');await reader.goto((TEST_BASE+"/#/audit"));await reader.locator('tbody tr').first().waitFor();await reader.locator('tbody tr').first().getByRole('button',{name:'Ver cambio'}).click();await dialog(reader).waitFor();
   assert.equal((await api(reader,'/entities/CLIENTE/1','PUT',{values:{}},'0'.repeat(64))).status,403);
   checks.push('Rol consulta: historial y detalle permitidos; modificaciones rechazadas');
   assert.equal(Object.values((await api(page,'/dashboard')).body.counts).reduce((a,b)=>a+b,0),450);assert.deepEqual(errors,[]);

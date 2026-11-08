@@ -1,3 +1,4 @@
+const TEST_BASE = require('./browser_env.cjs');
 const {selectValue,selectedValue}=require('./select_control.cjs');
 const {chromium}=require(process.env.BD2_PLAYWRIGHT||'C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
@@ -15,12 +16,12 @@ const pdfFolder=path.resolve('output/pdf');fs.mkdirSync(pdfFolder,{recursive:tru
   const response=await fetch('/api'+route,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf,...(current?{'If-Match':current._version}:{})},body:body===undefined?undefined:JSON.stringify(body)});
   return {status:response.status,body:await response.json()};
  },{route,method,body})}
- async function login(user){await page.goto('http://127.0.0.1:8770/');await page.getByLabel('Usuario',{exact:true}).fill(user);await page.getByLabel('Contraseña',{exact:true}).fill(accounts[user].password);await page.getByRole('button',{name:'Entrar al panel'}).click();await page.getByRole('heading',{name:'Resumen general'}).waitFor()}
+ async function login(user){await page.goto((TEST_BASE+"/"));await page.getByLabel('Usuario',{exact:true}).fill(user);await page.getByLabel('Contraseña',{exact:true}).fill(accounts[user].password);await page.getByRole('button',{name:'Entrar al panel'}).click();await page.getByRole('heading',{name:'Resumen general'}).waitFor()}
  async function settled(){await page.locator('.loading-line').waitFor({state:'hidden'});await page.locator('.report-table').waitFor()}
  async function shot(name){if(await page.getByRole('button',{name:'Cerrar aviso',exact:true}).count())await page.getByRole('button',{name:'Cerrar aviso',exact:true}).click();await page.locator('.sidebar').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(folder,name+'.png'),fullPage:true})}
  async function download(format,target){const event=page.waitForEvent('download');await page.getByRole('button',{name:'Descargar '+format.toUpperCase(),exact:true}).click();const file=await event;await file.saveAs(target);assert.equal(await file.failure(),null)}
  try{
-  await login('operador');await page.goto('http://127.0.0.1:8770/#/module/ESTACION_BASE');await page.locator('tbody tr').first().waitFor();
+  await login('operador');await page.goto((TEST_BASE+"/#/module/ESTACION_BASE"));await page.locator('tbody tr').first().waitFor();
   await selectValue(page.locator('#ESTACION_BASE-filter-departamento'),'15');
   await page.getByText('de 8 registros',{exact:false}).waitFor();
   await selectValue(page.locator('#ESTACION_BASE-filter-provincia'),'1501');
@@ -50,7 +51,7 @@ const pdfFolder=path.resolve('output/pdf');fs.mkdirSync(pdfFolder,{recursive:tru
   await download('csv',path.join(folder,'eventos-miraflores.csv'));assert.ok(fs.readFileSync(path.join(folder,'eventos-miraflores.csv'),'utf-8').includes('Miraflores'));checks.push('Eventos combinan mes, tipo y ubicación; CSV respeta los filtros');
   await page.setViewportSize({width:390,height:844});await shot('06-reportes-movil');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await selectValue(page.locator('#report-zone-departamento'),'03');await settled();await page.getByRole('heading',{name:'Sin resultados para estos filtros'}).waitFor();assert.equal(await selectedValue(page.locator('#report-zone-provincia')),'');checks.push('Reportes adaptados a móvil y cambio de departamento sin filtros dependientes obsoletos');
-  await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();await login('consulta');await page.goto('http://127.0.0.1:8770/#/reports');await settled();await download('csv',path.join(folder,'consulta-pagos.csv'));checks.push('El rol de consulta puede utilizar y exportar reportes');
+  await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();await login('consulta');await page.goto((TEST_BASE+"/#/reports"));await settled();await download('csv',path.join(folder,'consulta-pagos.csv'));checks.push('El rol de consulta puede utilizar y exportar reportes');
   assert.equal(Object.values((await api('/dashboard')).body.counts).reduce((a,b)=>a+b,0),450);assert.deepEqual(errors,[]);
   fs.writeFileSync(path.join(folder,'resultado.json'),JSON.stringify({date:new Date().toISOString(),checks,errors},null,2));console.log(JSON.stringify({ok:true,checks:checks.length,captures:6,pdf:'output/pdf/reporte-pagos-septiembre-2026.pdf'}));
  }finally{while(created.length){const id=created.pop();await api('/entities/ESTACION_BASE/'+id,'DELETE')}await browser.close()}

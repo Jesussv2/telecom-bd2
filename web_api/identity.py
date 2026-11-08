@@ -12,7 +12,7 @@ from contextlib import contextmanager
 
 import oracledb
 
-SCHEMA='TELECOM_AUTH_OWNER'
+from app.database import AUTH_SCHEMA as SCHEMA
 DDL=[
  'CREATE TABLE auth_mutex (id NUMBER PRIMARY KEY)',
  'CREATE TABLE auth_users (username VARCHAR2(60) PRIMARY KEY, display VARCHAR2(120) NOT NULL, role VARCHAR2(12) NOT NULL CHECK(role IN (\'operator\',\'reader\')), admin NUMBER(1) NOT NULL, active NUMBER(1) NOT NULL, must_change NUMBER(1) NOT NULL, salt VARCHAR2(64) NOT NULL, password_hash VARCHAR2(128) NOT NULL, created NUMBER NOT NULL)',

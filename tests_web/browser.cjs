@@ -1,3 +1,4 @@
+const TEST_BASE = require('./browser_env.cjs');
 const {selectValue,selectedValue}=require('./select_control.cjs');
 // Revisión integral del navegador; credenciales recibidas en memoria, sin imprimirlas.
 const { chromium } = require(process.env.BD2_PLAYWRIGHT || 'C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
@@ -14,9 +15,9 @@ fs.mkdirSync(folder, { recursive: true });
  page.on('pageerror', error=>errors.push(error.message));
  page.on('console', message=>{if(message.type()==='error'&&!message.text().includes('401'))errors.push(message.text())});
  const shot=async name=>{await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(folder,name+'.png'),fullPage:true})};
- const goto=async hash=>{await page.goto('http://127.0.0.1:8770/#'+hash);await page.locator('main h1').waitFor()};
+ const goto=async hash=>{await page.goto((TEST_BASE+"/#")+hash);await page.locator('main h1').waitFor()};
  async function login(user){
-  await page.goto('http://127.0.0.1:8770/');
+  await page.goto((TEST_BASE+"/"));
   await page.getByLabel('Usuario',{exact:true}).fill(user);
   await page.getByLabel('Contraseña',{exact:true}).fill(accounts[user].password);
   await page.getByRole('button',{name:'Entrar al panel'}).click();
@@ -32,7 +33,7 @@ fs.mkdirSync(folder, { recursive: true });
   },{route,method,body});
  }
  try {
-  await page.goto('http://127.0.0.1:8770/');
+  await page.goto((TEST_BASE+"/"));
   await page.getByRole('heading',{name:'Bienvenido de nuevo'}).waitFor(); await shot('01-acceso');
   await login('operador'); await shot('02-resumen'); checks.push('Acceso de operador y resumen con datos reales');
   await goto('/module/CLIENTE'); await page.locator('tbody tr').first().waitFor();

@@ -5,9 +5,13 @@ import unittest
 from fastapi.testclient import TestClient
 from web_api.server import WebService,create_app
 
+from tests_support.safety import require_isolated
+from tests_support.data import fixture
+
 class DashboardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        require_isolated()
         cls.users=json.loads(os.environ['WEB_LOGIN_CONFIG'])
         cls.services={role:WebService(config,role=='reader') for role,config in json.loads(os.environ['WEB_DB_CONFIG']).items()}
         cls.app=create_app(cls.users,cls.services)

@@ -4,9 +4,13 @@ from fastapi.testclient import TestClient
 from web_api.server import WebService,create_app
 from tests_web.test_api import ORIGIN
 
+from tests_support.safety import require_isolated
+from tests_support.data import fixture
+
 class DossierTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
+  require_isolated()
   cls.svc=WebService(json.loads(os.environ['WEB_DB_CONFIG'])['reader'],True)
   cls.users=json.loads(os.environ['WEB_LOGIN_CONFIG']);cls.app=create_app(cls.users,{'reader':cls.svc})
  @classmethod

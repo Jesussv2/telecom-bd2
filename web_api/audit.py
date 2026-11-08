@@ -1,4 +1,5 @@
 """Consulta autenticada, paginada y de solo lectura del historial web."""
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import json
 from datetime import timezone
 from app.service import BusinessError
@@ -19,11 +20,11 @@ def page(svc, entity='', record='', action='', user='', page=1, size=25):
     match = filters(entity, record, action, user)
     where = ' WHERE ' + ' AND '.join(k + '=:' + k for k in match) if match else ''
     with svc.oracle() as conn, conn.cursor() as cur:
-        cur.execute('SELECT COUNT(*) FROM TELECOM_OWNER.AUDITORIA_WEB' + where, match)
+        cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.AUDITORIA_WEB' + where, match)
         total = cur.fetchone()[0] + svc.db.auditoria_web.count_documents(match)
         page = min(page, max(1, (total + size - 1) // size))
         limit = page * size
-        cur.execute('SELECT ' + ','.join(COLS) + ' FROM TELECOM_OWNER.AUDITORIA_WEB' + where + f' ORDER BY fecha DESC,id DESC FETCH FIRST {limit} ROWS ONLY', match)
+        cur.execute('SELECT ' + ','.join(COLS) + f' FROM {SCHEMA}.AUDITORIA_WEB' + where + f' ORDER BY fecha DESC,id DESC FETCH FIRST {limit} ROWS ONLY', match)
         rows = [dict(zip(COLS, row), motor='Oracle') for row in cur]
     rows += [dict((k, row.get(k)) for k in COLS) | {'motor': 'MongoDB'} for row in svc.db.auditoria_web.find(match, {'antes': 0, 'despues': 0}).sort([('fecha', -1), ('id', -1)]).limit(limit)]
     for row in rows:
@@ -43,7 +44,7 @@ def detail(svc, engine, key):
         raise BusinessError('Motor de auditoría inválido.')
     cols = COLS + ['antes', 'despues']
     with svc.oracle() as conn, conn.cursor() as cur:
-        cur.execute('SELECT ' + ','.join(cols) + ' FROM TELECOM_OWNER.AUDITORIA_WEB WHERE id=:key', key=key)
+        cur.execute('SELECT ' + ','.join(cols) + f' FROM {SCHEMA}.AUDITORIA_WEB WHERE id=:key', key=key)
         found = cur.fetchone()
         if not found:
             return None

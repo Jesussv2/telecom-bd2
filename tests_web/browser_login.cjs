@@ -1,3 +1,4 @@
+const TEST_BASE = require('./browser_env.cjs');
 const {chromium}=require('C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const account=JSON.parse(process.env.BD2_TEST_LOGIN),dir='evidencias/login',review='.impeccable/review';
@@ -6,7 +7,7 @@ const account=JSON.parse(process.env.BD2_TEST_LOGIN),dir='evidencias/login',revi
  const browser=await chromium.launch({headless:true,channel:'chrome'}),page=await browser.newPage({viewport:{width:1440,height:960},locale:'es-PE'});
  const checks=[],errors=[];page.on('pageerror',error=>errors.push(error.message));
  try{
-  await page.goto('http://127.0.0.1:8770/');await page.getByRole('heading',{name:'Inicia sesión',exact:true}).waitFor();
+  await page.goto((TEST_BASE+"/"));await page.getByRole('heading',{name:'Inicia sesión',exact:true}).waitFor();
   for(const [width,height,name] of [[1440,960,'desktop'],[1266,884,'user-1266'],[390,844,'mobile'],[320,568,null],[768,1024,null],[1024,768,null]]){
    await page.setViewportSize({width,height});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Desbordamiento '+width);
    const input=page.getByLabel('Usuario',{exact:true});assert.ok(await input.evaluate(el=>el.getBoundingClientRect().height)>=52);

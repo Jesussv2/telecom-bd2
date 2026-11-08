@@ -10,9 +10,13 @@ from web_api.server import WebService
 from web_api import integrity,changes
 from web_api.identity import Store
 
+from tests_support.safety import require_isolated
+from tests_support.data import fixture
+
 class IntegrityTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
+  require_isolated()
   configs=json.loads(os.environ['WEB_DB_CONFIG']);cls.svc=WebService(configs['operator']);cls.reader=WebService(configs['reader'],True)
  @classmethod
  def tearDownClass(cls):cls.svc.close();cls.reader.close()
@@ -66,6 +70,7 @@ class IntegrityTests(unittest.TestCase):
 
 class OracleIdentityTests(unittest.TestCase):
  def test_session_survives_new_store_instance(self):
+  require_isolated()
   config=json.loads(os.environ['WEB_AUTH_CONFIG']);users=json.loads(os.environ['WEB_LOGIN_CONFIG']);first=Store(config);first.seed(users)
   token,user=first.login('consulta',users['consulta']['password'],'prueba-persistencia');first.close()
   second=Store(config)

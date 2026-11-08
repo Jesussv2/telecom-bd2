@@ -1,0 +1,41 @@
+{
+  "creado_utc": "2026-11-08T00:19:39.134707+00:00",
+  "estado": "VERIFICADO",
+  "hallazgos_cerrados": [
+    "H05",
+    "H19"
+  ],
+  "siguiente_fase": 2,
+  "codigo_inicial": "exportaciones\\antes_correcciones_20261108T000326Z",
+  "git_inicial": "040dd30",
+  "escritorio_original_archivos_verificados": 13,
+  "respaldo_nativo": "exportaciones\\entrega_20261108T000403Z_d95d79",
+  "registros_negocio_respaldados": 900,
+  "identidades_incluidas_en_respaldo": false,
+  "respaldo_fuera_del_equipo_comprobado": false,
+  "validaciones": [
+    {
+      "registros_por_entidad": 30,
+      "pruebas_aprobadas": {
+        "web": 53,
+        "escritorio": 15
+      },
+      "recorridos_navegador": 5,
+      "sin_cambios_en_demostracion": true,
+      "temporales_eliminados": true,
+      "evidencia": "evidencias\\pruebas_aisladas\\20261108T001738Z_0d5c52"
+    },
+    {
+      "registros_por_entidad": 60,
+      "pruebas_aprobadas": {
+        "web": 53,
+        "escritorio": 15
+      },
+      "recorridos_navegador": 5,
+      "sin_cambios_en_demostracion": true,
+      "temporales_eliminados": true,
+      "evidencia": "evidencias\\pruebas_aisladas\\20261108T001815Z_ea7a22"
+    }
+  ],
+  "total_pruebas_ejecutadas_corte_final": 136
+}

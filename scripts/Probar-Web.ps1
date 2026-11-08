@@ -1,9 +1,3 @@
-$ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot 'Entorno-Web.ps1')
-Set-Location -LiteralPath (Split-Path $PSScriptRoot)
-& $WebPython -m unittest discover -s tests_web -v
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-& $WebPython -m pip check
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-& npm --prefix web run build
+# Entrada compatible: toda integración se ejecuta fuera de la demostración.
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Validar-Proyecto.ps1') @args
 exit $LASTEXITCODE

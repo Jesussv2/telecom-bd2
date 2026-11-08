@@ -1,4 +1,5 @@
 """API local autenticada. Reutiliza las reglas sin modificar la app de escritorio."""
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import hashlib
 import hmac
 import json
@@ -59,21 +60,21 @@ class WebService(Service):
         return self.db[name].find_one({'_id':ObjectId(key)})
     def line_search(self,q='',page=0):
         with self.oracle() as conn,conn.cursor() as cur:
-            cur.execute('SELECT l.id_linea,l.numero,c.nombre,c.tipo_documento,c.numero_documento,p.nombre,l.estado FROM TELECOM_OWNER.LINEA l JOIN TELECOM_OWNER.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN TELECOM_OWNER.CLIENTE c ON c.id_cliente=ct.id_cliente JOIN TELECOM_OWNER.PLAN_SERVICIO p ON p.id_plan=ct.id_plan WHERE (:q IS NULL OR INSTR(l.numero,:q)>0 OR INSTR(UPPER(c.nombre),UPPER(:q))>0 OR INSTR(c.numero_documento,:q)>0) ORDER BY l.numero,l.id_linea OFFSET :offset ROWS FETCH NEXT 16 ROWS ONLY',q=q.strip() or None,offset=page*15)
+            cur.execute(f'SELECT l.id_linea,l.numero,c.nombre,c.tipo_documento,c.numero_documento,p.nombre,l.estado FROM {SCHEMA}.LINEA l JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente JOIN {SCHEMA}.PLAN_SERVICIO p ON p.id_plan=ct.id_plan WHERE (:q IS NULL OR INSTR(l.numero,:q)>0 OR INSTR(UPPER(c.nombre),UPPER(:q))>0 OR INSTR(c.numero_documento,:q)>0) ORDER BY l.numero,l.id_linea OFFSET :offset ROWS FETCH NEXT 16 ROWS ONLY',q=q.strip() or None,offset=page*15)
             rows=cur.fetchall()
         return {'rows':[dict(zip(['id','numero','cliente','tipo_documento','documento','plan','estado'],r)) for r in rows[:15]],'more':len(rows)>15}
     def dossier(self,line_id):
         result=super().dossier(line_id)
         with self.oracle() as conn,conn.cursor() as cur:
-            cur.execute('SELECT c.tipo_documento,c.numero_documento,ct.codigo,ct.estado,ct.fecha_inicio,ct.fecha_fin FROM TELECOM_OWNER.LINEA l JOIN TELECOM_OWNER.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN TELECOM_OWNER.CLIENTE c ON c.id_cliente=ct.id_cliente WHERE l.id_linea=:id',id=line_id)
+            cur.execute(f'SELECT c.tipo_documento,c.numero_documento,ct.codigo,ct.estado,ct.fecha_inicio,ct.fecha_fin FROM {SCHEMA}.LINEA l JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente WHERE l.id_linea=:id',id=line_id)
             result.update(zip(['tipo_documento','documento','contrato','estado_contrato','fecha_inicio','fecha_fin'],cur.fetchone()))
-            cur.execute('SELECT p.numero_operacion,p.fecha_pago,p.periodo,p.monto,p.estado FROM TELECOM_OWNER.PAGO p JOIN TELECOM_OWNER.LINEA l ON l.id_contrato=p.id_contrato WHERE l.id_linea=:id ORDER BY p.fecha_pago DESC,p.id_pago DESC FETCH NEXT 20 ROWS ONLY',id=line_id)
+            cur.execute(f'SELECT p.numero_operacion,p.fecha_pago,p.periodo,p.monto,p.estado FROM {SCHEMA}.PAGO p JOIN {SCHEMA}.LINEA l ON l.id_contrato=p.id_contrato WHERE l.id_linea=:id ORDER BY p.fecha_pago DESC,p.id_pago DESC FETCH NEXT 20 ROWS ONLY',id=line_id)
             result['pagos']=[dict(zip(['operacion','fecha_pago','periodo','monto','estado'],r)) for r in cur.fetchall()]
             ids=sorted({r['id_antena'] for r in result['conexiones']})
             antennas={}
             if ids:
                 binds={f'a{i}':v for i,v in enumerate(ids)}
-                cur.execute('SELECT id_antena,codigo FROM TELECOM_OWNER.ANTENA WHERE id_antena IN ('+','.join(':'+k for k in binds)+')',binds)
+                cur.execute(f'SELECT id_antena,codigo FROM {SCHEMA}.ANTENA WHERE id_antena IN ('+','.join(':'+k for k in binds)+')',binds)
                 antennas=dict(cur.fetchall())
             for row in result['conexiones']:row['antena']=antennas.get(row['id_antena'],'Antena no disponible')
         return result
@@ -84,7 +85,7 @@ class WebService(Service):
         where=' AND '.join(k+'=:'+k for k in keys); binds={k:values[k] for k in keys}
         if key is not None: where+=f' AND {primary}<>:record_key'; binds['record_key']=int(key)
         with self.oracle() as conn,conn.cursor() as cur:
-            cur.execute(f'SELECT COUNT(*) FROM TELECOM_OWNER.{name} WHERE '+where,binds)
+            cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.{name} WHERE '+where,binds)
             if cur.fetchone()[0]:
                 raise FormValidationError({field:'Ya existe un cliente con este tipo y número de documento.' if name=='CLIENTE' else 'Esta línea ya está registrada.'},scope)
     def save(self,name,values,key=None,expected=None,actor='sistema',request_id=None):
@@ -144,7 +145,7 @@ class WebService(Service):
                 searchable=[col for col,spec in fields(target).items() if spec['kind']=='string']
                 predicates=[f'INSTR(UPPER({alias}.{col}),UPPER(:q))>0' for col in searchable]
                 if predicates:
-                    terms.append(f'EXISTS (SELECT 1 FROM TELECOM_OWNER.{target} {alias} WHERE {alias}.{primary}={name}.{key} AND ('+' OR '.join(predicates)+'))')
+                    terms.append(f'EXISTS (SELECT 1 FROM {SCHEMA}.{target} {alias} WHERE {alias}.{primary}={name}.{key} AND ('+' OR '.join(predicates)+'))')
             clause=' WHERE ('+' OR '.join(terms)+')'
             if status:
                 condition,extra=super()._query(name,'',status)
@@ -170,7 +171,7 @@ class WebService(Service):
                 ids=sorted({int(row[key]) for row in rows if row.get(key) is not None})
                 if not ids: continue
                 cols=list(fields(target)); binds={f'v{i}':value for i,value in enumerate(ids)}
-                cur.execute(f'SELECT {",".join(cols)} FROM TELECOM_OWNER.{target} WHERE {cols[0]} IN ('+','.join(':'+k for k in binds)+')',binds)
+                cur.execute(f'SELECT {",".join(cols)} FROM {SCHEMA}.{target} WHERE {cols[0]} IN ('+','.join(':'+k for k in binds)+')',binds)
                 records=[dict(zip(cols,row)) for row in cur.fetchall()]
                 result[key]={str(row[cols[0]]):self.choice_label(target,row) for row in records}
         return result

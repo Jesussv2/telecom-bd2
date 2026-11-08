@@ -1,7 +1,8 @@
+const TEST_BASE = require('./browser_env.cjs');
 // Escenarios completos con cuentas sintéticas; las credenciales solo viven en memoria.
 const {chromium}=require(process.env.BD2_PLAYWRIGHT||'C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const crypto=require('node:crypto');
-const root='http://127.0.0.1:8770/',test=JSON.parse(process.env.BD2_TEST_LOGIN),folder=path.resolve('evidencias/operacion');fs.mkdirSync(folder,{recursive:true});
+const root=(TEST_BASE+"/"),test=JSON.parse(process.env.BD2_TEST_LOGIN),folder=path.resolve('evidencias/operacion');fs.mkdirSync(folder,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true,channel:'chrome'});const context=await browser.newContext({viewport:{width:1440,height:1000},locale:'es-PE',timezoneId:'America/Lima'});const page=await context.newPage();const errors=[],checks=[];page.on('pageerror',e=>errors.push(e.message));let readerContext;
  async function login(tab,name,password){await tab.goto(root);await tab.getByLabel('Usuario',{exact:true}).fill(name);await tab.getByLabel('Contraseña',{exact:true}).fill(password);await tab.getByRole('button',{name:'Entrar al panel'}).click()}

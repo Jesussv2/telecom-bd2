@@ -22,9 +22,13 @@ def form(name,row):
     if name=='ESTACION_BASE': values.update({key:row.get(key,default) for key,default in [('departamento','15'),('provincia','1501'),('ubigeo','150122')]})
     return values
 
+from tests_support.safety import require_isolated
+from tests_support.data import fixture
+
 class WebTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        require_isolated()
         cls.users=json.loads(os.environ['WEB_LOGIN_CONFIG'])
         cls.config=json.loads(os.environ['WEB_DB_CONFIG'])
         cls.services={role:WebService(config,role=='reader') for role,config in cls.config.items()}
@@ -74,7 +78,7 @@ class WebTests(unittest.TestCase):
         for method,path,body in [('post','/api/entities/CLIENTE',{'values':{}}),('put','/api/entities/CLIENTE/1',{'values':{}}),('delete','/api/entities/CLIENTE/1',None),('post','/api/contracts',{'contract':{},'line':{}})]:
             response=self.client.request(method,path,headers=self.headers,json=body)
             self.assertEqual(response.status_code,403,response.text)
-        self.assertEqual(self.services['reader'].oracle_user,'TELECOM_LECTOR')
+        self.assertEqual(self.services['reader'].oracle_user,self.config['reader']['oracle_user'])
         self.assertTrue(self.services['reader'].readonly)
     def test_every_module_paging_filters_and_dossier(self):
         self.login()
@@ -197,8 +201,11 @@ class WebTests(unittest.TestCase):
         self.assertIn('Quispe',response['references']['id_cliente'][client])
         self.assertTrue(self.client.get('/api/choices/ESTACION_BASE',params={'q':'Miraflores'}).json()['choices'])
         contracts=self.client.get('/api/entities/CONTRATO',params={'q':'María Fernanda Quispe'}).json()
-        self.assertEqual(contracts['total'],2)
-        self.assertTrue(all(row['id_cliente']==1 for row in contracts['rows']))
+        rows,_=fixture()
+        client_ids={row[0] for row in rows['CLIENTE'] if 'María Fernanda Quispe' in row[3]}
+        expected_ids={row[0] for row in rows['CONTRATO'] if row[2] in client_ids}
+        self.assertEqual(contracts['total'],len(expected_ids))
+        self.assertEqual({row['id_contrato'] for row in contracts['rows']},expected_ids)
         connections=self.client.get('/api/entities/registros_conexion',params={'q':'980000001'}).json()
         self.assertEqual(connections['total'],1)
         self.assertEqual(connections['rows'][0]['id_linea'],1)

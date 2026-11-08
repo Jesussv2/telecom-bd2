@@ -1,14 +1,15 @@
+const TEST_BASE = require('./browser_env.cjs');
 const {chromium}=require('C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 const account=JSON.parse(process.env.BD2_TEST_LOGIN),dir='evidencias/dashboard_redesign',review='.impeccable/review';
 (async()=>{
  fs.mkdirSync(dir,{recursive:true});fs.mkdirSync(review,{recursive:true});
  const browser=await chromium.launch({headless:true,channel:'chrome'}),page=await browser.newPage({viewport:{width:1440,height:1000},locale:'es-PE'}),checks=[],errors=[];
  page.on('pageerror',error=>errors.push(error.message));
- const home=async()=>{await page.goto('http://127.0.0.1:8770/#/dashboard');await page.locator('.dash-attention').waitFor()};
+ const home=async()=>{await page.goto((TEST_BASE+"/#/dashboard"));await page.locator('.dash-attention').waitFor()};
  const screenshot=async name=>{await page.screenshot({path:dir+'/'+name+'.png',fullPage:true,animations:'disabled'});if(['desktop','mobile','user-1163'].includes(name))fs.copyFileSync(dir+'/'+name+'.png',review+'/'+name+'.png')};
  try{
-  await page.goto('http://127.0.0.1:8770/');await page.getByLabel('Usuario',{exact:true}).fill(account.username);await page.getByLabel('Contraseña',{exact:true}).fill(account.password);await page.getByRole('button',{name:'Entrar al panel'}).click();await page.locator('.dash-attention').waitFor();
-  const data=await (await page.request.get('http://127.0.0.1:8770/api/dashboard')).json();
+  await page.goto((TEST_BASE+"/"));await page.getByLabel('Usuario',{exact:true}).fill(account.username);await page.getByLabel('Contraseña',{exact:true}).fill(account.password);await page.getByRole('button',{name:'Entrar al panel'}).click();await page.locator('.dash-attention').waitFor();
+  const data=await (await page.request.get((TEST_BASE+"/api/dashboard"))).json();
   assert.equal(Number((await page.locator('.dash-attention-summary strong').innerText()).replace(/\D/g,'')),data.pending);assert.equal(await page.locator('.dash-inventory>button').count(),3);
   for(const [width,height,name] of [[1440,1000,'desktop'],[1163,884,'user-1163'],[390,844,'mobile'],[360,800,null],[768,1024,null],[1024,800,null],[1381,884,null],[1920,1080,null]]){await page.setViewportSize({width,height});await page.waitForTimeout(220);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow '+width);if(name)await screenshot(name)}checks.push('Visión mixta, datos reales y ocho anchos entre 360 y 1920 px sin desbordamiento');
   await page.setViewportSize({width:1440,height:1000});await page.getByRole('button',{name:'Ver pendientes',exact:true}).click();await page.locator('.records-panel tbody tr').first().waitFor();assert.ok((await page.locator('.filters [role=combobox]').innerText()).includes('Pendientes'));assert.ok(page.url().includes('status=PENDIENTE'));assert.ok((await page.locator('.table-footer').innerText()).includes(String(data.pending)));await page.reload();await page.locator('.records-panel tbody tr').first().waitFor();assert.ok((await page.locator('.filters [role=combobox]').innerText()).includes('Pendientes'));checks.push('Pendientes abre el conjunto correcto y conserva el filtro al recargar');

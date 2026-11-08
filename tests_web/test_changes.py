@@ -1,4 +1,5 @@
 """Integración real: carreras de escritura, rollback del historial y permisos."""
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import json
 import os
 import unittest
@@ -21,9 +22,13 @@ from web_api import changes
 from web_api.server import WebService, create_app
 
 
+from tests_support.safety import require_isolated
+from tests_support.data import fixture
+
 class ChangesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        require_isolated()
         cls.users = json.loads(os.environ['WEB_LOGIN_CONFIG'])
         cls.services = {role: WebService(config, role == 'reader') for role, config in json.loads(os.environ['WEB_DB_CONFIG']).items()}
         cls.app = create_app(cls.users, cls.services)
@@ -209,7 +214,7 @@ class ChangesTests(unittest.TestCase):
         for role in ['operator', 'reader']:
             svc = self.services[role]
             with svc.oracle() as conn, conn.cursor() as cur:
-                for sql in ['UPDATE TELECOM_OWNER.AUDITORIA_WEB SET usuario=usuario WHERE 1=0', 'DELETE FROM TELECOM_OWNER.AUDITORIA_WEB WHERE 1=0']:
+                for sql in [f'UPDATE {SCHEMA}.AUDITORIA_WEB SET usuario=usuario WHERE 1=0', f'DELETE FROM {SCHEMA}.AUDITORIA_WEB WHERE 1=0']:
                     with self.assertRaises(oracledb.Error):
                         cur.execute(sql)
             for action in [lambda: svc.db.auditoria_web.update_one({'_id': 'inexistente'}, {'$set': {'usuario': 'x'}}),
@@ -259,7 +264,7 @@ class ChangesTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503, response.text)
         self.assertEqual(self.svc.overview(), before)
         with self.svc.oracle() as conn, conn.cursor() as cur:
-            cur.execute('SELECT COUNT(*) FROM TELECOM_OWNER.AUDITORIA_WEB WHERE operacion=:op', op=calls[0]['operacion'])
+            cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.AUDITORIA_WEB WHERE operacion=:op', op=calls[0]['operacion'])
             self.assertEqual(cur.fetchone()[0], 0)
 
     def test_station_location_participates_in_version_and_audit(self):

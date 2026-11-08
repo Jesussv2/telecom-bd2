@@ -1,3 +1,4 @@
+const TEST_BASE = require('./browser_env.cjs');
 const {selectValue,selectedValue}=require('./select_control.cjs');
 // Casos de usuario de los formularios web. Usa credenciales solo en memoria.
 const {chromium}=require(process.env.BD2_PLAYWRIGHT||'C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
@@ -18,7 +19,7 @@ const folder=path.resolve('evidencias/formularios');fs.mkdirSync(folder,{recursi
   const response=await fetch('/api'+route,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf,...(current?{'If-Match':current._version}:{})},body:body===undefined?undefined:JSON.stringify(body)});
   return {status:response.status,body:await response.json()};
  },{route,method,body})}
- async function goto(name){await page.goto('http://127.0.0.1:8770/#/module/'+name);await page.locator('tbody tr').first().waitFor()}
+ async function goto(name){await page.goto((TEST_BASE+"/#/module/")+name);await page.locator('tbody tr').first().waitFor()}
  async function openContract(){await goto('CONTRATO');await page.getByRole('button',{name:'Alta de contrato y línea',exact:true}).click();await form().waitFor()}
  async function pick(label,query){
   await page.getByRole('combobox',{name:label,exact:true}).click();
@@ -29,7 +30,7 @@ const folder=path.resolve('evidencias/formularios');fs.mkdirSync(folder,{recursi
  }
  async function shot(name){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(folder,name+'.png'),fullPage:true})}
  try{
-  await page.goto('http://127.0.0.1:8770/');
+  await page.goto((TEST_BASE+"/"));
   await page.getByLabel('Usuario',{exact:true}).fill('operador');
   await page.getByLabel('Contraseña',{exact:true}).fill(account.password);
   await page.getByRole('button',{name:'Entrar al panel'}).click();

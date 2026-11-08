@@ -1,3 +1,4 @@
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import json
 import os
 import unittest
@@ -18,8 +19,12 @@ def form(name,record):
         result[path]=value
     return result
 
+from tests_support.safety import require_isolated
+from tests_support.data import fixture
+
 class ApplicationTests(unittest.TestCase):
     def setUp(self):
+        require_isolated()
         self.service=Service(readonly=False); self.oracle_records=[]; self.mongo_records=[]
         self.tag='T'+uuid.uuid4().hex[:10]
     def tearDown(self):
@@ -86,23 +91,26 @@ class ApplicationTests(unittest.TestCase):
         with self.assertRaises(BusinessError): self.service.new_contract(form('CONTRATO',contract),form('LINEA',line))
     def test_readonly_permissions_and_sql_injection_literal(self):
         self.assertFalse(self.service.list('CLIENTE',"' OR 1=1 --"))
-        with patch.dict(os.environ,{'ORACLE_USER':'TELECOM_LECTOR','ORACLE_PASSWORD':os.environ['BD2_ORACLE_READER_PASSWORD'],'MONGO_USER':'telecom_lector','MONGO_PASSWORD':os.environ['BD2_MONGO_READER_PASSWORD']}):
+        with patch.dict(os.environ,{'ORACLE_USER':os.environ['BD2_ORACLE_READER_USER'],'ORACLE_PASSWORD':os.environ['BD2_ORACLE_READER_PASSWORD'],'MONGO_USER':os.environ['BD2_MONGO_READER_USER'],'MONGO_PASSWORD':os.environ['BD2_MONGO_READER_PASSWORD']}):
             reader=Service(readonly=True)
         try:
             self.assertTrue(reader.list('CLIENTE')); self.assertTrue(reader.list('logs_tecnicos'))
             with self.assertRaises(PermissionError): reader.delete('CLIENTE',1)
             with reader.oracle() as conn,conn.cursor() as cur:
-                with self.assertRaises(oracledb.Error) as err: cur.execute('UPDATE TELECOM_OWNER.CLIENTE SET nombre=nombre WHERE id_cliente=1')
+                with self.assertRaises(oracledb.Error) as err: cur.execute(f'UPDATE {SCHEMA}.CLIENTE SET nombre=nombre WHERE id_cliente=1')
                 self.assertIn(err.exception.args[0].code,(1031,41900))
             from pymongo.errors import OperationFailure
             with self.assertRaises(OperationFailure) as err: reader.db.logs_tecnicos.delete_one({'_id':None})
             self.assertEqual(err.exception.code,13)
         finally: reader.close()
     def test_server_paging_filters_and_order(self):
-        first=self.service.list('CLIENTE',limit=25)
-        second=self.service.list('CLIENTE',limit=25,offset=25)
-        self.assertEqual(len(first)+len(second),self.service.count('CLIENTE'))
-        self.assertFalse({r['id_cliente'] for r in first}&{r['id_cliente'] for r in second})
+        total=self.service.count('CLIENTE')
+        pages=[self.service.list('CLIENTE',limit=25,offset=offset,sort='id_cliente') for offset in range(0,total,25)]
+        ids=[row['id_cliente'] for page in pages for row in page]
+        self.assertEqual(len(ids),total)
+        self.assertEqual(len(set(ids)),total)
+        self.assertEqual(ids,sorted(ids))
+        self.assertEqual(self.service.list('CLIENTE',limit=25,offset=total),[])
         for name,field,value,sort in [('SOLICITUD_ATENCION','estado','ABIERTA','fecha_apertura'),('eventos_red','severidad','CRITICA','fecha')]:
             status=(field,value); total=self.service.count(name,status=status)
             rows=self.service.list(name,limit=100,status=status,sort=sort,descending=True)
@@ -110,5 +118,22 @@ class ApplicationTests(unittest.TestCase):
             self.assertTrue(all(r[field]==value for r in rows))
             self.assertEqual([r[sort] for r in rows],sorted((r[sort] for r in rows),reverse=True))
         with self.assertRaises(BusinessError): self.service.list('CLIENTE',sort='nombre; DELETE FROM CLIENTE')
+
+    def test_paging_empty_small_and_multiple_page_boundaries(self):
+        rows,_=fixture()
+        base=dict(zip(fields('CLIENTE'),rows['CLIENTE'][0]))
+        created=[]
+        number=81000000+uuid.uuid4().int%1000000
+        for size in [0,1,24,25,26,60,61]:
+            while len(created)<size:
+                values=dict(base,nombre=self.tag+' volumen '+str(len(created)),numero_documento=str(number+len(created)))
+                created.append(self.create('CLIENTE',form('CLIENTE',values)))
+            self.assertEqual(self.service.count('CLIENTE',self.tag),size)
+            actual=[]
+            for offset in range(0,size+25,25):
+                page=self.service.list('CLIENTE',self.tag,limit=25,offset=offset,sort='id_cliente')
+                self.assertLessEqual(len(page),25)
+                actual.extend(row['id_cliente'] for row in page)
+            self.assertEqual(actual,sorted(created))
 
 if __name__=='__main__': unittest.main()

@@ -1,3 +1,4 @@
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import csv,io,json,os,unittest,uuid
 import oracledb
 from datetime import timezone
@@ -12,9 +13,13 @@ from web_api.geography import catalog
 from web_api.changes import version
 from tests_web.test_api import form,ORIGIN
 
+from tests_support.safety import require_isolated
+from tests_support.data import fixture
+
 class ReportsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        require_isolated()
         cls.users=json.loads(os.environ['WEB_LOGIN_CONFIG'])
         cls.services={role:WebService(config,role=='reader') for role,config in json.loads(os.environ['WEB_DB_CONFIG']).items()}
         cls.app=create_app(cls.users,cls.services)
@@ -46,7 +51,7 @@ class ReportsTests(unittest.TestCase):
         self.assertEqual(callao['ubigeo'],'070101')
         self.assertEqual(callao['provincia_nombre'],'Prov. Const. del Callao')
         with self.services['operator'].oracle() as conn,conn.cursor() as cur:
-            with self.assertRaises(oracledb.Error): cur.execute('UPDATE TELECOM_OWNER.UBIGEO_PERU SET distrito=distrito WHERE 1=0')
+            with self.assertRaises(oracledb.Error): cur.execute(f'UPDATE {SCHEMA}.UBIGEO_PERU SET distrito=distrito WHERE 1=0')
     def test_station_geography_validation_atomicity_and_delete(self):
         rows,_=fixture();values=form('ESTACION_BASE',dict(zip(fields('ESTACION_BASE'),rows['ESTACION_BASE'][0])))
         values.update(codigo='GEO-'+uuid.uuid4().hex[:10],nombre='Estación temporal')
@@ -62,15 +67,19 @@ class ReportsTests(unittest.TestCase):
         saved=self.get('/api/entities/ESTACION_BASE/'+str(key));self.assertEqual(saved['distrito'],'Arequipa');self.assertEqual(saved['departamento_nombre'],'Arequipa')
         self.assertEqual(self.client.delete('/api/entities/ESTACION_BASE/'+str(key),headers=self.conditional('ESTACION_BASE',key)).status_code,200);self.created.clear()
         with self.services['operator'].oracle() as conn,conn.cursor() as cur:
-            cur.execute('SELECT COUNT(*) FROM TELECOM_OWNER.ESTACION_UBIGEO WHERE id_estacion=:key',key=key);self.assertEqual(cur.fetchone()[0],0)
+            cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.ESTACION_UBIGEO WHERE id_estacion=:key',key=key);self.assertEqual(cur.fetchone()[0],0)
     def test_geographic_filters_and_pagination(self):
+        from scripts.datos_peru import LOCATIONS
+        rows,_=fixture()
+        expected=sum(LOCATIONS[(row[0]-1)%30][2]=='Lima' for row in rows['ESTACION_BASE'])
         for name in ['ESTACION_BASE','ANTENA','EQUIPO','eventos_red','mediciones_senal','registros_conexion','logs_tecnicos','reportes_incidencia']:
             page=self.get('/api/entities/'+name,geo='15',page_size=100)
-            self.assertEqual(page['total'],8,name)
+            self.assertEqual(page['total'],expected,name)
         first=self.get('/api/entities/ESTACION_BASE',geo='15',page_size=2)
         second=self.get('/api/entities/ESTACION_BASE',geo='15',page_size=2,page=2)
         self.assertFalse({r['id_estacion'] for r in first['rows']}&{r['id_estacion'] for r in second['rows']})
-        self.assertEqual(self.get('/api/entities/ESTACION_BASE',geo='150122')['total'],1)
+        expected_district=sum((row[0]-1)%30==0 for row in rows['ESTACION_BASE'])
+        self.assertEqual(self.get('/api/entities/ESTACION_BASE',geo='150122')['total'],expected_district)
         self.assertEqual(self.get('/api/entities/ESTACION_BASE',geo='pending')['total'],0)
         response=self.client.get('/api/entities/ESTACION_BASE',params={'geo':'99'});self.assertEqual(response.status_code,422,response.text)
     def test_payment_month_uses_lima_and_excludes_annulled_from_revenue(self):
@@ -83,14 +92,19 @@ class ReportsTests(unittest.TestCase):
         start,end=month_range('2026-10');self.assertEqual(start.hour,5);self.assertEqual((end.month,end.day,end.hour),(11,1,5))
         self.assertEqual(self.client.get('/api/reports/pagos',params={'month':'2026-13'}).status_code,422)
     def test_consumption_units_and_pending_requests(self):
-        data=self.get('/api/reports/consumos',month='2026-10');self.assertEqual(data['total'],30)
-        self.assertEqual({r['unit']:r['value'] for r in data['summary']},{'MB':1650,'MIN':1450,'SMS':1550})
+        rows,docs=fixture()
+        selected=[row for row in docs['consumos_servicio'] if row['fecha'].astimezone(LIMA).strftime('%Y-%m')=='2026-10']
+        expected={unit:sum(row['cantidad'] for row in selected if row['unidad']==unit) for unit in {row['unidad'] for row in selected}}
+        data=self.get('/api/reports/consumos',month='2026-10');self.assertEqual(data['total'],len(selected))
+        self.assertEqual({r['unit']:r['value'] for r in data['summary']},expected)
         self.assertEqual(self.get('/api/reports/consumos',month='2026-09')['total'],0)
-        self.assertEqual(self.get('/api/reports/solicitudes')['total'],20)
-        self.assertEqual(self.get('/api/reports/solicitudes',state='CERRADA')['total'],10)
+        self.assertEqual(self.get('/api/reports/solicitudes')['total'],sum(row[6] in ('ABIERTA','EN_PROCESO') for row in rows['SOLICITUD_ATENCION']))
+        self.assertEqual(self.get('/api/reports/solicitudes',state='CERRADA')['total'],sum(row[6]=='CERRADA' for row in rows['SOLICITUD_ATENCION']))
     def test_events_combine_zone_station_and_type(self):
+        _,docs=fixture()
+        expected=sum(row['tipo']=='FALLO_ANTENA' and (row['id_estacion']-1)%30<8 for row in docs['eventos_red'])
         data=self.get('/api/reports/eventos',month='2026-10',geo='15')
-        self.assertEqual(data['total'],2)
+        self.assertEqual(data['total'],expected)
         self.assertTrue(all(r['tipo']=='FALLO_ANTENA' for r in data['rows']))
         self.assertEqual(self.get('/api/reports/eventos',geo='15',station=1,state='')['total'],1)
         self.assertEqual(self.get('/api/reports/eventos',geo='04',station=1,state='')['total'],0)

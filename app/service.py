@@ -1,4 +1,5 @@
 """Acceso parametrizado y reglas de negocio compartidas por todos los formularios."""
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import json
 import math
 import os
@@ -128,7 +129,7 @@ class Service:
             sort=sort or cols[0]; order=sort+(' DESC' if descending else ' ASC')
             if sort!=cols[0]: order+=','+cols[0]+' ASC'
             with self.oracle() as conn, conn.cursor() as cur:
-                cur.execute(f'SELECT {",".join(cols)} FROM TELECOM_OWNER.{name}'+clause+f' ORDER BY {order} OFFSET {offset} ROWS FETCH NEXT {limit} ROWS ONLY',binds)
+                cur.execute(f'SELECT {",".join(cols)} FROM {SCHEMA}.{name}'+clause+f' ORDER BY {order} OFFSET {offset} ROWS FETCH NEXT {limit} ROWS ONLY',binds)
                 return [dict(zip(cols,row)) for row in cur]
         condition=self._query(name,query,status)
         sort=sort or '_id'; order=[(sort,-1 if descending or sort=='_id' else 1)]
@@ -138,13 +139,13 @@ class Service:
         if name in TABLES:
             clause,binds=self._query(name,query,status)
             with self.oracle() as conn,conn.cursor() as cur:
-                cur.execute(f'SELECT COUNT(*) FROM TELECOM_OWNER.{name}'+clause,binds)
+                cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.{name}'+clause,binds)
                 return cur.fetchone()[0]
         return self.db[name].count_documents(self._query(name,query,status))
     def dashboard(self):
         counts=self.overview()
         with self.oracle() as conn,conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*) FROM TELECOM_OWNER.SOLICITUD_ATENCION WHERE estado IN ('ABIERTA','EN_PROCESO')")
+            cur.execute(f"SELECT COUNT(*) FROM {SCHEMA}.SOLICITUD_ATENCION WHERE estado IN ('ABIERTA','EN_PROCESO')")
             pending=cur.fetchone()[0]
         return {'counts':counts,'pending':pending,'critical':self.count('eventos_red',status=('severidad','CRITICA')),'recent':self.list('SOLICITUD_ATENCION',limit=5,sort='fecha_apertura',descending=True)}
     def choices(self,table):
@@ -153,7 +154,7 @@ class Service:
     def _exists(self,cur,table,key,value,active=False):
         if not isinstance(value,int) or isinstance(value,bool) or value<1: raise BusinessError('Referencia inválida: '+key+'.')
         cols='estado' if active else key
-        cur.execute(f'SELECT {cols} FROM TELECOM_OWNER.{table} WHERE {key}=:v',v=value)
+        cur.execute(f'SELECT {cols} FROM {SCHEMA}.{table} WHERE {key}=:v',v=value)
         row=cur.fetchone()
         if not row: raise BusinessError('No existe '+key+'='+str(value)+'.')
         if active and row[0]!='ACTIVO': raise BusinessError('El cliente y el plan deben estar activos para contratar.')
@@ -163,7 +164,7 @@ class Service:
                 if spec.get('ref'):
                     table,pk=spec['ref']; self._exists(cur,table,pk,int(data[field]),name=='CONTRATO' and key is None)
             if name=='CONTRATO' and data['estado']=='ACTIVO' and key is not None:
-                cur.execute('SELECT COUNT(*) FROM TELECOM_OWNER.LINEA WHERE id_contrato=:v',v=int(key))
+                cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.LINEA WHERE id_contrato=:v',v=int(key))
                 if not cur.fetchone()[0]: raise BusinessError('Activa el contrato mediante el alta conjunta de contrato y línea.')
             if name in ('ANTENA','EQUIPO') and key is not None:
                 field=next(iter(fields(name)))
@@ -177,7 +178,7 @@ class Service:
         if name=='eventos_red':
             for field,table in [('id_antena','ANTENA'),('id_equipo','EQUIPO')]:
                 if field in data:
-                    cur.execute(f'SELECT id_estacion FROM TELECOM_OWNER.{table} WHERE {field}=:v',v=data[field])
+                    cur.execute(f'SELECT id_estacion FROM {SCHEMA}.{table} WHERE {field}=:v',v=data[field])
                     if cur.fetchone()[0]!=data['id_estacion']: raise BusinessError('La antena o equipo no pertenece a la estación seleccionada.')
         if name=='reportes_incidencia':
             for evidence in data.get('evidencias',[]):
@@ -186,7 +187,7 @@ class Service:
                 if parsed.is_absolute() or parsed.drive or '..' in parsed.parts: raise BusinessError('Las evidencias deben usar rutas relativas dentro del proyecto.')
     def _insert(self,cur,name,data):
         pk=next(iter(fields(name))); out=cur.var(int)
-        cur.execute(f'INSERT INTO TELECOM_OWNER.{name} ({",".join(data)}) VALUES ({",".join(":"+k for k in data)}) RETURNING {pk} INTO :result',dict(data,result=out))
+        cur.execute(f'INSERT INTO {SCHEMA}.{name} ({",".join(data)}) VALUES ({",".join(":"+k for k in data)}) RETURNING {pk} INTO :result',dict(data,result=out))
         return int(out.getvalue()[0])
     def save(self,name,values,key=None):
         self.write_allowed(); self.check_name(name); data=decode(name,values)
@@ -197,7 +198,7 @@ class Service:
                 if key is None: key=self._insert(cur,name,data)
                 else:
                     pk=next(iter(fields(name)))
-                    cur.execute(f'UPDATE TELECOM_OWNER.{name} SET '+','.join(k+'=:'+k for k in data)+f' WHERE {pk}=:record_id',dict(data,record_id=int(key)))
+                    cur.execute(f'UPDATE {SCHEMA}.{name} SET '+','.join(k+'=:'+k for k in data)+f' WHERE {pk}=:record_id',dict(data,record_id=int(key)))
                     if cur.rowcount!=1: raise BusinessError('El registro ya no existe. Actualiza el listado.')
                 conn.commit(); return key
             # Oracle se consulta antes de escribir en MongoDB; no es una transacción distribuida.
@@ -216,7 +217,7 @@ class Service:
                     if self.db[collection].find_one({'$or':[{pk:int(key)},{'recursos.'+pk:int(key)}]}):
                         raise BusinessError('Hay registros de monitoreo asociados. Conserva el registro y cambia su estado.')
             with self.oracle() as conn, conn.cursor() as cur:
-                cur.execute(f'DELETE FROM TELECOM_OWNER.{name} WHERE {pk}=:v',v=int(key))
+                cur.execute(f'DELETE FROM {SCHEMA}.{name} WHERE {pk}=:v',v=int(key))
                 if cur.rowcount!=1: raise BusinessError('El registro ya no existe.')
                 conn.commit()
         elif not self.db[name].delete_one({'_id':ObjectId(str(key))}).deleted_count: raise BusinessError('El documento ya no existe.')
@@ -235,13 +236,13 @@ class Service:
         counts={}
         with self.oracle() as conn,conn.cursor() as cur:
             for table in TABLES:
-                cur.execute(f'SELECT COUNT(*) FROM TELECOM_OWNER.{table}'); counts[table]=cur.fetchone()[0]
+                cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.{table}'); counts[table]=cur.fetchone()[0]
         counts.update({c:self.db[c].count_documents({}) for c in COLLECTIONS})
         return counts
     def dossier(self,line_id):
         with self.oracle() as conn,conn.cursor() as cur:
-            cur.execute('SELECT c.nombre,l.numero,p.nombre,ct.precio_pactado,l.estado FROM TELECOM_OWNER.LINEA l JOIN TELECOM_OWNER.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN TELECOM_OWNER.CLIENTE c ON c.id_cliente=ct.id_cliente JOIN TELECOM_OWNER.PLAN_SERVICIO p ON p.id_plan=ct.id_plan WHERE l.id_linea=:v',v=int(line_id))
+            cur.execute(f'SELECT c.nombre,l.numero,p.nombre,ct.precio_pactado,l.estado FROM {SCHEMA}.LINEA l JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente JOIN {SCHEMA}.PLAN_SERVICIO p ON p.id_plan=ct.id_plan WHERE l.id_linea=:v',v=int(line_id))
             row=cur.fetchone()
             if not row: raise BusinessError('La línea no existe.')
-            cur.execute('SELECT id_solicitud,codigo,estado FROM TELECOM_OWNER.SOLICITUD_ATENCION WHERE id_linea=:v',v=int(line_id)); requests=cur.fetchall()
+            cur.execute(f'SELECT id_solicitud,codigo,estado FROM {SCHEMA}.SOLICITUD_ATENCION WHERE id_linea=:v',v=int(line_id)); requests=cur.fetchall()
         return {'cliente':row[0],'linea':row[1],'plan':row[2],'precio_pactado':row[3],'estado':row[4], 'consumo_por_servicio':list(self.db.consumos_servicio.aggregate([{'$match':{'id_linea':int(line_id)}},{'$group':{'_id':{'servicio':'$servicio','unidad':'$unidad'},'total':{'$sum':'$cantidad'}}}])), 'conexiones':list(self.db.registros_conexion.find({'id_linea':int(line_id)}).sort('inicio',-1).limit(20)), 'solicitudes':[dict(zip(['id','codigo','estado'],r)) for r in requests], 'informes':list(self.db.reportes_incidencia.find({'id_solicitud':{'$in':[int(r[0]) for r in requests]}}).sort('fecha',-1).limit(20))}

@@ -1,4 +1,5 @@
 """Escrituras web atómicas: precondición de versión e historial en el mismo motor."""
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import hashlib
 import hmac
 import json
@@ -85,16 +86,16 @@ def check(before, expected):
 def oracle_record(cur, name, key, lock=False):
     cols = list(fields(name))
     if lock:
-        cur.execute(f'SELECT {cols[0]} FROM TELECOM_OWNER.{name} WHERE {cols[0]}=:key FOR UPDATE WAIT 5', key=int(key))
+        cur.execute(f'SELECT {cols[0]} FROM {SCHEMA}.{name} WHERE {cols[0]}=:key FOR UPDATE WAIT 5', key=int(key))
         if cur.fetchone() is None:
             return None
-    cur.execute(f'SELECT {",".join(cols)} FROM TELECOM_OWNER.{name} WHERE {cols[0]}=:key', key=int(key))
+    cur.execute(f'SELECT {",".join(cols)} FROM {SCHEMA}.{name} WHERE {cols[0]}=:key', key=int(key))
     found = cur.fetchone()
     if found is None:
         return None
     row = dict(zip(cols, found))
     if name == 'ESTACION_BASE':
-        cur.execute('SELECT ubigeo FROM TELECOM_OWNER.ESTACION_UBIGEO WHERE id_estacion=:key', key=int(key))
+        cur.execute(f'SELECT ubigeo FROM {SCHEMA}.ESTACION_UBIGEO WHERE id_estacion=:key', key=int(key))
         match = cur.fetchone()
         code = match[0] if match else ''
         place = geography.by_code().get(code, {})
@@ -116,7 +117,7 @@ def oracle_audit(cur, item):
     values = {**item, 'antes': encoded(item['antes']) if item['antes'] is not None else None,
               'despues': encoded(item['despues']) if item['despues'] is not None else None}
     cur.setinputsizes(fecha=oracledb.DB_TYPE_TIMESTAMP_TZ, antes=oracledb.DB_TYPE_CLOB, despues=oracledb.DB_TYPE_CLOB)
-    cur.execute('INSERT INTO TELECOM_OWNER.AUDITORIA_WEB (' + ','.join(values) + ') VALUES (' + ','.join(':' + key for key in values) + ')', values)
+    cur.execute(f'INSERT INTO {SCHEMA}.AUDITORIA_WEB (' + ','.join(values) + ') VALUES (' + ','.join(':' + key for key in values) + ')', values)
     cur.setinputsizes()
 
 
@@ -136,10 +137,10 @@ def save(svc, name, values, key=None, expected=None, actor='sistema', request_id
             key = svc._insert(cur, name, data)
         else:
             primary = next(iter(fields(name)))
-            cur.execute(f'UPDATE TELECOM_OWNER.{name} SET ' + ','.join(k + '=:' + k for k in data) + f' WHERE {primary}=:record_id', dict(data, record_id=int(key)))
+            cur.execute(f'UPDATE {SCHEMA}.{name} SET ' + ','.join(k + '=:' + k for k in data) + f' WHERE {primary}=:record_id', dict(data, record_id=int(key)))
         if name == 'ESTACION_BASE':
             place = geography.location(values)
-            cur.execute('MERGE INTO TELECOM_OWNER.ESTACION_UBIGEO g USING (SELECT :id_estacion AS id_estacion,:ubigeo AS ubigeo FROM dual) s ON (g.id_estacion=s.id_estacion) WHEN MATCHED THEN UPDATE SET g.ubigeo=s.ubigeo WHEN NOT MATCHED THEN INSERT (id_estacion,ubigeo) VALUES (s.id_estacion,s.ubigeo)', id_estacion=int(key), ubigeo=place['ubigeo'])
+            cur.execute(f'MERGE INTO {SCHEMA}.ESTACION_UBIGEO g USING (SELECT :id_estacion AS id_estacion,:ubigeo AS ubigeo FROM dual) s ON (g.id_estacion=s.id_estacion) WHEN MATCHED THEN UPDATE SET g.ubigeo=s.ubigeo WHEN NOT MATCHED THEN INSERT (id_estacion,ubigeo) VALUES (s.id_estacion,s.ubigeo)', id_estacion=int(key), ubigeo=place['ubigeo'])
         after = oracle_record(cur, name, key)
         oracle_audit(cur, event(name, key, 'CREAR' if before is None else 'EDITAR', before, after, actor, request_id))
         conn.commit()
@@ -174,7 +175,7 @@ def mongo_write(svc, name, data, key, expected, actor, request_id, deleting=Fals
             # Se mantienen hasta confirmar MongoDB para coordinar altas con bajas Oracle.
             for table,value in sorted({(table,value) for _,table,value in refs(name,data)}):
                 primary=next(iter(fields(table)))
-                cur.execute(f'SELECT {primary} FROM TELECOM_OWNER.{table} WHERE {primary}=:key FOR UPDATE WAIT 5',key=int(value))
+                cur.execute(f'SELECT {primary} FROM {SCHEMA}.{table} WHERE {primary}=:key FOR UPDATE WAIT 5',key=int(value))
                 if cur.fetchone() is None:raise BusinessError('El registro relacionado ya no existe. Revisa las referencias.')
             svc.validate(cur,name,data,key)
         with svc.mongo.start_session() as session:
@@ -194,7 +195,7 @@ def delete(svc, name, key, expected=None, actor='sistema', request_id=None):
             for collection in COLLECTIONS:
                 if svc.db[collection].find_one({'$or': [{primary: int(key)}, {'recursos.' + primary: int(key)}]}):
                     raise BusinessError('Hay registros de monitoreo asociados. Conserva el registro y cambia su estado.')
-        cur.execute(f'DELETE FROM TELECOM_OWNER.{name} WHERE {primary}=:key', key=int(key))
+        cur.execute(f'DELETE FROM {SCHEMA}.{name} WHERE {primary}=:key', key=int(key))
         oracle_audit(cur, event(name, key, 'ELIMINAR', before, None, actor, request_id))
         conn.commit()
 

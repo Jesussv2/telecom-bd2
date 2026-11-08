@@ -1,4 +1,5 @@
 """Reconciliación de referencias lógicas; informes persistentes, sin borrado automático."""
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import copy
 import time
 import uuid
@@ -36,7 +37,7 @@ def run(svc,store,actor='programador'):
    cur.execute('SET TRANSACTION READ ONLY')
    for table in ['LINEA','ANTENA','EQUIPO','ESTACION_BASE','SOLICITUD_ATENCION']:
     pk=next(iter(fields(table)))
-    cur.execute(f'SELECT {pk}'+(',id_estacion' if table in ('ANTENA','EQUIPO') else '')+f' FROM TELECOM_OWNER.{table}')
+    cur.execute(f'SELECT {pk}'+(',id_estacion' if table in ('ANTENA','EQUIPO') else '')+f' FROM {SCHEMA}.{table}')
     rows=cur.fetchall();ids[table]={r[0] for r in rows}
     if table in ('ANTENA','EQUIPO'):stations[table]=dict(rows)
   for name in REFERENCES:

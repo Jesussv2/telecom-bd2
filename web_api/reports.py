@@ -1,4 +1,5 @@
 """Consultas acotadas y de solo lectura. Los meses se interpretan en Lima."""
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import re
 from datetime import datetime,timezone
 from decimal import Decimal
@@ -48,7 +49,7 @@ def build(svc,kind,month='',state=None,geo='',station=None):
     if kind=='pagos':
         if start: where.append('p.fecha_pago>=:start_date AND p.fecha_pago<:end_date')
         if state: where.append('p.estado=:state'); binds['state']=state
-        sql='SELECT p.numero_operacion AS operacion,c.nombre AS cliente,ct.codigo AS contrato,p.fecha_pago AS fecha,p.periodo,p.medio,p.estado,p.monto FROM TELECOM_OWNER.PAGO p JOIN TELECOM_OWNER.CONTRATO ct ON ct.id_contrato=p.id_contrato JOIN TELECOM_OWNER.CLIENTE c ON c.id_cliente=ct.id_cliente'
+        sql=f'SELECT p.numero_operacion AS operacion,c.nombre AS cliente,ct.codigo AS contrato,p.fecha_pago AS fecha,p.periodo,p.medio,p.estado,p.monto FROM {SCHEMA}.PAGO p JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=p.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente'
         rows=sql_rows(svc,sql+(' WHERE '+' AND '.join(where) if where else '')+' ORDER BY p.fecha_pago DESC,p.id_pago DESC',binds)
         registered=[r for r in rows if r['estado']=='REGISTRADO']
         summary=[{'label':'Recaudado registrado','value':decimal_total(registered,'monto'),'unit':'PEN'},{'label':'Pagos registrados','value':len(registered)},{'label':'Pagos anulados','value':len(rows)-len(registered)}]
@@ -56,13 +57,13 @@ def build(svc,kind,month='',state=None,geo='',station=None):
         if start: where.append('s.fecha_apertura>=:start_date AND s.fecha_apertura<:end_date')
         if state=='PENDIENTES': where.append("s.estado IN ('ABIERTA','EN_PROCESO')")
         elif state: where.append('s.estado=:state'); binds['state']=state
-        sql='SELECT s.codigo,l.numero AS linea,c.nombre AS cliente,s.categoria,s.prioridad,s.estado,s.fecha_apertura AS fecha FROM TELECOM_OWNER.SOLICITUD_ATENCION s JOIN TELECOM_OWNER.LINEA l ON l.id_linea=s.id_linea JOIN TELECOM_OWNER.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN TELECOM_OWNER.CLIENTE c ON c.id_cliente=ct.id_cliente'
+        sql=f'SELECT s.codigo,l.numero AS linea,c.nombre AS cliente,s.categoria,s.prioridad,s.estado,s.fecha_apertura AS fecha FROM {SCHEMA}.SOLICITUD_ATENCION s JOIN {SCHEMA}.LINEA l ON l.id_linea=s.id_linea JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente'
         rows=sql_rows(svc,sql+(' WHERE '+' AND '.join(where) if where else '')+' ORDER BY s.fecha_apertura DESC,s.id_solicitud DESC',binds)
         summary=[{'label':label,'value':sum(r['estado']==code for r in rows)} for code,label in [('ABIERTA','Abiertas'),('EN_PROCESO','En proceso'),('CERRADA','Cerradas')]]
     elif kind=='consumos':
         condition={'fecha':{'$gte':start,'$lt':end}} if start else {}
         grouped=list(svc.db.consumos_servicio.aggregate([{'$match':condition},{'$group':{'_id':{'id_linea':'$id_linea','servicio':'$servicio','unidad':'$unidad'},'cantidad':{'$sum':'$cantidad'}}},{'$sort':{'_id.id_linea':1,'_id.servicio':1}},{'$limit':MAX_ROWS+1}]))
-        lines=selected_rows(svc,'SELECT l.id_linea,l.numero AS linea,c.nombre AS cliente FROM TELECOM_OWNER.LINEA l JOIN TELECOM_OWNER.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN TELECOM_OWNER.CLIENTE c ON c.id_cliente=ct.id_cliente','l.id_linea',[r['_id']['id_linea'] for r in grouped])
+        lines=selected_rows(svc,f'SELECT l.id_linea,l.numero AS linea,c.nombre AS cliente FROM {SCHEMA}.LINEA l JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente','l.id_linea',[r['_id']['id_linea'] for r in grouped])
         lookup={r['id_linea']:r for r in lines}
         rows=[dict(linea=lookup.get(r['_id']['id_linea'],{}).get('linea','Referencia no disponible'),cliente=lookup.get(r['_id']['id_linea'],{}).get('cliente','Referencia no disponible'),servicio=r['_id']['servicio'],unidad=r['_id']['unidad'],cantidad=r['cantidad']) for r in grouped]
         summary=[{'label':label,'value':sum(r['cantidad'] for r in rows if r['servicio']==service),'unit':unit} for service,label,unit in [('DATOS','Datos consumidos','MB'),('VOZ','Llamadas consumidas','MIN'),('SMS','Mensajes consumidos','SMS')]]
@@ -75,7 +76,7 @@ def build(svc,kind,month='',state=None,geo='',station=None):
             ids=[station] if ids is None else [station] if station in ids else []
         if ids is not None: condition['id_estacion']={'$in':ids}
         documents=list(svc.db.eventos_red.find(condition).sort([('fecha',-1),('_id',1)]).limit(MAX_ROWS+1))
-        station_rows=selected_rows(svc,'SELECT '+','.join(fields('ESTACION_BASE'))+' FROM TELECOM_OWNER.ESTACION_BASE','id_estacion',[r['id_estacion'] for r in documents])
+        station_rows=selected_rows(svc,'SELECT '+','.join(fields('ESTACION_BASE'))+f' FROM {SCHEMA}.ESTACION_BASE','id_estacion',[r['id_estacion'] for r in documents])
         station_rows=decorate(svc,station_rows); stations={row['id_estacion']:row for row in station_rows}
         rows=[]; totals={}
         for doc in documents:

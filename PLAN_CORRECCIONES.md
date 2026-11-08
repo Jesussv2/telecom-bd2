@@ -2,7 +2,9 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado inicial del plan: pendiente de ejecución. Este documento organiza el trabajo; no acredita correcciones realizadas.
+Estado actualizado: fases 0 y 1 verificadas el 7 de noviembre de 2026 (hora de Lima). H05 y H19 cerrados con evidencia; H03 continúa abierto por el respaldo de identidades. La fase 2 es el siguiente bloque de implementación.
+
+La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
 ## Objetivo y alcance
 
@@ -158,7 +160,7 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [ ] H02 — Reglas contrato/línea — fase 2.
 - [ ] H03 — Respaldo y restauración completos — preparación en fases 0/1; cierre en fase 7.
 - [ ] H04 — Entrega sincronizada — fase 7.
-- [ ] H05 — Pruebas aisladas y corregidas — fase 1.
+- [x] H05 — Pruebas aisladas y corregidas — fase 1; 53 web y 15 escritorio aprobadas en cada una de las dos muestras, más navegador.
 - [ ] H06 — Escritura segura de la versión de escritorio — fase 2.
 - [ ] H07 — Límite de intentos y registro de fallos — fase 3.
 - [ ] H08 — Uso de cuentas individuales — fase 3.
@@ -172,7 +174,7 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [ ] H16 — Disponibilidad, recuperación y retención — fase 5.
 - [ ] H17 — Rendimiento representativo — fase 6.
 - [ ] H18 — Estructura y controles de mantenimiento — fase 5, con mejoras acotadas durante las correcciones.
-- [ ] H19 — Historial versionado — fase 0.
+- [x] H19 — Historial versionado — fase 0; corte inicial 040dd30 y copia de código previa verificada.
 - [ ] H20 — Mensaje correcto de eliminación — fase 4.
 - [ ] H21 — Hash de contraseñas compatible y actualizado — fase 3.
 
@@ -180,4 +182,4 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 
 Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
 
-El primer bloque de ejecución corresponde a las fases 0 y 1: recuperación, historial y aislamiento de pruebas. El primer bloque de correcciones funcionales corresponde a H01 y H02, seguido de H14 y del aislamiento del escritorio. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.
+El bloque de fases 0 y 1 quedó verificado: recuperación inicial, historial y aislamiento de pruebas. El siguiente bloque de correcciones funcionales corresponde a H01 y H02, seguido de H14 y del aislamiento del escritorio. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.

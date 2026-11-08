@@ -1,0 +1,8 @@
+cffi==2.1.1
+cryptography==50.0.2
+dnspython==2.9.1
+oracledb==26.1.0
+pycparser==3.12
+pymongo==4.19.0
+python-dotenv==1.2.4
+typing_extensions==4.16.0

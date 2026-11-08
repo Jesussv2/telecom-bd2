@@ -1,8 +1,3 @@
-. (Join-Path $PSScriptRoot 'Entorno.ps1') -Admin
-$credentials = Import-Clixml -LiteralPath (Join-Path $RuntimeRoot 'config\credentials.xml')
-$env:BD2_ORACLE_READER_PASSWORD = Get-PlainSecret $credentials.OracleReader
-$env:ORACLE_USER = 'TELECOM_APP'
-$env:ORACLE_PASSWORD = Get-PlainSecret $credentials.OracleApp
-Set-Location -LiteralPath (Split-Path $PSScriptRoot)
-& $PythonProject -m unittest discover -s tests -v
+# Entrada compatible: toda integración se ejecuta fuera de la demostración.
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Validar-Proyecto.ps1') @args
 exit $LASTEXITCODE

@@ -1,4 +1,5 @@
 """Catálogo INEI 2026 y ubicación auxiliar; conserva el esquema de escritorio."""
+from app.database import BUSINESS_SCHEMA as SCHEMA
 import json
 import re
 import unicodedata
@@ -42,14 +43,14 @@ def validate_filter(geo):
 
 def station_clause(geo):
     validate_filter(geo)
-    if geo=='pending': return 'NOT EXISTS (SELECT 1 FROM TELECOM_OWNER.ESTACION_UBIGEO gu WHERE gu.id_estacion=gs.id_estacion)',{}
-    return 'EXISTS (SELECT 1 FROM TELECOM_OWNER.ESTACION_UBIGEO gu WHERE gu.id_estacion=gs.id_estacion AND gu.ubigeo LIKE :geo_prefix)',{'geo_prefix':geo+'%'}
+    if geo=='pending': return f'NOT EXISTS (SELECT 1 FROM {SCHEMA}.ESTACION_UBIGEO gu WHERE gu.id_estacion=gs.id_estacion)',{}
+    return f'EXISTS (SELECT 1 FROM {SCHEMA}.ESTACION_UBIGEO gu WHERE gu.id_estacion=gs.id_estacion AND gu.ubigeo LIKE :geo_prefix)',{'geo_prefix':geo+'%'}
 
 def station_ids(svc,geo):
     if not geo: return None
     clause,binds=station_clause(geo)
     with svc.oracle() as conn,conn.cursor() as cur:
-        cur.execute('SELECT gs.id_estacion FROM TELECOM_OWNER.ESTACION_BASE gs WHERE '+clause,binds)
+        cur.execute(f'SELECT gs.id_estacion FROM {SCHEMA}.ESTACION_BASE gs WHERE '+clause,binds)
         return [row[0] for row in cur]
 
 def decorate(svc,rows):
@@ -58,7 +59,7 @@ def decorate(svc,rows):
     with svc.oracle() as conn,conn.cursor() as cur:
         for offset in range(0,len(rows),800):
             ids={f'v{i}':int(row['id_estacion']) for i,row in enumerate(rows[offset:offset+800])}
-            cur.execute('SELECT id_estacion,ubigeo FROM TELECOM_OWNER.ESTACION_UBIGEO WHERE id_estacion IN ('+','.join(':'+key for key in ids)+')',ids)
+            cur.execute(f'SELECT id_estacion,ubigeo FROM {SCHEMA}.ESTACION_UBIGEO WHERE id_estacion IN ('+','.join(':'+key for key in ids)+')',ids)
             found.update(cur.fetchall())
     for row in rows:
         code=found.get(row['id_estacion'],''); place=by_code().get(code,{})
@@ -71,9 +72,9 @@ def save_station(svc,values,key):
         svc.validate(cur,'ESTACION_BASE',raw,key)
         if key is None: key=svc._insert(cur,'ESTACION_BASE',raw)
         else:
-            cur.execute('UPDATE TELECOM_OWNER.ESTACION_BASE SET '+','.join(k+'=:'+k for k in raw)+' WHERE id_estacion=:record_key',dict(raw,record_key=int(key)))
+            cur.execute(f'UPDATE {SCHEMA}.ESTACION_BASE SET '+','.join(k+'=:'+k for k in raw)+' WHERE id_estacion=:record_key',dict(raw,record_key=int(key)))
             if cur.rowcount!=1: raise BusinessError('El registro ya no existe. Actualiza el listado.')
-        cur.execute('MERGE INTO TELECOM_OWNER.ESTACION_UBIGEO g USING (SELECT :id_estacion AS id_estacion,:ubigeo AS ubigeo FROM dual) s ON (g.id_estacion=s.id_estacion) WHEN MATCHED THEN UPDATE SET g.ubigeo=s.ubigeo WHEN NOT MATCHED THEN INSERT (id_estacion,ubigeo) VALUES (s.id_estacion,s.ubigeo)',id_estacion=int(key),ubigeo=place['ubigeo'])
+        cur.execute(f'MERGE INTO {SCHEMA}.ESTACION_UBIGEO g USING (SELECT :id_estacion AS id_estacion,:ubigeo AS ubigeo FROM dual) s ON (g.id_estacion=s.id_estacion) WHEN MATCHED THEN UPDATE SET g.ubigeo=s.ubigeo WHEN NOT MATCHED THEN INSERT (id_estacion,ubigeo) VALUES (s.id_estacion,s.ubigeo)',id_estacion=int(key),ubigeo=place['ubigeo'])
         conn.commit()
     return int(key)
 
@@ -81,15 +82,15 @@ def page(svc,name,q,status,page_size,offset,sort,desc,geo):
     if name not in GEO_MODULES: raise FormValidationError({'geo':'Este módulo no tiene una ubicación de estación. Quita el filtro de zona.'})
     if name in TABLES:
         clause,binds=svc._query(name,q,status); zone,extra=station_clause(geo); binds.update(extra)
-        condition='id_estacion IN (SELECT gs.id_estacion FROM TELECOM_OWNER.ESTACION_BASE gs WHERE '+zone+')'
+        condition=f'id_estacion IN (SELECT gs.id_estacion FROM {SCHEMA}.ESTACION_BASE gs WHERE '+zone+')'
         clause+=(' AND ' if clause else ' WHERE ')+condition
         cols=list(fields(name)); sort=sort or cols[0]
         if sort not in cols: raise BusinessError('Columna no permitida.')
         order=sort+(' DESC' if desc else ' ASC')+('' if sort==cols[0] else ','+cols[0]+' ASC')
         with svc.oracle() as conn,conn.cursor() as cur:
-            cur.execute(f'SELECT COUNT(*) FROM TELECOM_OWNER.{name}'+clause,binds); total=cur.fetchone()[0]
+            cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.{name}'+clause,binds); total=cur.fetchone()[0]
             offset=min(offset,max(0,((total-1)//page_size)*page_size))
-            cur.execute(f'SELECT {",".join(cols)} FROM TELECOM_OWNER.{name}'+clause+f' ORDER BY {order} OFFSET {offset} ROWS FETCH NEXT {page_size} ROWS ONLY',binds)
+            cur.execute(f'SELECT {",".join(cols)} FROM {SCHEMA}.{name}'+clause+f' ORDER BY {order} OFFSET {offset} ROWS FETCH NEXT {page_size} ROWS ONLY',binds)
             rows=[dict(zip(cols,row)) for row in cur]
         if name=='ESTACION_BASE': rows=decorate(svc,rows)
         return rows,total,offset//page_size+1
@@ -100,7 +101,7 @@ def page(svc,name,q,status,page_size,offset,sort,desc,geo):
         with svc.oracle() as conn,conn.cursor() as cur:
             resource_ids={}
             for table,primary in [('ANTENA','id_antena'),('EQUIPO','id_equipo')]:
-                cur.execute(f'SELECT {primary} FROM TELECOM_OWNER.{table} WHERE id_estacion IN (SELECT gs.id_estacion FROM TELECOM_OWNER.ESTACION_BASE gs WHERE '+zone+')',binds)
+                cur.execute(f'SELECT {primary} FROM {SCHEMA}.{table} WHERE id_estacion IN (SELECT gs.id_estacion FROM {SCHEMA}.ESTACION_BASE gs WHERE '+zone+')',binds)
                 resource_ids[primary]=[row[0] for row in cur]
         if name=='reportes_incidencia': match={'$or':[{'recursos.'+key:{'$in':values}} for key,values in resource_ids.items()]}
         else:
