@@ -2,7 +2,7 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado actualizado: fases 0, 1 y 2 verificadas el 7 de noviembre de 2026 (hora de Lima). H01, H02, H05, H06, H14 y H19 cerrados con evidencia. El siguiente bloque es la fase 3: identidad, contraseñas y registro de accesos. H03 sigue abierto por el respaldo operativo completo de identidades.
+Estado actualizado: fases 0, 1 y 2 verificadas; fase 3 aplicada el 7 de noviembre de 2026 (hora de Lima). H01, H02, H05, H06, H07, H14, H19 y H21 cerrados con evidencia. H08 conserva el paso pendiente del titular: elegir su clave personal y verificar la administración antes de retirar accesos compartidos. El siguiente bloque técnico es la fase 4. H03 sigue abierto por el corte coordinado, configuración recuperable y recuperación completa.
 
 La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
@@ -77,13 +77,17 @@ Trabajo:
 - Corregir el límite de intentos combinando cuenta y origen, de modo que un acceso correcto de otra persona no reinicie los fallos ajenos. Probar intentos simultáneos y el caso de varios usuarios locales con la misma IP.
 - Persistir fallos y bloqueos con información útil para diagnóstico, sin registrar contraseñas ni tokens. Aplicar una política de conservación.
 - Almacenar algoritmo y parámetros del hash por usuario. Elegir el coste con mediciones y migrar hashes anteriores de manera compatible; no cambiar constantes de forma que invalide todas las contraseñas existentes.
-- Comprobar el primer acceso de jesus.cordova y dejar el cambio de contraseña al titular. Crear la segunda cuenta cuando se confirme su identidad.
+- Comprobar el primer acceso de jesus.cordova y dejar el cambio de contraseña al titular. Por solicitud del usuario se creó `lucia.demo` (Lucía Torres Vega [DEMO]), explícitamente ficticia y sin administración. La segunda cuenta académica real queda pendiente de conocer a su titular.
 - Retirar las cuentas compartidas del uso cotidiano. Verificar primero la cuenta personal administrativa y documentar qué cuentas de demostración se conservarán y con qué permisos, antes de deshabilitar accesos.
 - Verificar atribución de cambios, permisos de consulta, caducidad, cierre y revocación de sesiones. Las sesiones persistentes ya existen; se endurece su operación.
 
 **Entregables:** migración compatible de identidad, pruebas de límites y permisos, eventos de seguridad y guía de cuentas.
 
-**Cierre:** el acceso de A no reinicia los fallos de B; los accesos fallidos quedan registrados; las contraseñas anteriores siguen verificándose y migran; los cambios de negocio identifican a una persona. La activación de cuentas que requiera datos o intervención del titular se registra como pendiente explícito, sin inventar información.
+**Cierre:** el acceso de A no reinicia los fallos de B; los accesos fallidos quedan registrados; las contraseñas anteriores siguen verificándose y migran; los cambios de negocio identifican a una persona. La activación que requiera intervención del titular se registra como pendiente explícito. Las identidades de prueba no se presentan como integrantes reales.
+
+**Resultado técnico:** 91 pruebas web y 21 de escritorio aprobadas en cada muestra (30 y 60 registros por entidad), con siete recorridos de navegador en cada una. Se verificaron la concurrencia sobre Oracle, actualización compatible, persistencia del límite, cambio inicial, revocación y atribución de una escritura a una cuenta individual. La demostración permaneció intacta durante las pruebas aisladas. La migración agregó dos columnas sin alterar los datos anteriores de las tres cuentas existentes; después se creó la cuenta DEMO y se comprobaron los cuatro accesos por HTTP. Los 900 registros comerciales y sus permisos no cambiaron.
+
+**Protección y pendientes:** respaldo nativo privado cifrado de las siete tablas, con recuperación en otro esquema y comprobación de permisos. Las sesiones previas del destino recuperado se invalidan. Se mantienen activos `operador` y `consulta` hasta que Jesús complete su cambio personal y confirme administración. Los eventos se conservan; el archivo/purgado automatizado conforme a la política de 90 días se completa con H16 en fase 5. Guía: [SEGURIDAD_DE_ACCESO.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/SEGURIDAD_DE_ACCESO.md>). Evidencia: `evidencias/correcciones_identidad/`.
 
 ## Fase 4. Formularios, consultas y accesibilidad
 
@@ -164,8 +168,8 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [ ] H04 — Entrega sincronizada — fase 7.
 - [x] H05 — Pruebas aisladas y corregidas — fase 1; 53 web y 15 escritorio aprobadas en cada una de las dos muestras, más navegador.
 - [x] H06 — Escritura segura de la versión de escritorio — fase 2; copia persistente y cuentas independientes, sin acceso al negocio ni identidades de la web.
-- [ ] H07 — Límite de intentos y registro de fallos — fase 3.
-- [ ] H08 — Uso de cuentas individuales — fase 3.
+- [x] H07 — Límite de intentos y registro de fallos — fase 3; comprobado entre cuentas, orígenes, reinicios y procesos concurrentes.
+- [ ] H08 — Uso de cuentas individuales — infraestructura y cuenta DEMO listas; pendiente el cambio personal de Jesús y retirar las compartidas del uso cotidiano.
 - [ ] H09 — Resultados válidos en selectores — fase 4.
 - [ ] H10 — Referencias comprensibles en fichas — fase 4.
 - [ ] H11 — Validación y errores anidados — fase 4.
@@ -178,10 +182,10 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [ ] H18 — Estructura y controles de mantenimiento — fase 5, con mejoras acotadas durante las correcciones.
 - [x] H19 — Historial versionado — fase 0; corte inicial 040dd30 y copia de código previa verificada.
 - [ ] H20 — Mensaje correcto de eliminación — fase 4.
-- [ ] H21 — Hash de contraseñas compatible y actualizado — fase 3.
+- [x] H21 — Hash de contraseñas compatible y actualizado — fase 3; metadatos por cuenta, migración sin alterar verificadores y actualización tras autenticar, verificados y aplicados.
 
 ## Forma de ejecutar y comunicar el trabajo
 
 Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
 
-Las fases 0, 1 y 2 quedaron verificadas. El siguiente bloque corresponde a H07, H08 y H21 en la fase 3; antes de migrar identidades se prepara y comprueba su respaldo privado. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.
+Las fases 0, 1 y 2 quedaron verificadas. La fase 3 tiene H07 y H21 cerrados y H08 pendiente de la intervención indicada del titular; su respaldo privado se restauró antes de migrar. El siguiente bloque técnico corresponde a formularios, consultas y accesibilidad (fase 4: H09–H13 y H20). No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.

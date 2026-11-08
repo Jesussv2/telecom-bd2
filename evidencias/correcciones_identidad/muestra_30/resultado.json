@@ -1,0 +1,19 @@
+{
+  "estado": "VERIFICADO",
+  "registros_por_entidad": 30,
+  "evidencia": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\evidencias\\pruebas_aisladas\\20261108T014256Z_0d3df2",
+  "oracle": {
+    "B": "BD2_T_1D7A4AEF39D4_B",
+    "O": "BD2_T_1D7A4AEF39D4_O",
+    "R": "BD2_T_1D7A4AEF39D4_R",
+    "I": "BD2_T_1D7A4AEF39D4_I",
+    "A": "BD2_T_1D7A4AEF39D4_A"
+  },
+  "mongodb": "telecom_test_1d7a4aef39d4",
+  "sin_acceso_al_origen": true,
+  "web_exit": 0,
+  "escritorio_exit": 0,
+  "browser_exit": 0,
+  "destinos_temporales_eliminados": true,
+  "demostracion_sin_cambios": true
+}

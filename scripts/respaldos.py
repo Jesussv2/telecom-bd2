@@ -104,11 +104,12 @@ def ident(name):
     return name
 
 
-def oracle_snapshot(conn, owner):
+def oracle_snapshot(conn, owner, tables=None):
     owner = ident(owner)
     result = {}
     with conn.cursor() as cur:
-        for table in TABLES:
+        for table in TABLES if tables is None else tables:
+            table = ident(table)
             cur.execute(f'SELECT * FROM {owner}.{table}')
             names = [col[0].lower() for col in cur.description]
             rows = [dict(zip(names, plain(row))) for row in cur]
@@ -116,13 +117,13 @@ def oracle_snapshot(conn, owner):
     return result
 
 
-def oracle_metadata(conn, owner):
+def oracle_metadata(conn, owner, expected_tables=None):
     """Compara semántica; ignora nombres internos generados y estadísticas físicas."""
     owner = ident(owner)
     with conn.cursor() as cur:
         cur.execute('SELECT table_name FROM all_tables WHERE owner=:owner', owner=owner)
         tables = sorted(row[0] for row in cur)
-        if tables != sorted(TABLES):
+        if tables != sorted(TABLES if expected_tables is None else expected_tables):
             raise RuntimeError('Objetos de tabla inesperados en ' + owner + ': ' + ','.join(tables))
         cur.execute('SELECT table_name,column_name,data_type,data_length,data_precision,data_scale,nullable,char_used,char_length,identity_column FROM all_tab_columns WHERE owner=:owner ORDER BY table_name,column_id', owner=owner)
         columns = [list(row) for row in cur]
@@ -188,22 +189,23 @@ def security(owner_conn, client):
             'claves_incluidas': False}
 
 
-def datapump(conn, operation, filename, logfile, tag, target=None, scn=None):
+def datapump(conn, operation, filename, logfile, tag, target=None, scn=None, source=SOURCE, directory='BD2_EXPORT_DIR'):
     """API oficial de Data Pump; las claves solo viajan en la conexión del driver."""
     handle = None
+    source, directory = ident(source), ident(directory)
     try:
         with conn.cursor() as cur:
             handle = cur.callfunc('DBMS_DATAPUMP.OPEN', int, keyword_parameters={
                 'operation': operation, 'job_mode': 'SCHEMA', 'job_name': ('BD2_E_' if operation == 'EXPORT' else 'BD2_I_') + tag.upper()})
-            cur.execute('BEGIN DBMS_DATAPUMP.ADD_FILE(:h,:file,\'BD2_EXPORT_DIR\',filetype=>DBMS_DATAPUMP.KU$_FILE_TYPE_DUMP_FILE); END;', h=handle, file=filename)
-            cur.execute('BEGIN DBMS_DATAPUMP.ADD_FILE(:h,:file,\'BD2_EXPORT_DIR\',filetype=>DBMS_DATAPUMP.KU$_FILE_TYPE_LOG_FILE); END;', h=handle, file=logfile)
-            cur.callproc('DBMS_DATAPUMP.METADATA_FILTER', [handle, 'SCHEMA_EXPR', "IN ('TELECOM_OWNER')"])
+            cur.execute('BEGIN DBMS_DATAPUMP.ADD_FILE(:h,:file,:directory,filetype=>DBMS_DATAPUMP.KU$_FILE_TYPE_DUMP_FILE); END;', h=handle, file=filename, directory=directory)
+            cur.execute('BEGIN DBMS_DATAPUMP.ADD_FILE(:h,:file,:directory,filetype=>DBMS_DATAPUMP.KU$_FILE_TYPE_LOG_FILE); END;', h=handle, file=logfile, directory=directory)
+            cur.callproc('DBMS_DATAPUMP.METADATA_FILTER', [handle, 'SCHEMA_EXPR', "IN ('" + source + "')"])
             if operation == 'EXPORT':
                 cur.callproc('DBMS_DATAPUMP.METADATA_FILTER', [handle, 'EXCLUDE_PATH_EXPR', "IN ('USER','GRANT')"])
                 if scn is not None:
                     cur.callproc('DBMS_DATAPUMP.SET_PARAMETER', [handle, 'FLASHBACK_SCN', scn])
             if target:
-                cur.callproc('DBMS_DATAPUMP.METADATA_REMAP', [handle, 'REMAP_SCHEMA', SOURCE, ident(target)])
+                cur.callproc('DBMS_DATAPUMP.METADATA_REMAP', [handle, 'REMAP_SCHEMA', source, ident(target)])
             cur.callproc('DBMS_DATAPUMP.START_JOB', [handle])
             state = cur.var(str, 30)
             cur.callproc('DBMS_DATAPUMP.WAIT_FOR_JOB', [handle, state])

@@ -1,0 +1,11 @@
+{
+  "columnas_agregadas": [
+    "PASSWORD_ALGORITHM",
+    "PASSWORD_PARAMS"
+  ],
+  "cuentas_previas": 3,
+  "datos_previos_iguales": true,
+  "perfiles_anteriores": 3,
+  "idempotente": true,
+  "respaldo_previo": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\exportaciones\\identidades_privadas\\auth_20261108T014732Z_ebe4ec1bb270"
+}

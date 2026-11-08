@@ -69,6 +69,45 @@ class IntegrityTests(unittest.TestCase):
    with self.assertRaises(ValueError):deletion.result(10)
 
 class OracleIdentityTests(unittest.TestCase):
+ def test_concurrent_attempt_limit_persists_between_oracle_stores(self):
+  require_isolated()
+  from web_api.identity import IdentityError
+  config=json.loads(os.environ['WEB_AUTH_CONFIG']);states=[Store(config),Store(config)];name='fallo.'+uuid.uuid4().hex[:12]
+  try:
+   def attempt(i):
+    try:states[i%2].login(name,'Incorrecta aislada!','127.0.0.1')
+    except IdentityError as exc:return exc.status
+   with patch('web_api.identity.verify',return_value=False),ThreadPoolExecutor(4) as pool:
+    statuses=list(pool.map(attempt,range(14)))
+   self.assertEqual(statuses.count(401),10);self.assertEqual(statuses.count(429),4)
+   with states[0].db() as run:
+    self.assertEqual(run('SELECT COUNT(*) FROM auth_events WHERE action=:action AND target LIKE :target',action='ACCESO_FALLIDO',target='%'+name+'%').fetchone()[0],10)
+  finally:
+   for state in states:state.close()
+ def test_legacy_profile_upgrades_with_concurrent_oracle_logins(self):
+  require_isolated()
+  from app.passwords import LEGACY,LEGACY_JSON,CURRENT_JSON,digest
+  from web_api.identity import verify as original
+  config=json.loads(os.environ['WEB_AUTH_CONFIG']);states=[Store(config),Store(config)];name='persona.'+uuid.uuid4().hex[:12];password='Clave temporal aislada!'
+  try:
+   states[0].seed({name:{'display':'Persona aislada','role':'reader','password':password,'must_change':True}})
+   salt='ad'*16
+   with states[0].db(True) as run:
+    run('UPDATE auth_users SET salt=:salt,password_hash=:hash,password_params=:params WHERE username=:name',salt=salt,hash=digest(password,salt,LEGACY),params=LEGACY_JSON,name=name)
+   barrier=threading.Barrier(2);local=threading.local()
+   def synchronized(*args,**kwargs):
+    result=original(*args,**kwargs)
+    if not getattr(local,'seen',False):local.seen=True;barrier.wait(5)
+    return result
+   with patch('web_api.identity.verify',side_effect=synchronized),ThreadPoolExecutor(2) as pool:
+    tasks=[pool.submit(state.login,name,password,'::1') for state in states]
+    for task in tasks:
+     token,user=task.result(20);self.assertTrue(user['must_change']);self.assertEqual(user['role'],'reader');states[0].logout(token,name)
+   with states[0].db() as run:
+    self.assertEqual(run('SELECT password_params FROM auth_users WHERE username=:name',name=name).fetchone()[0],CURRENT_JSON)
+    self.assertEqual(run('SELECT COUNT(*) FROM auth_events WHERE action=:action AND actor=:name',action='ACTUALIZAR_HASH',name=name).fetchone()[0],1)
+  finally:
+   for state in states:state.close()
  def test_session_survives_new_store_instance(self):
   require_isolated()
   config=json.loads(os.environ['WEB_AUTH_CONFIG']);users=json.loads(os.environ['WEB_LOGIN_CONFIG']);first=Store(config);first.seed(users)

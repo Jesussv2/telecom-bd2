@@ -1,0 +1,39 @@
+{
+  "cuentas": [
+    {
+      "username": "consulta",
+      "display": "Consulta",
+      "role": "reader",
+      "admin": false,
+      "active": true,
+      "must_change": false
+    },
+    {
+      "username": "jesus.cordova",
+      "display": "Jesús Cordova Cornejo",
+      "role": "operator",
+      "admin": true,
+      "active": true,
+      "must_change": true
+    },
+    {
+      "username": "lucia.demo",
+      "display": "Lucía Torres Vega [DEMO]",
+      "role": "operator",
+      "admin": false,
+      "active": true,
+      "must_change": true
+    },
+    {
+      "username": "operador",
+      "display": "Operador",
+      "role": "operator",
+      "admin": false,
+      "active": true,
+      "must_change": false
+    }
+  ],
+  "identidad_ficticia": "lucia.demo",
+  "integrante_academico_confirmado": false,
+  "clave_publicada": false
+}

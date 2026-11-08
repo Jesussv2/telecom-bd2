@@ -129,6 +129,7 @@ class Sandbox:
         common = {'oracle_dsn': os.environ['ORACLE_DSN'], 'mongo_host': '127.0.0.1', 'mongo_port': 27018, 'mongo_db': self.dbname, 'mongo_auth_source': self.dbname}
         configs = {role: dict(common, oracle_user=self.names[suffix], oracle_password=self.passwords[suffix], mongo_user='test_' + role, mongo_password=self.passwords[suffix]) for role, suffix in [('operator','O'),('reader','R')]}
         accounts = {name: {'password': 'Prueba-' + secrets.token_hex(18), 'role': role, 'display': name.title()} for name, role in [('operador','operator'),('consulta','reader')]}
+        accounts['persona.prueba'] = {'password':'Prueba-'+secrets.token_hex(18),'role':'operator','display':'Persona aislada','must_change':True}
         os.environ.update({
             'BD2_TEST_RUN_ID': self.tag, 'BD2_TEST_COPIES': str(self.copies),
             'TELECOM_ORACLE_SCHEMA': self.names['B'], 'TELECOM_AUTH_SCHEMA': self.names['I'],

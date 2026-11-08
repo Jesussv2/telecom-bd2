@@ -17,6 +17,9 @@ def main():
    try:cur.execute(sql)
    except Exception as exc:
     if getattr(exc.args[0],'code',None)!=955:raise
+  cur.execute('SELECT column_name FROM all_tab_columns WHERE owner=:owner AND table_name=\'AUTH_USERS\'',owner=SCHEMA)
+  if not {'PASSWORD_ALGORITHM','PASSWORD_PARAMS'}.issubset({row[0] for row in cur.fetchall()}):
+   raise RuntimeError('Identidades anteriores: ejecuta Migrar-Identidades.ps1 con respaldo privado comprobado.')
   cur.execute(f'SELECT COUNT(*) FROM {SCHEMA}.auth_mutex')
   if not cur.fetchone()[0]:cur.execute(f'INSERT INTO {SCHEMA}.auth_mutex(id) VALUES (1)')
   cur.execute('GRANT CREATE SESSION TO TELECOM_AUTH')

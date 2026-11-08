@@ -1,0 +1,68 @@
+{
+  "fecha_utc": "2026-11-08T01:54:53.862844+00:00",
+  "estado": "APLICADO_CON_H08_PENDIENTE_DEL_TITULAR",
+  "hallazgos_cerrados": [
+    "H07",
+    "H21"
+  ],
+  "pruebas": [
+    {
+      "muestra": 30,
+      "tests": {
+        "web": 91,
+        "escritorio": 21
+      },
+      "navegador": 7,
+      "origen_sin_cambios": true,
+      "destinos_eliminados": true,
+      "carpeta_original": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\evidencias\\pruebas_aisladas\\20261108T014256Z_0d3df2"
+    },
+    {
+      "muestra": 60,
+      "tests": {
+        "web": 91,
+        "escritorio": 21
+      },
+      "navegador": 7,
+      "origen_sin_cambios": true,
+      "destinos_eliminados": true,
+      "carpeta_original": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\evidencias\\pruebas_aisladas\\20261108T014430Z_96e3f4"
+    }
+  ],
+  "respaldos_privados": [
+    {
+      "ruta_privada": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\exportaciones\\identidades_privadas\\auth_20261108T014732Z_ebe4ec1bb270",
+      "estado": "RESTAURACION_VERIFICADA",
+      "tablas": 7,
+      "cuentas": 3,
+      "cifrado": "AES-256-GCM",
+      "clave": "DPAPI usuario/equipo",
+      "permisos_prohibidos_rechazados": 4,
+      "sesiones_previas_invalidadas": true,
+      "datos_y_estructura_iguales": true,
+      "origen_sin_cambios": true
+    },
+    {
+      "ruta_privada": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\exportaciones\\identidades_privadas\\auth_20261108T015249Z_721b746da42a",
+      "estado": "RESTAURACION_VERIFICADA",
+      "tablas": 7,
+      "cuentas": 4,
+      "cifrado": "AES-256-GCM",
+      "clave": "DPAPI usuario/equipo",
+      "permisos_prohibidos_rechazados": 4,
+      "sesiones_previas_invalidadas": true,
+      "datos_y_estructura_iguales": true,
+      "origen_sin_cambios": true
+    }
+  ],
+  "acceso_http": "accesos_http.json",
+  "migracion": "migracion.json",
+  "parametros": "parametros.json",
+  "pendientes": [
+    "Jesús debe elegir su clave personal y confirmar administración.",
+    "Retirar accesos compartidos del uso cotidiano después de verificar acceso personal.",
+    "Cuenta del segundo integrante real; lucia.demo es ficticia.",
+    "Retención automatizada de eventos: H16, fase 5.",
+    "Recuperación completa y entrega sincronizada: H03/H04, fase 7."
+  ]
+}

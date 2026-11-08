@@ -1,6 +1,6 @@
 # Operación web: usuarios, sesiones, consistencia y rendimiento
 
-Versión 2, implementada el 4 de noviembre de 2026. La aplicación principal continúa en `http://127.0.0.1:8770/`. La versión de escritorio conserva sus 13 archivos protegidos y su comportamiento original.
+La aplicación principal continúa en `http://127.0.0.1:8770/`. Las correcciones actuales de acceso se detallan en [SEGURIDAD_DE_ACCESO.md](SEGURIDAD_DE_ACCESO.md). La versión de escritorio utiliza una copia persistente independiente y cuentas técnicas propias. Se conserva un archivo verificado del código anterior a la web para comparación histórica.
 
 ## Acceso individual
 
@@ -10,6 +10,8 @@ En **Usuarios y accesos**, un administrador puede crear cuentas por persona, asi
 
 Las cuentas `operador` y `consulta` se conservan para compatibilidad con las demostraciones anteriores. Para atribuir cambios a una persona se debe utilizar su cuenta individual. Después de verificar el acceso personal, el equipo puede desactivar la cuenta compartida de operación desde la administración; las escrituras anteriores siguen identificadas como `operador`, sin asignarlas retrospectivamente a Jesús. Cada integrante adicional debe disponer de su propia cuenta.
 
+Se incorporó `lucia.demo` (Lucía Torres Vega **[DEMO]**), una operadora ficticia sin administración y con cambio inicial obligatorio. No sustituye la cuenta del segundo integrante real ni sus datos académicos. El primer cambio de contraseña personal de Jesús continúa siendo una acción del titular.
+
 Las credenciales de Oracle y MongoDB siguen siendo cuentas técnicas por función. La identidad personal se valida en la API y se registra como actor de los cambios; no se crea una cuenta nativa de cada motor por cada persona.
 
 ## Persistencia y separación de permisos
@@ -18,11 +20,15 @@ Oracle conserva siete tablas auxiliares en `TELECOM_AUTH_OWNER`: usuarios, sesio
 
 Las contraseñas se guardan como scrypt con una sal aleatoria por cuenta. La base conserva SHA256 del token de sesión, no el token que entrega al navegador. La cookie sigue siendo HttpOnly y SameSite Strict, con protección CSRF y validación de origen en escrituras. El entorno continúa siendo HTTP local en loopback.
 
+El algoritmo y sus parámetros se registran por cuenta. El perfil anterior sigue verificándose y se actualiza después de un acceso correcto; las altas y cambios usan N=16384, r=8, p=5 y dklen=64. Los intentos se limitan por cuenta/origen sin borrar fallos ajenos al entrar correctamente; se persisten fallos y bloqueos sin secretos. Las reglas, pruebas y límites de recuperación están en la guía de seguridad.
+
 Una sesión dura como máximo ocho horas y caduca después de 30 minutos de inactividad. Su última actividad se actualiza como máximo una vez por minuto, por lo que el vencimiento por inactividad tiene esa precisión. Las fechas de expiración y los intentos de acceso son persistentes. Reiniciar el servidor no renueva los plazos, no restablece las contraseñas y no reactiva usuarios desactivados.
 
 Se comprobó un reinicio real conservando la cookie y el CSRF de una sesión activa: `evidencias/operacion/reinicio.json`. Una base de identidades no disponible impide autenticar; la API no pasa a un modo de acceso sin contraseña. Los tests aislados usan SQLite temporal como adaptador de pruebas; la aplicación instalada persiste en Oracle.
 
 Para preparar estos objetos en otro entorno compatible ya instalado, ejecutar `scripts/Preparar-Operacion.ps1` y después `Abrir-Web.cmd`. El script agrega secretos cifrados con DPAPI al archivo de configuración local y crea los objetos de forma idempotente. `oracle/10_identidades.sql` documenta su estructura sin claves ni datos. La inicialización solo inserta cuentas ausentes: no sobrescribe contraseñas o permisos al reiniciar.
+
+Si la estructura ya existía antes de incorporar los parámetros por usuario, ejecutar `scripts/Migrar-Identidades.ps1`: primero genera y restaura un respaldo privado y luego agrega las columnas conservando los verificadores anteriores.
 
 ## Revisión y corrección de referencias
 

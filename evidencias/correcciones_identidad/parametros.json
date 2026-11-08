@@ -1,0 +1,64 @@
+{
+  "method": "3 muestras por perfil, sint\u00e9ticas y secuenciales; no es carga sostenida",
+  "chosen": {
+    "n": 16384,
+    "r": 8,
+    "p": 5,
+    "dklen": 64
+  },
+  "owasp": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+  "profiles": [
+    {
+      "n": 16384,
+      "r": 8,
+      "p": 1,
+      "dklen": 64,
+      "memory_mib": 16.0,
+      "samples_ms": [
+        51.22,
+        50.41,
+        50.04
+      ],
+      "median_ms": 50.41
+    },
+    {
+      "n": 16384,
+      "r": 8,
+      "p": 5,
+      "dklen": 64,
+      "memory_mib": 16.0,
+      "samples_ms": [
+        250.08,
+        243.34,
+        244.2
+      ],
+      "median_ms": 244.2
+    },
+    {
+      "n": 32768,
+      "r": 8,
+      "p": 3,
+      "dklen": 64,
+      "memory_mib": 32.0,
+      "samples_ms": [
+        302.46,
+        307.28,
+        301.87
+      ],
+      "median_ms": 302.46
+    },
+    {
+      "n": 131072,
+      "r": 8,
+      "p": 1,
+      "dklen": 64,
+      "memory_mib": 128.0,
+      "samples_ms": [
+        425.98,
+        421.54,
+        409.09
+      ],
+      "median_ms": 421.54
+    }
+  ]
+}

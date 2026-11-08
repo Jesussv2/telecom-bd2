@@ -1,0 +1,63 @@
+{
+  "estado": "VERIFICADO",
+  "accesos": [
+    {
+      "username": "operador",
+      "display": "Operador",
+      "role": "operator",
+      "admin": false,
+      "active": true,
+      "must_change": false,
+      "login": 200,
+      "meta": 200,
+      "sesion_revocada_al_salir": true
+    },
+    {
+      "username": "consulta",
+      "display": "Consulta",
+      "role": "reader",
+      "admin": false,
+      "active": true,
+      "must_change": false,
+      "login": 200,
+      "meta": 200,
+      "sesion_revocada_al_salir": true
+    },
+    {
+      "username": "jesus.cordova",
+      "display": "Jesús Cordova Cornejo",
+      "role": "operator",
+      "admin": true,
+      "active": true,
+      "must_change": true,
+      "login": 200,
+      "meta": 403,
+      "sesion_revocada_al_salir": true
+    },
+    {
+      "username": "lucia.demo",
+      "display": "Lucía Torres Vega [DEMO]",
+      "role": "operator",
+      "admin": false,
+      "active": true,
+      "must_change": true,
+      "login": 200,
+      "meta": 403,
+      "sesion_revocada_al_salir": true
+    }
+  ],
+  "perfiles": [
+    {
+      "algoritmo": "scrypt",
+      "parametros": {
+        "dklen": 64,
+        "n": 16384,
+        "p": 5,
+        "r": 8
+      },
+      "cuentas": 4
+    }
+  ],
+  "negocio_y_permisos_sin_cambios": true,
+  "contrasenas_personales_elegidas_por_el_agente": false
+}

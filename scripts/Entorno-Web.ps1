@@ -23,6 +23,9 @@ if ($credentials.PSObject.Properties['OracleAuth']) {
     $env:WEB_AUTH_CONFIG=@{user='TELECOM_AUTH';password=(Get-PlainSecret $credentials.OracleAuth);dsn=$env:ORACLE_DSN} | ConvertTo-Json -Compress
     $logins=$env:WEB_LOGIN_CONFIG | ConvertFrom-Json
     $logins | Add-Member -NotePropertyName 'jesus.cordova' -NotePropertyValue @{password=(Get-PlainSecret $credentials.WebJesus);role='operator';display=('Jes'+[char]0xFA+'s Cordova Cornejo');admin=$true;must_change=$true}
+    if ($credentials.PSObject.Properties['WebLuciaDemo']) {
+        $logins | Add-Member -NotePropertyName 'lucia.demo' -NotePropertyValue @{password=(Get-PlainSecret $credentials.WebLuciaDemo);role='operator';display=('Luc'+[char]0xED+'a Torres Vega [DEMO]');admin=$false;must_change=$true}
+    }
     $env:WEB_LOGIN_CONFIG=$logins | ConvertTo-Json -Compress -Depth 4
 }
 $env:WEB_INTEGRITY_INTERVAL='900'
