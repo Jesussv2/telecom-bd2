@@ -1,0 +1,18 @@
+erDiagram
+    ESTACION_BASE ||--o| ESTACION_UBIGEO : tiene_clasificacion
+    UBIGEO_PERU ||--o{ ESTACION_UBIGEO : ubica
+    ESTACION_BASE {
+        NUMBER id_estacion PK
+        VARCHAR2 nombre
+        VARCHAR2 distrito
+    }
+    ESTACION_UBIGEO {
+        NUMBER id_estacion PK,FK
+        VARCHAR2 ubigeo FK
+    }
+    UBIGEO_PERU {
+        VARCHAR2 ubigeo PK
+        VARCHAR2 departamento
+        VARCHAR2 provincia
+        VARCHAR2 distrito
+    }

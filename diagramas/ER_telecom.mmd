@@ -1,0 +1,96 @@
+erDiagram
+  CLIENTE ||--o{ CONTRATO : contrata
+  PLAN_SERVICIO ||--o{ CONTRATO : define
+  CONTRATO ||--o| LINEA : asigna
+  CONTRATO ||--o{ PAGO : recibe
+  LINEA ||--o{ SOLICITUD_ATENCION : genera
+  ESTACION_BASE ||--o{ ANTENA : contiene
+  ESTACION_BASE ||--o{ EQUIPO : aloja
+  CLIENTE {
+    NUMBER id_cliente PK
+    VARCHAR2 tipo_documento
+    VARCHAR2 numero_documento
+    VARCHAR2 nombre
+    VARCHAR2 correo
+    VARCHAR2 telefono_contacto
+    TIMESTAMP fecha_registro
+    VARCHAR2 estado
+  }
+  PLAN_SERVICIO {
+    NUMBER id_plan PK
+    VARCHAR2 codigo
+    VARCHAR2 nombre
+    NUMBER cargo_mensual
+    NUMBER datos_mb
+    NUMBER minutos
+    NUMBER sms
+    VARCHAR2 estado
+  }
+  ESTACION_BASE {
+    NUMBER id_estacion PK
+    VARCHAR2 codigo
+    VARCHAR2 nombre
+    VARCHAR2 distrito
+    VARCHAR2 direccion
+    NUMBER latitud
+    NUMBER longitud
+    VARCHAR2 estado
+  }
+  CONTRATO {
+    NUMBER id_contrato PK
+    VARCHAR2 codigo
+    NUMBER id_cliente FK
+    NUMBER id_plan FK
+    DATE fecha_inicio
+    DATE fecha_fin
+    NUMBER precio_pactado
+    VARCHAR2 estado
+  }
+  ANTENA {
+    NUMBER id_antena PK
+    NUMBER id_estacion FK
+    VARCHAR2 codigo
+    VARCHAR2 tecnologia
+    NUMBER banda_mhz
+    NUMBER azimut
+    VARCHAR2 estado
+  }
+  EQUIPO {
+    NUMBER id_equipo PK
+    NUMBER id_estacion FK
+    VARCHAR2 numero_serie
+    VARCHAR2 tipo
+    VARCHAR2 fabricante
+    VARCHAR2 modelo
+    DATE fecha_instalacion
+    VARCHAR2 estado
+  }
+  LINEA {
+    NUMBER id_linea PK
+    NUMBER id_contrato FK
+    VARCHAR2 numero
+    VARCHAR2 iccid
+    TIMESTAMP fecha_activacion
+    VARCHAR2 estado
+  }
+  PAGO {
+    NUMBER id_pago PK
+    NUMBER id_contrato FK
+    VARCHAR2 numero_operacion
+    TIMESTAMP fecha_pago
+    VARCHAR2 periodo
+    NUMBER monto
+    VARCHAR2 medio
+    VARCHAR2 estado
+  }
+  SOLICITUD_ATENCION {
+    NUMBER id_solicitud PK
+    VARCHAR2 codigo
+    NUMBER id_linea FK
+    VARCHAR2 categoria
+    VARCHAR2 descripcion
+    VARCHAR2 prioridad
+    VARCHAR2 estado
+    TIMESTAMP fecha_apertura
+    TIMESTAMP fecha_cierre
+  }

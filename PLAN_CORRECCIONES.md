@@ -1,0 +1,183 @@
+# Plan de correcciones de Telecom
+
+Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
+
+Estado inicial del plan: pendiente de ejecución. Este documento organiza el trabajo; no acredita correcciones realizadas.
+
+## Objetivo y alcance
+
+Obtener una versión que conserve los datos al editar, aplique reglas comerciales coherentes, identifique a cada operador, pueda recuperarse y coincida con el material entregado al docente. La web será la interfaz principal. La versión de escritorio seguirá disponible para comparación sobre datos separados.
+
+Se mantienen Oracle, MongoDB, la API Python y la interfaz React/TypeScript. La prioridad es corregir los defectos comprobados y hacer repetible la verificación. El acabado visual se revisará después de resolver los recorridos funcionales afectados.
+
+Punto de partida de la revisión: 900 registros de negocio, 60 en cada una de 15 entidades; 58 de 64 pruebas aprobadas; seis fallos asociados a supuestos antiguos de muestra y paginación. Los recuentos se volverán a comprobar al iniciar la ejecución, porque este plan no congela las bases.
+
+## Fase 0. Punto de recuperación e historial
+
+**Hallazgos:** H19 y preparación de H03/H06. **Dependencias:** ninguna.
+
+Trabajo:
+
+- Guardar una copia identificada del código vigente y de la versión original de escritorio, con hashes. Esto debe ocurrir antes de modificar servicios compartidos.
+- Revisar las exclusiones e iniciar historial Git local. Excluir credenciales, claves, entornos virtuales, archivos de sesión y exportaciones privadas. No publicar ni enviar el repositorio a ningún servicio como parte de esta tarea.
+- Obtener un respaldo previo de los datos actuales con las herramientas existentes y registrar su alcance y sus omisiones. Mientras no se amplíe el exportador, ese respaldo no se presentará como recuperación completa de identidades.
+- Preparar una copia privada protegida de la configuración necesaria para recuperar el entorno y planificar la copia independiente del equipo.
+- Registrar versiones de motores, paquetes y archivos, además de los conteos de negocio.
+
+**Entregables:** revisión inicial identificable, inventario del entorno, copia original de escritorio y manifiesto del respaldo previo.
+
+**Cierre:** se puede localizar y recuperar el código anterior; los datos tienen un punto de recuperación conocido; no se han incorporado secretos al historial ni al paquete académico. Los cambios de esquema y autenticación esperan a tener su recuperación específica cubierta.
+
+## Fase 1. Pruebas independientes y fiables
+
+**Hallazgo:** H05. **Dependencia:** fase 0.
+
+Trabajo:
+
+- Crear esquemas/bases y cuentas de prueba separados de la demostración, incluyendo identidad y auditoría. Mantener Oracle y MongoDB reales para las pruebas de integración que dependen de sus restricciones y transacciones.
+- Impedir que el comando de pruebas de integración use por error los destinos de demostración. La limpieza debe aceptar únicamente destinos de prueba identificados explícitamente.
+- Preparar datos controlados y corregir las seis pruebas fallidas por volumen/paginación. No sustituir simplemente 30 por 60 en las aserciones.
+- Cubrir conjuntos vacíos, pequeños y que crucen límites de página; verificar filtros, orden, totales y agregaciones contra los datos creados por cada prueba.
+- Reunir en un comando la validación de backend, integración, construcción web y recorridos de navegador aplicables.
+- Ejecutar una prueba inicial de exportación/restauración del respaldo previo en destinos aislados antes de cambios de esquema o de credenciales.
+
+**Entregables:** entorno de pruebas reproducible, datos controlados y comando de validación documentado.
+
+**Cierre:** las 64 pruebas existentes pasan con expectativas corregidas, además de las nuevas que correspondan; ejecutar pruebas no altera datos, auditoría, identidades ni secuencias de la demostración. Se documentan los destinos usados y el resultado de restauración del corte previo.
+
+## Fase 2. Integridad de datos y coexistencia con escritorio
+
+**Hallazgos:** H01, H02, H06 y H14. **Dependencia:** fase 1.
+
+Trabajo:
+
+- Corregir la edición y la reparación de referencias MongoDB para preservar campos adicionales válidos, incluso anidados. Distinguir entre un campo omitido y una eliminación intencional. Definir por separado la semántica de edición de listas; no fusionar objetos de listas por posición de forma indiscriminada.
+- Conservar versión previa, auditoría y transacciones durante la actualización. Un error no debe dejar parcialmente aplicada la operación.
+- Definir una matriz de transiciones contrato/línea. Regla propuesta: un contrato activo conserva al menos una línea y una línea activa requiere contrato activo. La creación inicial, cancelación, reasignación, reactivación y eliminación deben respetar un flujo ejecutable y consistente.
+- Resolver las transiciones relacionadas dentro de una transacción Oracle y probar dos operadores actuando sobre los mismos registros. Evitar bajas implícitas que el usuario no haya solicitado.
+- Dar soporte consistente a Decimal128 en serialización, versiones, auditoría y reportes, con una representación que preserve la precisión. Comprobar también los documentos que ya usan otros tipos admitidos.
+- Preparar bases y credenciales de comparación para el escritorio y lanzadores claramente identificados. Conservar su funcionalidad y la instantánea original, evitando escrituras directas del escritorio sobre el origen de la web.
+- Añadir pruebas que reproduzcan los defectos encontrados antes de comprobar la corrección.
+
+**Entregables:** operaciones corregidas, matriz de reglas, pruebas de regresión y escritorio conectado al entorno de comparación.
+
+**Cierre:** editar y corregir referencias conserva campos ajenos; las transiciones no producen estados contradictorios; todos los tipos numéricos admitidos pueden leerse y exportarse; el escritorio no puede modificar los datos operativos de la web. Las peticiones con versiones obsoletas siguen siendo rechazadas.
+
+## Fase 3. Identidad, contraseñas y registro de accesos
+
+**Hallazgos:** H07, H08 y H21. **Dependencia:** fases 1 y 2; respaldo privado de identidad comprobado antes de su migración.
+
+Trabajo:
+
+- Ampliar previamente el respaldo privado a las tablas de identidad y verificar su restauración aislada. Esta protección se prepara antes de migrar contraseñas; la automatización y certificación del corte completo se cierran en fase 7.
+- Corregir el límite de intentos combinando cuenta y origen, de modo que un acceso correcto de otra persona no reinicie los fallos ajenos. Probar intentos simultáneos y el caso de varios usuarios locales con la misma IP.
+- Persistir fallos y bloqueos con información útil para diagnóstico, sin registrar contraseñas ni tokens. Aplicar una política de conservación.
+- Almacenar algoritmo y parámetros del hash por usuario. Elegir el coste con mediciones y migrar hashes anteriores de manera compatible; no cambiar constantes de forma que invalide todas las contraseñas existentes.
+- Comprobar el primer acceso de jesus.cordova y dejar el cambio de contraseña al titular. Crear la segunda cuenta cuando se confirme su identidad.
+- Retirar las cuentas compartidas del uso cotidiano. Verificar primero la cuenta personal administrativa y documentar qué cuentas de demostración se conservarán y con qué permisos, antes de deshabilitar accesos.
+- Verificar atribución de cambios, permisos de consulta, caducidad, cierre y revocación de sesiones. Las sesiones persistentes ya existen; se endurece su operación.
+
+**Entregables:** migración compatible de identidad, pruebas de límites y permisos, eventos de seguridad y guía de cuentas.
+
+**Cierre:** el acceso de A no reinicia los fallos de B; los accesos fallidos quedan registrados; las contraseñas anteriores siguen verificándose y migran; los cambios de negocio identifican a una persona. La activación de cuentas que requiera datos o intervención del titular se registra como pendiente explícito, sin inventar información.
+
+## Fase 4. Formularios, consultas y accesibilidad
+
+**Hallazgos:** H09, H10, H11, H12, H13 y H20. **Dependencias:** fases 1 y 2; coordinación con fase 3 para sesiones.
+
+Trabajo:
+
+- Corregir el filtrado duplicado de selectores para que las coincidencias del servidor sean seleccionables. Mostrar etiquetas útiles con cliente, documento, contrato o línea, según el campo, y explicar los límites de resultados.
+- Mostrar nombres y códigos de negocio en las fichas, incluidos los enlaces directos, con el ID como información secundaria.
+- Validar objetos y listas anidadas tanto en navegador como en servidor. Asociar cada error con el campo preciso, colocar el foco de forma adecuada y conservar lo introducido cuando falle el guardado.
+- Unificar el manejo de sesión vencida para peticiones de datos y descargas CSV/PDF, con retorno al acceso sin bucles de reintento.
+- Hacer coincidir los nombres accesibles con el texto visible; verificar navegación por teclado, foco de modales, mensajes y resultados incompletos del análisis automatizado. Completar las comprobaciones manuales disponibles y declarar su alcance.
+- Reescribir la confirmación de eliminación para distinguir el registro borrado, las dependencias que bloquean la operación y la auditoría que permanece.
+- Revisar estos recorridos en escritorio y pantalla estrecha, con estados de carga, vacío, fallo, permisos insuficientes y conflicto concurrente.
+
+**Entregables:** componentes corregidos, pruebas de los recorridos y capturas actualizadas.
+
+**Cierre:** la búsqueda por cliente devuelve opciones utilizables; las fichas se entienden sin memorizar IDs; los errores anidados señalan el control exacto; las descargas reaccionan a una sesión caducada; se cierran las discrepancias accesibles confirmadas y los textos describen el resultado real.
+
+## Fase 5. Instalación, operación y mantenimiento
+
+**Hallazgos:** H15, H16 y H18. **Dependencias:** fases 1–4 para refactorizar con protección de pruebas.
+
+Trabajo:
+
+- Parametrizar rutas y preparar una instalación Windows documentada que detecte prerrequisitos y genere configuración propia por equipo, sin depender de secretos de este perfil.
+- Diferenciar proceso vivo de aplicación preparada para atender: comprobar dependencias, indicar degradación y registrar errores y último éxito de las comprobaciones periódicas.
+- Incorporar supervisión y recuperación del proceso adecuadas al uso local. Probar caídas solo en destinos aislados.
+- Definir retención para sesiones, ejecuciones de consistencia y eventos, preservando la trazabilidad requerida.
+- Aplicar formato y controles automáticos. Separar gradualmente rutas, casos de uso y acceso a datos; extraer comportamientos compartidos de interfaz y eliminar CSS obsoleto con comprobación visual.
+- Ensayar instalación y recuperación en un entorno limpio. Si no hay una segunda máquina disponible, dejar claramente pendiente esa comprobación; una simulación local no la sustituye.
+
+**Entregables:** guía y preparación de instalación, estado de dependencias, registros de operación, política de conservación y estructura mantenible.
+
+**Cierre:** la aplicación informa de una dependencia caída; los fallos periódicos no desaparecen en silencio; el arranque y la recuperación se pueden repetir siguiendo la guía; los cambios tienen diferencias legibles y un comando uniforme de comprobación.
+
+## Fase 6. Rendimiento con carga representativa
+
+**Hallazgo:** H17. **Dependencias:** entorno aislado y recorridos corregidos de fases 1–5.
+
+Trabajo:
+
+- Medir mediante HTTP real sobre datos aislados: acceso, búsquedas, listados, expedientes, escrituras, conflictos concurrentes y exportación de reportes.
+- Usar volúmenes identificados, incluidos 60 registros por entidad y un conjunto mayor reproducible; no ampliar la muestra de demostración para ejecutar carga.
+- Comparar 1, 5 y 10 usuarios, calentamiento y carga sostenida de al menos cinco minutos en los escenarios elegidos. Registrar límites del equipo y coste de preparación.
+- Definir objetivos por operación antes de evaluar el resultado; guardar duración, p50/p95/p99, errores inesperados, conflictos esperados y consumo de recursos.
+- Inspeccionar consultas, índices y bloqueos, incluido el acceso serializado a identidades. Optimizar únicamente los cuellos de botella demostrados y repetir el escenario afectado.
+
+**Entregables:** escenarios, datos y resultados reproducibles, con objetivos y conclusiones limitadas a la carga probada.
+
+**Cierre:** no hay pérdidas ni sobrescrituras silenciosas bajo concurrencia; se cumplen los objetivos acordados o se documenta y corrige el cuello de botella. Los rechazos esperados por versión no se cuentan como errores del servidor. No se equiparan mediciones HTTP con TestClient.
+
+## Fase 7. Recuperación completa y entrega académica
+
+**Hallazgos:** cierre de H03 y H04. **Dependencias:** correcciones estabilizadas y verificación de fases anteriores.
+
+Trabajo:
+
+- Completar el exportador de respaldo operativo privado con datos, identidades, permisos y configuración recuperable. Protegerlo y distinguirlo del material académico sin secretos ni verificadores de contraseña.
+- Obtener un corte coordinado entre ambos motores, con escrituras controladas, y registrar el alcance temporal. No afirmar consistencia global por combinar dos exportaciones independientes.
+- Restaurar en destinos aislados; verificar contenido, restricciones, índices, permisos y acceso. Documentar la invalidación de sesiones previas y la recuperación de cuentas.
+- Generar una nueva carpeta de entrega desde la versión identificada, con manifiesto y hashes. Mantener el respaldo previo y los certificados históricos identificados como tales.
+- Actualizar generadores, informe, modelos, evidencia CRUD/seguridad, scripts, manuales y presentación. Comprobar que las afirmaciones y capturas corresponden a la versión entregada.
+- Completar portada únicamente con los datos reales disponibles y dejar los restantes identificados como pendientes hasta que se proporcionen.
+- Hacer un ensayo de exposición: acceso personal, consulta, alta/edición, rechazo por permisos, conflicto concurrente, auditoría, consistencia, reportes y recuperación.
+
+**Entregables:** respaldo operativo probado, exportaciones académicas, informe, diagramas, presentación, aplicación y paquete final coherente.
+
+**Cierre:** la restauración reproduce el corte vigente y sus permisos; código, datos y documentos coinciden; cada requisito del PDF tiene evidencia identificable; no se distribuyen secretos. El seguimiento en clase y la evaluación del docente no pueden acreditarse mediante pruebas de software.
+
+## Seguimiento de los 21 hallazgos
+
+La casilla se marcará únicamente con evidencia de aceptación. Preparar un cambio o compilar no basta para cerrar un hallazgo.
+
+- [ ] H01 — Preservación de campos MongoDB — fase 2.
+- [ ] H02 — Reglas contrato/línea — fase 2.
+- [ ] H03 — Respaldo y restauración completos — preparación en fases 0/1; cierre en fase 7.
+- [ ] H04 — Entrega sincronizada — fase 7.
+- [ ] H05 — Pruebas aisladas y corregidas — fase 1.
+- [ ] H06 — Escritura segura de la versión de escritorio — fase 2.
+- [ ] H07 — Límite de intentos y registro de fallos — fase 3.
+- [ ] H08 — Uso de cuentas individuales — fase 3.
+- [ ] H09 — Resultados válidos en selectores — fase 4.
+- [ ] H10 — Referencias comprensibles en fichas — fase 4.
+- [ ] H11 — Validación y errores anidados — fase 4.
+- [ ] H12 — Sesión vencida en descargas — fase 4.
+- [ ] H13 — Nombre accesible y texto visible — fase 4.
+- [ ] H14 — Soporte de Decimal128 — fase 2.
+- [ ] H15 — Instalación repetible — fase 5.
+- [ ] H16 — Disponibilidad, recuperación y retención — fase 5.
+- [ ] H17 — Rendimiento representativo — fase 6.
+- [ ] H18 — Estructura y controles de mantenimiento — fase 5, con mejoras acotadas durante las correcciones.
+- [ ] H19 — Historial versionado — fase 0.
+- [ ] H20 — Mensaje correcto de eliminación — fase 4.
+- [ ] H21 — Hash de contraseñas compatible y actualizado — fase 3.
+
+## Forma de ejecutar y comunicar el trabajo
+
+Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
+
+El primer bloque de ejecución corresponde a las fases 0 y 1: recuperación, historial y aislamiento de pruebas. El primer bloque de correcciones funcionales corresponde a H01 y H02, seguido de H14 y del aislamiento del escritorio. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.

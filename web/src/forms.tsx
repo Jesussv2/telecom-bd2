@@ -1,0 +1,103 @@
+import Select from './Select';
+import {useEffect,useState} from 'react';
+import {Plus,Trash2,ChevronLeft,ChevronRight,LoaderCircle} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
+import {api,ApiError,send,human,nested,localDate,display, type Row,type Json,type Entity,type Field} from './api';
+import ReferenceSelect from './ReferenceSelect';
+import {formatError,hint} from './form-rules';
+import {StationLocation} from './Geography';
+
+type FormValues=Record<string,Json>;
+function initial(entity:Entity,row?:Row,omit:string[]=[]):FormValues{
+ const values:FormValues={};
+ for(const [path,field]of Object.entries(entity.fields)){
+  if(field.readonly||omit.includes(path))continue;
+  const stored=row?nested(row,path):undefined;
+  if(stored!==undefined&&stored!==null){values[path]=field.kind==='timestamp'?localDate(stored):field.kind==='date'?String(stored).slice(0,10):stored;continue}
+  if(!row&&field.enum?.length){values[path]=field.enum[0];continue}
+  if(field.kind==='json')values[path]=field.spec?.bsonType==='array'?[]:{};
+  else if(!row&&field.required&&['timestamp','date'].includes(field.kind))values[path]=field.kind==='date'?localDate().slice(0,10):localDate();
+  else values[path]='';
+ }
+ return values;
+}
+function validate(entity:Entity,values:FormValues,omit:string[]=[]){
+ const errors:Record<string,string>={};
+ for(const [path,field]of Object.entries(entity.fields)){
+  if(field.readonly||omit.includes(path))continue;
+  const value=values[path];
+  if(value===''||value==null||(typeof value==='string'&&!value.trim())){if(field.required)errors[path]='Este campo es obligatorio.';continue}
+  if(field.kind==='number'&&(!Number.isFinite(Number(value))||(field.integer&&!Number.isInteger(Number(value)))))errors[path]='Escribe un número válido.';
+  if(field.maxLength&&String(value).length>field.maxLength)errors[path]=`Máximo ${field.maxLength} caracteres.`;
+  const format=formatError(field,value,values);if(format)errors[path]=format;
+  if(field.kind==='json'&&typeof value==='string'){try{JSON.parse(value)}catch{errors[path]='Revisa el formato JSON.'}}
+ }
+ return errors;
+}
+function label(key:string){return ({fecha:'Fecha',descripcion:'Descripción',autor:'Responsable',nombre:'Nombre del archivo',ruta:'Ruta relativa',tipo:'Tipo de archivo'}as Record<string,string>)[key]??human(key)}
+
+function ArrayEditor({field,value,change,disabled}:{field:Field;value:Json;change:(v:Json)=>void;disabled:boolean}){
+ const items=Array.isArray(value)?value:[];
+ const properties=field.spec?.items?.properties;
+ if(!properties)return <Input aria-label={field.label} placeholder="Identificadores separados por comas" value={items.join(', ')} disabled={disabled} onChange={e=>change(e.target.value.split(',').map(x=>x.trim()).filter(Boolean).map(x=>/^\d+$/.test(x)?Number(x):x))}/>;
+ const add=()=>change([...items,Object.fromEntries(Object.entries(properties).map(([key,spec])=>[key,spec.bsonType==='date'?localDate():'']))]);
+ const update=(index:number,key:string,v:string)=>change(items.map((item,i)=>i===index?{...(item as Row),[key]:v}:item));
+ return <div className="array-editor">{items.map((item,i)=><div className="array-item" key={i}>
+  <div className="array-title"><strong>{field.label==='Acciones realizadas'?'Intervención':'Elemento'} {i+1}</strong><Button type="button" variant="ghost" size="icon" disabled={disabled} aria-label={`Quitar elemento ${i+1}`} onClick={()=>change(items.filter((_,index)=>index!==i))}><Trash2 size={15}/></Button></div>
+  <div className="form-grid">{Object.entries(properties).map(([key,spec])=><label className={key==='descripcion'?'wide':''} key={key}>{label(key)}<Input disabled={disabled} required type={spec.bsonType==='date'?'datetime-local':'text'} step={spec.bsonType==='date'?1:undefined} value={spec.bsonType==='date'?localDate((item as Row)[key]):String((item as Row)[key]??'')} onChange={e=>update(i,key,e.target.value)}/></label>)}</div>
+ </div>)}<Button type="button" variant="outline" size="sm" disabled={disabled} onClick={add}><Plus size={15}/>Agregar {field.label.toLowerCase()}</Button></div>;
+}
+
+function Fields({entity,values,change,blur,errors,disabled,omit=[]}:{entity:Entity;values:FormValues;change:(key:string,value:Json)=>void;blur:(key:string)=>void;errors:Record<string,string>;disabled:boolean;omit?:string[]}){
+ const all=Object.entries(entity.fields).filter(([key,f])=>!f.readonly&&!f.format?.startsWith('geo_')&&!omit.includes(key));
+ const assigned=new Set(entity.sections.flatMap(([,keys])=>keys));
+ const sections=entity.sections.length?[...entity.sections,['Otros datos',all.filter(([k])=>!assigned.has(k)).map(([k])=>k)]as[string,string[]]]:[['Información del registro',all.map(([k])=>k)]as[string,string[]]];
+ return <>{entity.fields.ubigeo&&<StationLocation values={values} change={change} errors={errors} disabled={disabled}/>} {sections.map(([title,keys])=>{const visible=keys.filter(key=>all.some(([k])=>k===key));if(!visible.length)return null;
+ return <section className="form-section" key={title}><h3>{title}</h3><div className="form-grid">{visible.map(path=>{
+  const f=entity.fields[path],value=values[path]??'',id='field-'+path;
+  const wide=f.kind==='json'||['nombre','descripcion','diagnostico','mensaje','direccion'].includes(path);
+  const help=hint(f,values);
+  const describedBy=[help?id+'-hint':'',errors[path]?id+'-error':''].filter(Boolean).join(' ')||undefined;
+  const props={'aria-invalid':!!errors[path],'aria-required':f.required,'aria-describedby':describedBy,disabled,id,onBlur:()=>blur(path)};
+  let input;
+  if(f.ref)input=<ReferenceSelect id={id} table={f.ref[0]} label={f.label} value={String(value)} required={f.required} disabled={disabled} invalid={!!errors[path]} describedBy={describedBy} onChange={v=>change(path,v)}/>;
+  else if(f.enum)input=<Select {...props} value={String(value)} onChange={e=>change(path,e.target.value)}>{!f.required&&<option value="">Sin especificar</option>}{f.enum.map(v=><option key={v} value={v}>{['tipo_documento','unidad','tecnologia'].includes(path)?v:human(v)}</option>)}</Select>;
+  else if(f.kind==='json')input=f.spec?.bsonType==='array'?<ArrayEditor field={f} value={value} disabled={disabled} change={v=>change(path,v)}/>:<textarea {...props} rows={3} className="json-input" value={typeof value==='string'?value:JSON.stringify(value,null,2)} onChange={e=>change(path,e.target.value)}/>;
+  else if(['descripcion','diagnostico','mensaje','direccion'].includes(path))input=<textarea {...props} rows={3} value={String(value)} maxLength={f.maxLength} onChange={e=>change(path,e.target.value)}/>;
+  else input=<Input {...props} type={f.kind==='number'?'number':f.kind==='timestamp'?'datetime-local':f.kind==='date'?'date':f.format==='email'?'email':f.format==='telefono_peru'?'tel':'text'} inputMode={f.inputMode} placeholder={f.placeholder} step={f.kind==='number'?(f.integer?'1':'any'):f.kind==='timestamp'?1:undefined} value={String(value)} maxLength={f.maxLength} onChange={e=>change(path,e.target.value)}/>;
+  return <div className={'field '+(wide?'wide':'')} key={path}><label htmlFor={id}>{f.label}{f.required&&<span className="required"> *</span>}</label>{input}{help&&<small id={id+'-hint'}>{help}</small>}{errors[path]&&<small className="field-error" id={id+'-error'}>{errors[path]}</small>}</div>
+ })}</div></section>})}</>;
+}
+
+export default function RecordForm({name,entity,entities,row,onClose,onSaved}:{name:string;entity:Entity;entities:Record<string,Entity>;row?:Row;onClose:()=>void;onSaved:(id:string)=>void}){
+ const contract=name==='CONTRATO'&&!row;
+ const [values,setValues]=useState(()=>initial(entity,row));const[line,setLine]=useState(()=>contract?initial(entities.LINEA,undefined,['id_contrato']):{});
+ const [step,setStep]=useState(0),[error,setError]=useState(''),[errors,setErrors]=useState<Record<string,string>>({}),[pending,setPending]=useState(false);
+ const [baseRow,setBaseRow]=useState(row),[latest,setLatest]=useState<Row>(),[conflict,setConflict]=useState(false),[reviewPending,setReviewPending]=useState(false);
+ const [baseline,setBaseline]=useState(()=>JSON.stringify({values,line}));
+ const dirty=JSON.stringify({values,line})!==baseline;
+ useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty]);
+ function close(){if(!pending&&(!dirty||window.confirm('Tienes cambios sin guardar. ¿Quieres descartarlos?')))onClose()}
+ function change(key:string,value:Json){(step===1?setLine:setValues)(old=>({...old,[key]:value}));setErrors(old=>{const copy={...old};delete copy[key];if(key==='tipo_documento')delete copy.numero_documento;return copy})}
+ function blur(key:string){const invalid=validate(step===1?entities.LINEA:entity,step===1?line:values,step===1?['id_contrato']:[]);setErrors(old=>{const next={...old};if(invalid[key])next[key]=invalid[key];else delete next[key];return next})}
+ async function review(){setReviewPending(true);try{setLatest(await api<Row>('/entities/'+name+'/'+row![entity.primary]))}catch(e){setError((e as Error).message)}finally{setReviewPending(false)}}
+ function useLatest(){if(!latest||!window.confirm('Se cargarán los datos actuales y se descartará lo escrito en este formulario. ¿Continuar?'))return;const next=initial(entity,latest);setValues(next);setBaseRow(latest);setBaseline(JSON.stringify({values:next,line}));setLatest(undefined);setConflict(false);setError('');setErrors({})}
+ async function submit(e:React.FormEvent){e.preventDefault();setError('');
+  const current=step===1?entities.LINEA:entity;const data=step===1?line:values;const invalid=validate(current,data,step===1?['id_contrato']:[]);setErrors(invalid);
+  if(Object.keys(invalid).length){requestAnimationFrame(()=>document.getElementById('field-'+Object.keys(invalid)[0])?.focus());return}
+  if(contract&&step===0){setStep(1);return}
+  if(contract){const first=validate(entity,values);if(Object.keys(first).length){setStep(0);setErrors(first);return}}
+  setPending(true);
+  try{const response=contract?await api<{id:number}>('/contracts',{method:'POST',body:send({contract:values,line})}):await api<{id:string|number}>('/entities/'+name+(row?'/'+row[entity.primary]:''),{method:row?'PUT':'POST',headers:baseRow?{'If-Match':'"'+baseRow._version+'"'}:{},body:send({values})});onSaved(String(response.id))}
+  catch(e){setError((e as Error).message);if(e instanceof ApiError&&e.status===409){setConflict(true);setLatest(undefined)}if(e instanceof ApiError&&Object.keys(e.errors).length){if(contract&&e.scope)setStep(e.scope==='line'?1:0);setErrors(e.errors);requestAnimationFrame(()=>document.getElementById('field-'+Object.keys(e.errors)[0])?.focus())}}finally{setPending(false)}
+ }
+ return <Dialog open onOpenChange={open=>{if(!open)close()}}><DialogContent className="record-dialog" onInteractOutside={e=>{if(pending)e.preventDefault()}}>
+  <DialogTitle>{row?'Editar '+entity.singular:contract?'Alta de contrato y línea':entity.create_label}</DialogTitle>
+  <DialogDescription>{contract?'El contrato y la línea se guardarán juntos en una sola operación.':'Completa la información del registro. Los campos con * son obligatorios.'}</DialogDescription>
+  {contract&&<div className="steps"><span className={step===0?'active':''}>1. Condiciones del contrato</span><span className={step===1?'active':''}>2. Línea asociada</span></div>}
+  <form onSubmit={submit} noValidate className="record-form">{error&&<div className="error-banner" role="alert">{error}</div>}<div className="form-scroll">{conflict&&<section className="conflict-review"><h3>Revisa el cambio antes de continuar</h3><p>Lo escrito permanece en el formulario. Consultar la versión actual no reemplaza tus datos.</p><Button type="button" variant="outline" disabled={reviewPending} onClick={review}>{reviewPending?'Consultando…':'Consultar versión actual'}</Button>{latest&&<><div className="table-scroll"><table><thead><tr><th>Campo</th><th>Guardado actualmente</th><th>Tu formulario</th></tr></thead><tbody>{Object.entries(entity.fields).filter(([key,f])=>!f.readonly&&JSON.stringify(nested(latest,key))!==JSON.stringify(nested(baseRow??{},key))).map(([key,f])=><tr key={key}><th>{f.label}</th><td>{display(key,nested(latest,key))}</td><td>{typeof values[key]==='object'?JSON.stringify(values[key]):String(values[key]??'—')}</td></tr>)}</tbody></table></div><Button type="button" variant="outline" onClick={useLatest}>Cargar versión actual y descartar mi borrador</Button></>}</section>}<Fields entity={step===1?entities.LINEA:entity} values={step===1?line:values} errors={errors} disabled={pending} omit={step===1?['id_contrato']:[]} change={change} blur={blur}/></div>
+  <div className="dialog-actions"><span>{dirty?'Cambios sin guardar':'Información del registro'}</span><div>{contract&&step===1&&<Button type="button" variant="outline" disabled={pending} onClick={()=>{setStep(0);setErrors({})}}><ChevronLeft size={15}/>Atrás</Button>}<Button type="button" variant="outline" onClick={close} disabled={pending}>Cancelar</Button><Button disabled={pending||conflict} type="submit">{pending?<LoaderCircle className="spin" size={16}/>:null}{contract&&step===0?<>Continuar<ChevronRight size={15}/></>:row?'Guardar cambios':contract?'Crear contrato y línea':'Crear registro'}</Button></div></div></form>
+ </DialogContent></Dialog>
+}

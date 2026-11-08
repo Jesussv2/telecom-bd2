@@ -1,0 +1,696 @@
+{
+  "consumos_servicio": {
+    "validator": {
+      "$and": [
+        {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "properties": {
+              "_id": {
+                "bsonType": "objectId"
+              },
+              "version_esquema": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "enum": [
+                  1
+                ]
+              },
+              "id_linea": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 9999999999
+              },
+              "fecha": {
+                "bsonType": "date"
+              },
+              "servicio": {
+                "bsonType": "string",
+                "enum": [
+                  "DATOS",
+                  "VOZ",
+                  "SMS"
+                ]
+              },
+              "cantidad": {
+                "bsonType": [
+                  "int",
+                  "long",
+                  "double",
+                  "decimal"
+                ],
+                "minimum": 0
+              },
+              "unidad": {
+                "bsonType": "string",
+                "enum": [
+                  "MB",
+                  "MIN",
+                  "SMS"
+                ]
+              },
+              "origen": {
+                "bsonType": "string",
+                "minLength": 1
+              },
+              "detalle": {
+                "bsonType": "object"
+              }
+            },
+            "required": [
+              "version_esquema",
+              "id_linea",
+              "fecha",
+              "servicio",
+              "cantidad",
+              "unidad",
+              "origen"
+            ]
+          }
+        },
+        {
+          "$or": [
+            {
+              "servicio": "DATOS",
+              "unidad": "MB"
+            },
+            {
+              "servicio": "VOZ",
+              "unidad": "MIN"
+            },
+            {
+              "servicio": "SMS",
+              "unidad": "SMS",
+              "cantidad": {
+                "$type": [
+                  "int",
+                  "long"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "indexes": [
+      [
+        [
+          "id_linea",
+          1
+        ],
+        [
+          "fecha",
+          -1
+        ]
+      ]
+    ]
+  },
+  "mediciones_senal": {
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "version_esquema": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "enum": [
+              1
+            ]
+          },
+          "id_antena": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1,
+            "maximum": 9999999999
+          },
+          "fecha": {
+            "bsonType": "date"
+          },
+          "tecnologia": {
+            "bsonType": "string",
+            "enum": [
+              "4G",
+              "5G"
+            ]
+          },
+          "metricas": {
+            "bsonType": "object",
+            "properties": {
+              "rsrp_dbm": {
+                "bsonType": [
+                  "int",
+                  "long",
+                  "double",
+                  "decimal"
+                ]
+              },
+              "rsrq_db": {
+                "bsonType": [
+                  "int",
+                  "long",
+                  "double",
+                  "decimal"
+                ]
+              },
+              "sinr_db": {
+                "bsonType": [
+                  "int",
+                  "long",
+                  "double",
+                  "decimal"
+                ]
+              }
+            },
+            "required": [
+              "rsrp_dbm",
+              "rsrq_db",
+              "sinr_db"
+            ]
+          },
+          "ubicacion": {
+            "bsonType": "object",
+            "properties": {
+              "latitud": {
+                "bsonType": [
+                  "int",
+                  "long",
+                  "double",
+                  "decimal"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitud": {
+                "bsonType": [
+                  "int",
+                  "long",
+                  "double",
+                  "decimal"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "latitud",
+              "longitud"
+            ]
+          }
+        },
+        "required": [
+          "version_esquema",
+          "id_antena",
+          "fecha",
+          "tecnologia",
+          "metricas"
+        ]
+      }
+    },
+    "indexes": [
+      [
+        [
+          "id_antena",
+          1
+        ],
+        [
+          "fecha",
+          -1
+        ]
+      ]
+    ]
+  },
+  "registros_conexion": {
+    "validator": {
+      "$and": [
+        {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "properties": {
+              "_id": {
+                "bsonType": "objectId"
+              },
+              "version_esquema": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "enum": [
+                  1
+                ]
+              },
+              "id_linea": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 9999999999
+              },
+              "id_antena": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 9999999999
+              },
+              "inicio": {
+                "bsonType": "date"
+              },
+              "fin": {
+                "bsonType": "date"
+              },
+              "tecnologia": {
+                "bsonType": "string",
+                "enum": [
+                  "4G",
+                  "5G"
+                ]
+              },
+              "resultado": {
+                "bsonType": "string",
+                "enum": [
+                  "EXITOSA",
+                  "FALLIDA",
+                  "INTERRUMPIDA"
+                ]
+              },
+              "motivo": {
+                "bsonType": "string",
+                "minLength": 1
+              },
+              "ip_asignada": {
+                "bsonType": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "version_esquema",
+              "id_linea",
+              "id_antena",
+              "inicio",
+              "tecnologia",
+              "resultado"
+            ]
+          }
+        },
+        {
+          "$and": [
+            {
+              "$or": [
+                {
+                  "fin": {
+                    "$exists": false
+                  }
+                },
+                {
+                  "$expr": {
+                    "$gte": [
+                      "$fin",
+                      "$inicio"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "$or": [
+                {
+                  "resultado": "EXITOSA"
+                },
+                {
+                  "motivo": {
+                    "$exists": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "indexes": [
+      [
+        [
+          "id_linea",
+          1
+        ],
+        [
+          "inicio",
+          -1
+        ]
+      ],
+      [
+        [
+          "id_antena",
+          1
+        ],
+        [
+          "inicio",
+          -1
+        ]
+      ]
+    ]
+  },
+  "eventos_red": {
+    "validator": {
+      "$and": [
+        {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "properties": {
+              "_id": {
+                "bsonType": "objectId"
+              },
+              "version_esquema": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "enum": [
+                  1
+                ]
+              },
+              "fecha": {
+                "bsonType": "date"
+              },
+              "tipo": {
+                "bsonType": "string",
+                "enum": [
+                  "FALLO_ANTENA",
+                  "RECUPERACION",
+                  "MANTENIMIENTO",
+                  "ALARMA"
+                ]
+              },
+              "severidad": {
+                "bsonType": "string",
+                "enum": [
+                  "BAJA",
+                  "MEDIA",
+                  "ALTA",
+                  "CRITICA"
+                ]
+              },
+              "id_estacion": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 9999999999
+              },
+              "id_antena": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 9999999999
+              },
+              "id_equipo": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 9999999999
+              },
+              "descripcion": {
+                "bsonType": "string",
+                "minLength": 1
+              },
+              "detalle": {
+                "bsonType": "object"
+              }
+            },
+            "required": [
+              "version_esquema",
+              "fecha",
+              "tipo",
+              "severidad",
+              "id_estacion",
+              "descripcion",
+              "detalle"
+            ]
+          }
+        },
+        {
+          "$or": [
+            {
+              "tipo": {
+                "$ne": "FALLO_ANTENA"
+              }
+            },
+            {
+              "id_antena": {
+                "$exists": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "indexes": [
+      [
+        [
+          "id_antena",
+          1
+        ],
+        [
+          "fecha",
+          -1
+        ]
+      ],
+      [
+        [
+          "severidad",
+          1
+        ],
+        [
+          "fecha",
+          -1
+        ]
+      ]
+    ]
+  },
+  "logs_tecnicos": {
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "version_esquema": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "enum": [
+              1
+            ]
+          },
+          "id_equipo": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1,
+            "maximum": 9999999999
+          },
+          "fecha": {
+            "bsonType": "date"
+          },
+          "nivel": {
+            "bsonType": "string",
+            "enum": [
+              "INFO",
+              "WARN",
+              "ERROR"
+            ]
+          },
+          "componente": {
+            "bsonType": "string",
+            "minLength": 1
+          },
+          "mensaje": {
+            "bsonType": "string",
+            "minLength": 1
+          },
+          "contexto": {
+            "bsonType": "object"
+          },
+          "correlacion": {
+            "bsonType": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "version_esquema",
+          "id_equipo",
+          "fecha",
+          "nivel",
+          "componente",
+          "mensaje"
+        ]
+      }
+    },
+    "indexes": [
+      [
+        [
+          "id_equipo",
+          1
+        ],
+        [
+          "fecha",
+          -1
+        ]
+      ]
+    ]
+  },
+  "reportes_incidencia": {
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "version_esquema": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "enum": [
+              1
+            ]
+          },
+          "id_solicitud": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1,
+            "maximum": 9999999999
+          },
+          "fecha": {
+            "bsonType": "date"
+          },
+          "diagnostico": {
+            "bsonType": "string",
+            "minLength": 1
+          },
+          "acciones": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "object",
+              "properties": {
+                "fecha": {
+                  "bsonType": "date"
+                },
+                "descripcion": {
+                  "bsonType": "string",
+                  "minLength": 1
+                },
+                "autor": {
+                  "bsonType": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "fecha",
+                "descripcion",
+                "autor"
+              ]
+            }
+          },
+          "evidencias": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "object",
+              "properties": {
+                "nombre": {
+                  "bsonType": "string",
+                  "minLength": 1
+                },
+                "ruta": {
+                  "bsonType": "string",
+                  "minLength": 1
+                },
+                "tipo": {
+                  "bsonType": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "nombre",
+                "ruta",
+                "tipo"
+              ]
+            }
+          },
+          "recursos": {
+            "bsonType": "object",
+            "properties": {
+              "id_antena": {
+                "bsonType": "array",
+                "items": {
+                  "bsonType": [
+                    "int",
+                    "long"
+                  ],
+                  "minimum": 1,
+                  "maximum": 9999999999
+                }
+              },
+              "id_equipo": {
+                "bsonType": "array",
+                "items": {
+                  "bsonType": [
+                    "int",
+                    "long"
+                  ],
+                  "minimum": 1,
+                  "maximum": 9999999999
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "version_esquema",
+          "id_solicitud",
+          "fecha",
+          "diagnostico",
+          "acciones",
+          "evidencias"
+        ]
+      }
+    },
+    "indexes": [
+      [
+        [
+          "id_solicitud",
+          1
+        ],
+        [
+          "fecha",
+          -1
+        ]
+      ]
+    ]
+  }
+}

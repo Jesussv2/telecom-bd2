@@ -1,0 +1,29 @@
+import type {Entity,Json,Field} from './api';
+
+export function phoneDigits(value:string){
+ let compact=value.trim().replace(/[\s()\-]/g,'');
+ if(compact.startsWith('+51'))compact=compact.slice(3);
+ else if(compact.startsWith('0051'))compact=compact.slice(4);
+ else if(compact.startsWith('51')&&compact.length===11)compact=compact.slice(2);
+ return /^9[0-9]{8}$/.test(compact)?compact:null;
+}
+export function formatError(field:Field,value:Json,values:Record<string,Json>){
+ const text=String(value??'').trim();if(!text)return '';
+ if(field.format==='documento_peru'){
+  const kind=String(values.tipo_documento),size=field.document_lengths?.[kind];
+  if(size&&!new RegExp('^[0-9]{'+size+'}$').test(text))return `El ${kind} debe contener exactamente ${size} dígitos, sin espacios ni letras.`;
+ }
+ if(field.format==='telefono_peru'&&!phoneDigits(text))return 'Escribe un celular de 9 dígitos que comience en 9; puedes incluir +51.';
+ if(field.format==='email'){
+  const parts=text.split('@'),local=parts[0],domain=parts[1]??'',segments=domain.split('.');
+  if(parts.length!==2||!local||local.length>64||!/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)||local.startsWith('.')||local.endsWith('.')||local.includes('..')||segments.length<2||segments.some(part=>!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(part))||!/^[A-Za-z]{2,63}$/.test(segments.at(-1)??''))return 'Escribe un correo como nombre@dominio.pe.';
+ }
+ return '';
+}
+export function hint(field:Field,values:Record<string,Json>){
+ if(field.format==='documento_peru'){
+  const kind=String(values.tipo_documento),size=field.document_lengths?.[kind];
+  return size?`${kind}: ${size} dígitos, sin espacios ni letras.`:'';
+ }
+ return field.hint??(field.kind==='timestamp'?'Hora local de Lima':'');
+}

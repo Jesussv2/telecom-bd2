@@ -1,0 +1,8 @@
+/* Tokens semánticos de Telecom. Cambiar roles aquí, no por pantalla. */
+:root{
+ --ui-page:#f5f7fa;--ui-surface:#ffffff;--ui-text:#192c3c;--ui-muted:#526575;
+ --ui-action:#107c76;--ui-success:#14684d;--ui-warning:#775110;--ui-danger:#9d3042;
+ --ui-on-dark:#c1d3df;--ui-border:#e0e7ed;--ui-input-border:#d5dfe6;--ui-selected:#e9f6f1;
+ --type-meta:.8125rem;--type-body:.9375rem;--type-section:1.125rem;--type-subtitle:1.25rem;--type-title:1.75rem;--type-metric:2rem;
+ --control-height:2.75rem;--control-radius:.4375rem;
+}

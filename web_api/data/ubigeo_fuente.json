@@ -1,0 +1,11 @@
+{
+  "institucion": "Instituto Nacional de Estadística e Informática (INEI)",
+  "version": "2026",
+  "origen": "https://webapp.inei.gob.pe:8443/sisconcode/main.htm",
+  "recurso": "https://webapp.inei.gob.pe:8443/sisconcode/ubigeo/mostrarEstructuraUbigeo.htm?llaveProyectoPK=9-1",
+  "fecha_descarga": "2026-11-04T04:44:30.091573+00:00",
+  "departamentos": 25,
+  "provincias": 196,
+  "distritos": 1893,
+  "sha256": "e596d69750591c238e67ec0811fef4c4d29d409e6dc9385e93efedbab61923c2"
+}

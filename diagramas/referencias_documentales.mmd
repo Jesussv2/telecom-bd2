@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph Oracle
+    L[LINEA]
+    A[ANTENA]
+    E[EQUIPO]
+    S[SOLICITUD_ATENCION]
+    B[ESTACION_BASE]
+  end
+  subgraph MongoDB
+    consumos_servicio["consumos_servicio"]
+    mediciones_senal["mediciones_senal"]
+    registros_conexion["registros_conexion"]
+    eventos_red["eventos_red"]
+    logs_tecnicos["logs_tecnicos"]
+    reportes_incidencia["reportes_incidencia"]
+  end
+  L -. id_linea .-> consumos_servicio
+  L -. id_linea .-> registros_conexion
+  A -. id_antena .-> mediciones_senal
+  A -. id_antena .-> registros_conexion
+  A -. id_antena .-> eventos_red
+  B -. id_estacion .-> eventos_red
+  E -. id_equipo .-> eventos_red
+  E -. id_equipo .-> logs_tecnicos
+  S -. id_solicitud .-> reportes_incidencia
+  A -. recursos .-> reportes_incidencia
+  E -. recursos .-> reportes_incidencia

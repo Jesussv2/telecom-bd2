@@ -1,0 +1,19 @@
+-- Ejecutar como TELECOM_OWNER si la tabla no existe.
+CREATE TABLE AUDITORIA_WEB (
+ id VARCHAR2(36) PRIMARY KEY,
+ fecha TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+ usuario VARCHAR2(100) NOT NULL,
+ entidad VARCHAR2(40) NOT NULL,
+ registro VARCHAR2(80) NOT NULL,
+ accion VARCHAR2(10) NOT NULL CHECK(accion IN ('CREAR','EDITAR','ELIMINAR')),
+ operacion VARCHAR2(36) NOT NULL,
+ antes CLOB CHECK(antes IS JSON),
+ despues CLOB CHECK(despues IS JSON),
+ version_antes VARCHAR2(64),
+ version_despues VARCHAR2(64)
+);
+CREATE INDEX ix_audit_fecha ON AUDITORIA_WEB(fecha DESC,id DESC);
+CREATE INDEX ix_audit_registro ON AUDITORIA_WEB(entidad,registro,fecha DESC);
+CREATE INDEX ix_audit_operacion ON AUDITORIA_WEB(operacion);
+GRANT SELECT,INSERT ON AUDITORIA_WEB TO TELECOM_APP;
+GRANT SELECT ON AUDITORIA_WEB TO TELECOM_LECTOR;
