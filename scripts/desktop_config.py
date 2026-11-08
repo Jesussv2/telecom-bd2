@@ -4,8 +4,9 @@ import os
 import subprocess
 import uuid
 from pathlib import Path
+from app.runtime import runtime_root
 
-PROFILE=Path(os.environ['USERPROFILE'])/'BD2-Tools/config/desktop.xml'
+PROFILE=runtime_root()/'config/desktop.xml'
 
 
 def powershell(script,environment):

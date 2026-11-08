@@ -1,90 +1,169 @@
 """Reglas de entrada de la versión web; no verifican identidad ni asignación real."""
+
 import re
-from decimal import Decimal,InvalidOperation
-from app.metadata import fields,mongo_schema
+from decimal import Decimal
+from app.metadata import fields, mongo_schema
 from scripts.modelo_telecom import TABLES
-from app.numbers import decimal_value,bson_decimal
+from app.numbers import decimal_value, bson_decimal
 from web_api.nested_validation import json_errors
 
-DOCUMENT_LENGTHS={'DNI':8,'CE':9,'RUC':11}
-INPUT_RULES={
-    'CLIENTE':{
-        'numero_documento':{'format':'documento_peru','inputMode':'numeric','placeholder':'Número de documento','document_lengths':DOCUMENT_LENGTHS},
-        'telefono_contacto':{'format':'telefono_peru','inputMode':'tel','placeholder':'+51 970 000 001','hint':'Celular peruano. Puedes escribir 9 dígitos o incluir +51.'},
-        'correo':{'format':'email','inputMode':'email','placeholder':'nombre@dominio.pe','hint':'Opcional. Escribe una dirección de correo completa.'},
+DOCUMENT_LENGTHS = {"DNI": 8, "CE": 9, "RUC": 11}
+INPUT_RULES = {
+    "CLIENTE": {
+        "numero_documento": {
+            "format": "documento_peru",
+            "inputMode": "numeric",
+            "placeholder": "Número de documento",
+            "document_lengths": DOCUMENT_LENGTHS,
+        },
+        "telefono_contacto": {
+            "format": "telefono_peru",
+            "inputMode": "tel",
+            "placeholder": "+51 970 000 001",
+            "hint": "Celular peruano. Puedes escribir 9 dígitos o incluir +51.",
+        },
+        "correo": {
+            "format": "email",
+            "inputMode": "email",
+            "placeholder": "nombre@dominio.pe",
+            "hint": "Opcional. Escribe una dirección de correo completa.",
+        },
     },
-    'LINEA':{'numero':{'format':'telefono_peru','inputMode':'tel','placeholder':'980 000 001','hint':'9 dígitos, comenzando en 9. También se admite +51.'}},
+    "LINEA": {
+        "numero": {
+            "format": "telefono_peru",
+            "inputMode": "tel",
+            "placeholder": "980 000 001",
+            "hint": "9 dígitos, comenzando en 9. También se admite +51.",
+        }
+    },
 }
 
-class FormValidationError(ValueError):
-    def __init__(self,errors,scope=None):
-        self.errors=errors; self.scope=scope
-        super().__init__('Revisa los campos indicados antes de guardar.')
 
-def normalize_phone(value,international=False):
-    compact=re.sub(r'[\s()\-]','',value)
-    if compact.startswith('+51'): compact=compact[3:]
-    elif compact.startswith('0051'): compact=compact[4:]
-    elif compact.startswith('51') and len(compact)==11: compact=compact[2:]
-    if not re.fullmatch(r'9[0-9]{8}',compact):
-        raise ValueError('Escribe un celular de 9 dígitos que comience en 9; puedes incluir +51.')
-    return ('+51' if international else '')+compact
+class FormValidationError(ValueError):
+    def __init__(self, errors, scope=None):
+        self.errors = errors
+        self.scope = scope
+        super().__init__("Revisa los campos indicados antes de guardar.")
+
+
+def normalize_phone(value, international=False):
+    compact = re.sub(r"[\s()\-]", "", value)
+    if compact.startswith("+51"):
+        compact = compact[3:]
+    elif compact.startswith("0051"):
+        compact = compact[4:]
+    elif compact.startswith("51") and len(compact) == 11:
+        compact = compact[2:]
+    if not re.fullmatch(r"9[0-9]{8}", compact):
+        raise ValueError("Escribe un celular de 9 dígitos que comience en 9; puedes incluir +51.")
+    return ("+51" if international else "") + compact
+
 
 def normalize_email(value):
-    if value.count('@')!=1: raise ValueError('Escribe un correo como nombre@dominio.pe.')
-    local,domain=value.rsplit('@',1)
-    local_pattern=r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+"
-    parts=domain.split('.')
-    label=r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
-    if (len(local)>64 or not re.fullmatch(local_pattern,local) or local.startswith('.') or local.endswith('.')
-        or '..' in local or len(parts)<2 or any(not re.fullmatch(label,part) for part in parts)
-        or not re.fullmatch(r'[A-Za-z]{2,63}',parts[-1])):
-        raise ValueError('Escribe un correo como nombre@dominio.pe.')
-    return local+'@'+domain.lower()
+    if value.count("@") != 1:
+        raise ValueError("Escribe un correo como nombre@dominio.pe.")
+    local, domain = value.rsplit("@", 1)
+    local_pattern = r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+"
+    parts = domain.split(".")
+    label = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    if (
+        len(local) > 64
+        or not re.fullmatch(local_pattern, local)
+        or local.startswith(".")
+        or local.endswith(".")
+        or ".." in local
+        or len(parts) < 2
+        or any(not re.fullmatch(label, part) for part in parts)
+        or not re.fullmatch(r"[A-Za-z]{2,63}", parts[-1])
+    ):
+        raise ValueError("Escribe un correo como nombre@dominio.pe.")
+    return local + "@" + domain.lower()
 
-def validate_form(name,values,scope=None):
-    cleaned=dict(values); errors={}
-    for path,spec in fields(name).items():
-        if spec.get('readonly'): continue
-        value=cleaned.get(path)
-        if isinstance(value,str): value=value.strip(); cleaned[path]=value
-        if value is None or value=='':
-            if spec['required']: errors[path]='Este campo es obligatorio.'
+
+def validate_form(name, values, scope=None):
+    cleaned = dict(values)
+    errors = {}
+    for path, spec in fields(name).items():
+        if spec.get("readonly"):
             continue
-        if spec['kind']=='string' and not isinstance(value,str):
-            errors[path]='Escribe un texto válido.'; continue
-        if spec.get('maxLength') and isinstance(value,str) and len(value)>spec['maxLength']:
-            errors[path]=f"Máximo {spec['maxLength']} caracteres."; continue
-        if spec.get('enum') and value not in spec['enum']:
-            errors[path]='Selecciona un valor de la lista.'; continue
-        if spec['kind']=='number':
+        value = cleaned.get(path)
+        if isinstance(value, str):
+            value = value.strip()
+            cleaned[path] = value
+        if value is None or value == "":
+            if spec["required"]:
+                errors[path] = "Este campo es obligatorio."
+            continue
+        if spec["kind"] == "string" and not isinstance(value, str):
+            errors[path] = "Escribe un texto válido."
+            continue
+        if spec.get("maxLength") and isinstance(value, str) and len(value) > spec["maxLength"]:
+            errors[path] = f"Máximo {spec['maxLength']} caracteres."
+            continue
+        if spec.get("enum") and value not in spec["enum"]:
+            errors[path] = "Selecciona un valor de la lista."
+            continue
+        if spec["kind"] == "number":
             try:
-                if isinstance(value,bool): raise ValueError()
-                number=decimal_value(value)
-                if not number.is_finite() or (spec.get('integer') and number!=number.to_integral_value()): raise ValueError()
-                if name not in TABLES and not spec.get('integer'): bson_decimal(number)
-                if name=='consumos_servicio' and path=='cantidad' and cleaned.get('servicio')=='SMS' and (number!=number.to_integral_value() or not 0<=number<=9223372036854775807): raise ValueError()
-                rule_spec=spec.get('spec',{})
-                if 'minimum' in rule_spec and number<Decimal(str(rule_spec['minimum'])) or 'maximum' in rule_spec and number>Decimal(str(rule_spec['maximum'])):
-                    errors[path]='El valor está fuera del rango permitido.'
-            except (ValueError,ArithmeticError): errors[path]='Escribe un número finito representable exactamente; para SMS usa un entero válido.'
-        if spec['kind']=='json':json_errors(value,spec['spec'],path,errors)
-        rule=INPUT_RULES.get(name,{}).get(path,{}).get('format')
+                if isinstance(value, bool):
+                    raise ValueError()
+                number = decimal_value(value)
+                if not number.is_finite() or (
+                    spec.get("integer") and number != number.to_integral_value()
+                ):
+                    raise ValueError()
+                if name not in TABLES and not spec.get("integer"):
+                    bson_decimal(number)
+                if (
+                    name == "consumos_servicio"
+                    and path == "cantidad"
+                    and cleaned.get("servicio") == "SMS"
+                    and (
+                        number != number.to_integral_value()
+                        or not 0 <= number <= 9223372036854775807
+                    )
+                ):
+                    raise ValueError()
+                rule_spec = spec.get("spec", {})
+                if (
+                    "minimum" in rule_spec
+                    and number < Decimal(str(rule_spec["minimum"]))
+                    or "maximum" in rule_spec
+                    and number > Decimal(str(rule_spec["maximum"]))
+                ):
+                    errors[path] = "El valor está fuera del rango permitido."
+            except (ValueError, ArithmeticError):
+                errors[path] = (
+                    "Escribe un número finito representable exactamente; para SMS usa un entero válido."
+                )
+        if spec["kind"] == "json":
+            json_errors(value, spec["spec"], path, errors)
+        rule = INPUT_RULES.get(name, {}).get(path, {}).get("format")
         try:
-            if rule=='documento_peru':
-                kind=cleaned.get('tipo_documento'); size=DOCUMENT_LENGTHS.get(kind)
-                if size and not re.fullmatch('[0-9]{'+str(size)+'}',value):
-                    raise ValueError(f'El {kind} debe contener exactamente {size} dígitos, sin espacios ni letras.')
-            elif rule=='telefono_peru': cleaned[path]=normalize_phone(value,international=name=='CLIENTE')
-            elif rule=='email': cleaned[path]=normalize_email(value)
-        except ValueError as exc: errors[path]=str(exc)
+            if rule == "documento_peru":
+                kind = cleaned.get("tipo_documento")
+                size = DOCUMENT_LENGTHS.get(kind)
+                if size and not re.fullmatch("[0-9]{" + str(size) + "}", value):
+                    raise ValueError(
+                        f"El {kind} debe contener exactamente {size} dígitos, sin espacios ni letras."
+                    )
+            elif rule == "telefono_peru":
+                cleaned[path] = normalize_phone(value, international=name == "CLIENTE")
+            elif rule == "email":
+                cleaned[path] = normalize_email(value)
+        except ValueError as exc:
+            errors[path] = str(exc)
     if name not in TABLES:
-        for parent,spec in mongo_schema(name).get('properties',{}).items():
-            if spec.get('bsonType')!='object' or not spec.get('properties'):continue
-            keys=[parent+'.'+key for key in spec['properties']]
-            if any(cleaned.get(key) not in (None,'') for key in keys):
-                for child in spec.get('required',[]):
-                    key=parent+'.'+child
-                    if cleaned.get(key) in (None,''):errors[key]='Completa este campo del grupo o deja todo el grupo vacío.'
-    if errors: raise FormValidationError(errors,scope)
+        for parent, spec in mongo_schema(name).get("properties", {}).items():
+            if spec.get("bsonType") != "object" or not spec.get("properties"):
+                continue
+            keys = [parent + "." + key for key in spec["properties"]]
+            if any(cleaned.get(key) not in (None, "") for key in keys):
+                for child in spec.get("required", []):
+                    key = parent + "." + child
+                    if cleaned.get(key) in (None, ""):
+                        errors[key] = "Completa este campo del grupo o deja todo el grupo vacío."
+    if errors:
+        raise FormValidationError(errors, scope)
     return cleaned

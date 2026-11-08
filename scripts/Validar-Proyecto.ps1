@@ -8,13 +8,21 @@ if($SinNavegador -and $SoloNavegador){throw 'Elige SinNavegador o SoloNavegador,
 . (Join-Path $PSScriptRoot 'Entorno-Web.ps1')
 . (Join-Path $PSScriptRoot 'Entorno.ps1') -Admin
 Set-Location -LiteralPath (Split-Path $PSScriptRoot)
+& $WebPython -m ruff check
+if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+& $WebPython -m ruff format --check
+if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+& npm --prefix web run lint
+if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+& npm --prefix web test
+if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 & npm --prefix web run build
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 & $WebPython -m pip check
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 $wasRunning=$false
 try {
-    $health=Invoke-RestMethod -Uri 'http://127.0.0.1:8770/api/health' -TimeoutSec 2
+    $health=Invoke-RestMethod -Uri ('http://127.0.0.1:'+$WebPort+'/api/health') -TimeoutSec 2
     $wasRunning=($health.application -eq 'telecom-web')
 } catch {}
 $result=1

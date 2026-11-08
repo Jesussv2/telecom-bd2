@@ -16,7 +16,7 @@ if (-not (Test-LocalPort 27018)) {
     $config=Join-Path $RuntimeRoot 'config\mongod.cfg'
     $existing=Get-CimInstance Win32_Process -Filter "Name='mongod.exe'" | Where-Object { $_.CommandLine -like "*$config*" }
     if (-not $existing) {
-        Start-Process -FilePath 'C:\Program Files\MongoDB\Server\8.3\bin\mongod.exe' -ArgumentList @('--config',$config) -WindowStyle Hidden
+        Start-Process -FilePath $MongoExe -ArgumentList @('--config',('"'+$config+'"')) -WindowStyle Hidden
     }
 }
 for ($i=0;$i -lt 15;$i++) {

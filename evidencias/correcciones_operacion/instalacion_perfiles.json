@@ -1,0 +1,11 @@
+﻿{
+    "status":  "VERIFICADO",
+    "profiles_prepared":  2,
+    "unique_credentials":  true,
+    "source_credentials_unchanged":  true,
+    "initial_user":  "persona.prueba",
+    "demo_first_change":  true,
+    "stage":  "PREPARADO",
+    "engines_created":  false,
+    "second_machine_tested":  false
+}

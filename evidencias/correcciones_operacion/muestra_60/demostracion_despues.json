@@ -1,0 +1,110 @@
+{
+  "TELECOM_OWNER.ANTENA": {
+    "count": 60,
+    "sha256": "e9953124de9beea215e897948b443520d14d77d2e8197a8512b84f98e206fc89"
+  },
+  "TELECOM_OWNER.AUDITORIA_WEB": {
+    "count": 788,
+    "sha256": "11363200cbc7b8cdbe06fa0cfbad91540ac169e642176c0c6d22ca7802e4db4d"
+  },
+  "TELECOM_OWNER.CLIENTE": {
+    "count": 60,
+    "sha256": "9532f076b75428adee30d865ac74e7265209159ff86a2c0eb64823cdbbf4adaa"
+  },
+  "TELECOM_OWNER.CONTRATO": {
+    "count": 60,
+    "sha256": "d0bcc94574f20b5e367c951facae5ec2fddf98899157d5ce535e316d890b58bc"
+  },
+  "TELECOM_OWNER.EQUIPO": {
+    "count": 60,
+    "sha256": "25514bad437f0a3a442c5fd5fa4649ec6d78e207a27e19baa3af7f84b629e397"
+  },
+  "TELECOM_OWNER.ESTACION_BASE": {
+    "count": 60,
+    "sha256": "df225d217f1a85888ddc299319418c165206983321bcfcb991a4e35acad267d0"
+  },
+  "TELECOM_OWNER.ESTACION_UBIGEO": {
+    "count": 60,
+    "sha256": "68122876955c41241d185dc9e398463288fabb763d0da368ac9b7925b2b90b6c"
+  },
+  "TELECOM_OWNER.LINEA": {
+    "count": 60,
+    "sha256": "e0176892e4462cfeafb1be0609ce0cedce89be1852c8517f540721be10879cd9"
+  },
+  "TELECOM_OWNER.PAGO": {
+    "count": 60,
+    "sha256": "344e8e48cb83791309eb1157b6d08706d6c5b6a144f9e737aa1c0cc027d9f7a3"
+  },
+  "TELECOM_OWNER.PLAN_SERVICIO": {
+    "count": 60,
+    "sha256": "94c3426ee4fdba620ea231219aeaf043b8c8cab6be93383b402bb9a02008aa65"
+  },
+  "TELECOM_OWNER.SOLICITUD_ATENCION": {
+    "count": 60,
+    "sha256": "29e9e189acf68a2f545b85fc27d6abe0628aba5a47b36205394ec357eaf29086"
+  },
+  "TELECOM_OWNER.UBIGEO_PERU": {
+    "count": 1893,
+    "sha256": "f4b0c6c65c46396d4dcc5a2471fe18a0d7c49810a93b594984a44c8f369db5ce"
+  },
+  "TELECOM_OWNER.sequences": "cf145734bf47a395fde3e166636af0f85132b2798503cd95f2b2b0f4def787ea",
+  "TELECOM_OWNER.grants": "b7bbcf9a4efbded31a56615753487341e60e3d78322e02e1213bfa02ab644c65",
+  "TELECOM_AUTH_OWNER.AUTH_ATTEMPTS": {
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "TELECOM_AUTH_OWNER.AUTH_EVENTS": {
+    "count": 199,
+    "sha256": "364f5684d9d3196bb8346f95b4c7223a942bb98fc4636f19d57b84fe539ed362"
+  },
+  "TELECOM_AUTH_OWNER.AUTH_JOBS": {
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "TELECOM_AUTH_OWNER.AUTH_MUTEX": {
+    "count": 1,
+    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+  },
+  "TELECOM_AUTH_OWNER.AUTH_RUNS": {
+    "count": 88,
+    "sha256": "86c81653e1ed1f04032eafb861f9097e1ca2128416ae278220bf68d4ab07ac1d"
+  },
+  "TELECOM_AUTH_OWNER.AUTH_SESSIONS": {
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "TELECOM_AUTH_OWNER.AUTH_USERS": {
+    "count": 4,
+    "sha256": "089a027b7d520f3127b8fa1e7c95d81c170bc941eb641ca27a13744db5e98f28"
+  },
+  "TELECOM_AUTH_OWNER.sequences": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "TELECOM_AUTH_OWNER.grants": "518b59f47b8b6f7654842e99e5d3d2d99b9d19405837a55041836520fa159d42",
+  "mongo.auditoria_web": {
+    "count": 493,
+    "sha256": "3c1880f3379a4558af8823f3a6cdad688961c0b012376a4d771175bab9b06774"
+  },
+  "mongo.consumos_servicio": {
+    "count": 60,
+    "sha256": "e6fc4f03f2c7fe2172e5957b578c7116a32662d42e521e9a81d37a3cc22cd85e"
+  },
+  "mongo.eventos_red": {
+    "count": 60,
+    "sha256": "9c3520f01dbc105f598eef37649b8df72f7418ad5d2dbbe5f66fe4aabc7d0692"
+  },
+  "mongo.logs_tecnicos": {
+    "count": 60,
+    "sha256": "5844ba9bccabf76fbf1a5bccefa011b544eeb1f871e1e2a6c3477a95b213fdab"
+  },
+  "mongo.mediciones_senal": {
+    "count": 60,
+    "sha256": "ba8cb37e12ff53a8a3fec689199d8d613b5c801b22b9d1fb4e4f2302e17e56c6"
+  },
+  "mongo.registros_conexion": {
+    "count": 60,
+    "sha256": "334972d3c8228318a517eba7917f9c8b51f02288a1f130023681c09b819bcace"
+  },
+  "mongo.reportes_incidencia": {
+    "count": 60,
+    "sha256": "2a73ef8e1ee3168e47c0ae028f3c69ec0713ec753d34721cb115b1efa5757d5f"
+  }
+}

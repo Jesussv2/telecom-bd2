@@ -1,0 +1,39 @@
+{
+  "estado": "VERIFICADO",
+  "registros_por_entidad": 60,
+  "evidencia": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\evidencias\\pruebas_aisladas\\20261108T174755Z_ec7bf1",
+  "oracle": {
+    "B": "BD2_T_9D552799C328_B",
+    "O": "BD2_T_9D552799C328_O",
+    "R": "BD2_T_9D552799C328_R",
+    "I": "BD2_T_9D552799C328_I",
+    "A": "BD2_T_9D552799C328_A"
+  },
+  "mongodb": "telecom_test_9d552799c328",
+  "sin_acceso_al_origen": true,
+  "alcance": "COMPLETO",
+  "web_exit": 0,
+  "escritorio_exit": 0,
+  "browser_exit": 0,
+  "operacion": {
+    "original_engines_stopped": false,
+    "session_survives_server_restart": true,
+    "automatic_restart": true,
+    "mongo_failure_detected": true,
+    "mongo_recovered": true,
+    "oracle_failure_detected": true,
+    "oracle_recovered": true
+  },
+  "retencion": {
+    "status": "ARCHIVADO_Y_PURGADO",
+    "counts": {
+      "AUTH_EVENTS": 1,
+      "AUTH_RUNS": 1
+    },
+    "roundtrip_verified": true,
+    "tampered_key_blocks_deletion": true,
+    "business_audit_touched": false
+  },
+  "destinos_temporales_eliminados": true,
+  "demostracion_sin_cambios": true
+}

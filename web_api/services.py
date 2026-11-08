@@ -1,0 +1,386 @@
+"""API local autenticada. Reutiliza las reglas sin modificar la app de escritorio."""
+
+from app.database import BUSINESS_SCHEMA as SCHEMA
+import uuid
+from decimal import Decimal
+from bson import ObjectId
+import oracledb
+from pymongo import MongoClient
+from app.service import Service
+from app.metadata import fields
+from scripts.modelo_telecom import TABLES
+from web_api.validation import FormValidationError, validate_form
+from web_api import geography, changes
+
+
+class WebService(Service):
+    def __init__(self, config, readonly=False):
+        self.readonly = readonly
+        self.oracle_user = config["oracle_user"]
+        self.oracle_password = config["oracle_password"]
+        self.dsn = config["oracle_dsn"]
+        self.mongo = MongoClient(
+            config["mongo_host"],
+            int(config["mongo_port"]),
+            username=config["mongo_user"],
+            password=config["mongo_password"],
+            authSource=config["mongo_auth_source"],
+            serverSelectionTimeoutMS=5000,
+            connectTimeoutMS=5000,
+            socketTimeoutMS=10000,
+            directConnection=config.get("mongo_direct_connection", False),
+            tz_aware=True,
+        )
+        self.db = self.mongo[config["mongo_db"]]
+        self.pool = oracledb.create_pool(
+            user=self.oracle_user,
+            password=self.oracle_password,
+            dsn=self.dsn,
+            min=1,
+            max=8,
+            increment=1,
+            getmode=oracledb.POOL_GETMODE_TIMEDWAIT,
+            wait_timeout=5000,
+            tcp_connect_timeout=5,
+        )
+
+    def oracle(self):
+        conn = self.pool.acquire()
+        conn.call_timeout = 10000
+        return conn
+
+    def close(self):
+        self.mongo.close()
+        self.pool.close(force=True)
+
+    def get(self, name, key):
+        self.check_name(name)
+        if name in TABLES:
+            with self.oracle() as conn, conn.cursor() as cur:
+                return changes.oracle_record(cur, name, key)
+        return self.db[name].find_one({"_id": ObjectId(key)})
+
+    def line_search(self, q="", page=0):
+        with self.oracle() as conn, conn.cursor() as cur:
+            cur.execute(
+                f"SELECT l.id_linea,l.numero,c.nombre,c.tipo_documento,c.numero_documento,p.nombre,l.estado FROM {SCHEMA}.LINEA l JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente JOIN {SCHEMA}.PLAN_SERVICIO p ON p.id_plan=ct.id_plan WHERE (:q IS NULL OR INSTR(l.numero,:q)>0 OR INSTR(UPPER(c.nombre),UPPER(:q))>0 OR INSTR(c.numero_documento,:q)>0) ORDER BY l.numero,l.id_linea OFFSET :offset ROWS FETCH NEXT 16 ROWS ONLY",
+                q=q.strip() or None,
+                offset=page * 15,
+            )
+            rows = cur.fetchall()
+        return {
+            "rows": [
+                dict(
+                    zip(
+                        [
+                            "id",
+                            "numero",
+                            "cliente",
+                            "tipo_documento",
+                            "documento",
+                            "plan",
+                            "estado",
+                        ],
+                        r,
+                    )
+                )
+                for r in rows[:15]
+            ],
+            "more": len(rows) > 15,
+        }
+
+    def dossier(self, line_id):
+        result = super().dossier(line_id)
+        with self.oracle() as conn, conn.cursor() as cur:
+            cur.execute(
+                f"SELECT c.tipo_documento,c.numero_documento,ct.codigo,ct.estado,ct.fecha_inicio,ct.fecha_fin FROM {SCHEMA}.LINEA l JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente WHERE l.id_linea=:id",
+                id=line_id,
+            )
+            result.update(
+                zip(
+                    [
+                        "tipo_documento",
+                        "documento",
+                        "contrato",
+                        "estado_contrato",
+                        "fecha_inicio",
+                        "fecha_fin",
+                    ],
+                    cur.fetchone(),
+                )
+            )
+            cur.execute(
+                f"SELECT p.numero_operacion,p.fecha_pago,p.periodo,p.monto,p.estado FROM {SCHEMA}.PAGO p JOIN {SCHEMA}.LINEA l ON l.id_contrato=p.id_contrato WHERE l.id_linea=:id ORDER BY p.fecha_pago DESC,p.id_pago DESC FETCH NEXT 20 ROWS ONLY",
+                id=line_id,
+            )
+            result["pagos"] = [
+                dict(zip(["operacion", "fecha_pago", "periodo", "monto", "estado"], r))
+                for r in cur.fetchall()
+            ]
+            ids = sorted({r["id_antena"] for r in result["conexiones"]})
+            antennas = {}
+            if ids:
+                binds = {f"a{i}": v for i, v in enumerate(ids)}
+                cur.execute(
+                    f"SELECT id_antena,codigo FROM {SCHEMA}.ANTENA WHERE id_antena IN ("
+                    + ",".join(":" + k for k in binds)
+                    + ")",
+                    binds,
+                )
+                antennas = dict(cur.fetchall())
+            for row in result["conexiones"]:
+                row["antena"] = antennas.get(row["id_antena"], "Antena no disponible")
+        return result
+
+    def check_unique(self, name, values, key=None, scope=None):
+        checks = {
+            "CLIENTE": ("numero_documento", ("tipo_documento", "numero_documento")),
+            "LINEA": ("numero", ("numero",)),
+        }
+        if name not in checks:
+            return
+        field, keys = checks[name]
+        primary = next(iter(fields(name)))
+        where = " AND ".join(k + "=:" + k for k in keys)
+        binds = {k: values[k] for k in keys}
+        if key is not None:
+            where += f" AND {primary}<>:record_key"
+            binds["record_key"] = int(key)
+        with self.oracle() as conn, conn.cursor() as cur:
+            cur.execute(f"SELECT COUNT(*) FROM {SCHEMA}.{name} WHERE " + where, binds)
+            if cur.fetchone()[0]:
+                raise FormValidationError(
+                    {
+                        field: "Ya existe un cliente con este tipo y número de documento."
+                        if name == "CLIENTE"
+                        else "Esta línea ya está registrada."
+                    },
+                    scope,
+                )
+
+    def save(self, name, values, key=None, expected=None, actor="sistema", request_id=None):
+        self.write_allowed()
+        self.check_name(name)
+        if name == "ESTACION_BASE":
+            place = geography.location(values)
+            cleaned = validate_form(name, dict(values, distrito=place["distrito"]))
+            cleaned.update({field: values[field] for field in geography.VIRTUAL})
+        else:
+            cleaned = validate_form(name, values)
+        self.check_unique(name, cleaned, key)
+        return changes.save(self, name, cleaned, key, expected, actor, request_id)
+
+    def delete(self, name, key, expected=None, actor="sistema", request_id=None):
+        self.write_allowed()
+        self.check_name(name)
+        return changes.delete(self, name, key, expected, actor, request_id)
+
+    def list(self, name, *args, **kwargs):
+        rows = super().list(name, *args, **kwargs)
+        return geography.decorate(self, rows) if name == "ESTACION_BASE" else rows
+
+    def new_contract(self, contract, line, actor="sistema", request_id=None):
+        self.write_allowed()
+        c = validate_form("CONTRATO", contract, "contract")
+        line_values = validate_form("LINEA", dict(line, id_contrato=1), "line")
+        self.check_unique("LINEA", line_values, scope="line")
+        return changes.contract(self, c, line_values, actor, request_id or str(uuid.uuid4()))
+
+    @staticmethod
+    def reference_tables(name):
+        inferred = {next(iter(fields(t))): t for t in TABLES}
+        result = {}
+        for key, spec in fields(name).items():
+            if spec.get("readonly"):
+                continue
+            target = spec.get("ref")
+            if target:
+                result[key] = target[0]
+            elif key.split(".")[-1] in inferred:
+                result[key] = inferred[key.split(".")[-1]]
+        return result
+
+    @staticmethod
+    def choice_label(table, row):
+        if table == "CLIENTE":
+            return f"{row['nombre']} · {row['tipo_documento']} {row['numero_documento']}"
+        if table == "PLAN_SERVICIO":
+            return f"{row['nombre']} · S/ {row['cargo_mensual']:.2f}"
+        if table == "ESTACION_BASE":
+            return f"{row['nombre']} · {row['distrito']}"
+        return " · ".join(
+            str(row[k])
+            for k in ["nombre", "numero", "codigo", "numero_serie", "modelo"]
+            if row.get(k)
+        )[:180]
+
+    def reference_choices(self, table, q="", limit=50, selected=None):
+        rows = self.list(table, q, limit=limit)
+        primary = next(iter(fields(table)))
+        if selected is not None and not any(r[primary] == selected for r in rows):
+            row = self.get(table, str(selected))
+            if row:
+                rows.insert(0, row)
+        labels = self.choice_labels(table, rows)
+        return [(r[primary], labels[str(r[primary])]) for r in rows]
+
+    def choice_labels(self, table, rows):
+        """Etiquetas de negocio por lote; nunca una consulta por cada opción."""
+        primary = next(iter(fields(table)))
+        labels = {str(row[primary]): self.choice_label(table, row) for row in rows}
+        joins = {
+            "CONTRATO": (
+                "x.id_contrato,c.nombre,c.tipo_documento,c.numero_documento,p.nombre,l.numero",
+                f"JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=x.id_cliente JOIN {SCHEMA}.PLAN_SERVICIO p ON p.id_plan=x.id_plan LEFT JOIN {SCHEMA}.LINEA l ON l.id_contrato=x.id_contrato",
+            ),
+            "LINEA": (
+                "x.id_linea,c.nombre,c.tipo_documento,c.numero_documento,ct.codigo",
+                f"JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=x.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente",
+            ),
+            "ANTENA": (
+                "x.id_antena,e.codigo,e.nombre",
+                f"JOIN {SCHEMA}.ESTACION_BASE e ON e.id_estacion=x.id_estacion",
+            ),
+            "EQUIPO": (
+                "x.id_equipo,e.codigo,e.nombre",
+                f"JOIN {SCHEMA}.ESTACION_BASE e ON e.id_estacion=x.id_estacion",
+            ),
+            "SOLICITUD_ATENCION": (
+                "x.id_solicitud,l.numero,c.nombre",
+                f"JOIN {SCHEMA}.LINEA l ON l.id_linea=x.id_linea JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente",
+            ),
+        }
+        if not rows or table not in joins:
+            return labels
+        ids = list(labels)
+        columns, join = joins[table]
+        with self.oracle() as conn, conn.cursor() as cur:
+            for offset in range(0, len(ids), 900):
+                binds = {f"v{i}": int(value) for i, value in enumerate(ids[offset : offset + 900])}
+                cur.execute(
+                    f"SELECT {columns} FROM {SCHEMA}.{table} x {join} WHERE x.{primary} IN ("
+                    + ",".join(":" + key for key in binds)
+                    + ")",
+                    binds,
+                )
+                for key, *parts in cur:
+                    if table == "CONTRATO":
+                        parts = [
+                            parts[0],
+                            parts[1] + " " + parts[2],
+                            parts[3],
+                            ("Línea " + parts[4]) if parts[4] else "Sin línea asociada",
+                        ]
+                    elif table == "LINEA":
+                        parts = [parts[0], parts[1] + " " + parts[2], parts[3]]
+                    elif table == "SOLICITUD_ATENCION":
+                        parts = ["Línea " + parts[0], parts[1]]
+                    labels[str(key)] += " · " + " · ".join(str(part) for part in parts)
+        return labels
+
+    def choices_page(self, table, q, limit, selected):
+        primary = next(iter(fields(table)))
+        rows = self.list(table, q, limit=limit + 1)
+        more = len(rows) > limit
+        rows = rows[:limit]
+        selected_row = next((row for row in rows if row[primary] == selected), None)
+        if selected is not None and selected_row is None:
+            selected_row = self.get(table, str(selected))
+        all_rows = rows + ([selected_row] if selected_row and selected_row not in rows else [])
+        labels = self.choice_labels(table, all_rows)
+        matches = [(row[primary], labels[str(row[primary])]) for row in rows]
+        selected_choice = (selected, labels[str(selected)]) if selected_row else None
+        # choices conserva la selección para los clientes anteriores; matches solo contiene coincidencias.
+        choices = (
+            matches if not selected_row or selected_row in rows else [selected_choice] + matches
+        )
+        return {
+            "choices": choices,
+            "matches": matches,
+            "selected_choice": selected_choice,
+            "more": more,
+            "limit": limit,
+        }
+
+    def _query(self, name, query="", status=None):
+        # Alias web para la cola de atención; conserva las reglas del escritorio.
+        if name == "SOLICITUD_ATENCION" and status == ("estado", "PENDIENTE"):
+            clause, binds = self._query(name, query, None)
+            binds.update(pending_open="ABIERTA", pending_process="EN_PROCESO")
+            return clause + (
+                " AND " if clause else " WHERE "
+            ) + "estado IN (:pending_open,:pending_process)", binds
+        if not query.strip():
+            return super()._query(name, query, status)
+        base = super()._query(name, query, None)
+        refs = self.reference_tables(name)
+        if name in TABLES:
+            clause, binds = base
+            terms = [clause.removeprefix(" WHERE ")]
+            for index, (key, target) in enumerate(refs.items()):
+                alias = f"ref{index}"
+                primary = next(iter(fields(target)))
+                searchable = [
+                    col for col, spec in fields(target).items() if spec["kind"] == "string"
+                ]
+                predicates = [f"INSTR(UPPER({alias}.{col}),UPPER(:q))>0" for col in searchable]
+                if predicates:
+                    terms.append(
+                        f"EXISTS (SELECT 1 FROM {SCHEMA}.{target} {alias} WHERE {alias}.{primary}={name}.{key} AND ("
+                        + " OR ".join(predicates)
+                        + "))"
+                    )
+            clause = " WHERE (" + " OR ".join(terms) + ")"
+            if status:
+                condition, extra = super()._query(name, "", status)
+                clause += " AND " + condition.removeprefix(" WHERE ")
+                binds.update(extra)
+            return clause, binds
+        terms = [base]
+        for key, target in refs.items():
+            ids = [key_ for key_, text in self.reference_choices(target, query, 1000)]
+            if ids:
+                terms.append({key: {"$in": ids}})
+        condition = {"$or": terms} if len(terms) > 1 else base
+        if status:
+            condition = {"$and": [condition, super()._query(name, "", status)]}
+        return condition
+
+    def dashboard(self):
+        result = super().dashboard()
+        labels = self.reference_labels("SOLICITUD_ATENCION", result["recent"]).get("id_linea", {})
+        for row in result["recent"]:
+            text = labels.get(str(row.get("id_linea")))
+            row["numero_linea"] = text.split(" · ", 1)[0] if text else None
+        return result
+
+    def reference_labels(self, name, rows):
+        result = {}
+        with self.oracle() as conn, conn.cursor() as cur:
+            for key, target in self.reference_tables(name).items():
+                values = []
+                for row in rows:
+                    value = row
+                    for part in key.split("."):
+                        value = value.get(part) if isinstance(value, dict) else None
+                    values.extend(value if isinstance(value, list) else [value])
+                ids = sorted(
+                    {
+                        int(value)
+                        for value in values
+                        if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool)
+                    }
+                )
+                if not ids:
+                    continue
+                cols = list(fields(target))
+                binds = {f"v{i}": value for i, value in enumerate(ids)}
+                cur.execute(
+                    f"SELECT {','.join(cols)} FROM {SCHEMA}.{target} WHERE {cols[0]} IN ("
+                    + ",".join(":" + k for k in binds)
+                    + ")",
+                    binds,
+                )
+                records = [dict(zip(cols, row)) for row in cur.fetchall()]
+                result[key] = self.choice_labels(target, records)
+        return result

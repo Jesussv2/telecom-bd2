@@ -13,6 +13,7 @@ import uuid
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+from app.runtime import runtime_root
 
 import oracledb
 import pymongo
@@ -87,7 +88,7 @@ def command(tool, args, log=None):
 
 def mongo_tool(tool, args, log):
     # Archivo efímero dentro del perfil local; jamás se incluye en el paquete.
-    config_folder = Path(os.environ['USERPROFILE']) / 'BD2-Tools/config'
+    config_folder = runtime_root()/'config'
     handle, filename = tempfile.mkstemp(prefix='backup_', suffix='.json', dir=config_folder)
     try:
         with os.fdopen(handle, 'w', encoding='utf-8') as stream:

@@ -1,0 +1,156 @@
+{
+  "estado": "VERIFICADO_CON_PENDIENTE_H15",
+  "hallazgos_cerrados": [
+    "H16",
+    "H18"
+  ],
+  "pendientes": [
+    "H15: instalación completa en segundo equipo",
+    "H08: cambio personal de contraseña",
+    "H13: prueba auditiva con lector",
+    "H17: rendimiento representativo",
+    "H03/H04: recuperación coordinada y entrega final"
+  ],
+  "muestras": [
+    {
+      "registros_por_entidad": 30,
+      "origen": "20261108T174455Z_cf572c",
+      "pruebas": {
+        "web": 116,
+        "escritorio": 21
+      },
+      "grupos_navegador": 21,
+      "operacion": {
+        "original_engines_stopped": false,
+        "session_survives_server_restart": true,
+        "automatic_restart": true,
+        "mongo_failure_detected": true,
+        "mongo_recovered": true,
+        "oracle_failure_detected": true,
+        "oracle_recovered": true
+      },
+      "retencion": {
+        "status": "ARCHIVADO_Y_PURGADO",
+        "counts": {
+          "AUTH_EVENTS": 1,
+          "AUTH_RUNS": 1
+        },
+        "roundtrip_verified": true,
+        "tampered_key_blocks_deletion": true,
+        "business_audit_touched": false
+      },
+      "demostracion_sin_cambios": true,
+      "registros_negocio_originales": 900
+    },
+    {
+      "registros_por_entidad": 60,
+      "origen": "20261108T174755Z_ec7bf1",
+      "pruebas": {
+        "web": 116,
+        "escritorio": 21
+      },
+      "grupos_navegador": 21,
+      "operacion": {
+        "original_engines_stopped": false,
+        "session_survives_server_restart": true,
+        "automatic_restart": true,
+        "mongo_failure_detected": true,
+        "mongo_recovered": true,
+        "oracle_failure_detected": true,
+        "oracle_recovered": true
+      },
+      "retencion": {
+        "status": "ARCHIVADO_Y_PURGADO",
+        "counts": {
+          "AUTH_EVENTS": 1,
+          "AUTH_RUNS": 1
+        },
+        "roundtrip_verified": true,
+        "tampered_key_blocks_deletion": true,
+        "business_audit_touched": false
+      },
+      "demostracion_sin_cambios": true,
+      "registros_negocio_originales": 900
+    }
+  ],
+  "revision_visual": {
+    "alcance": "OPERACION_UI",
+    "origen": "20261108T175409Z_52f938",
+    "checks": 3,
+    "axe_scans": 2,
+    "violations": 0,
+    "viewports": [
+      1440,
+      390
+    ],
+    "text_geometry_checked": true,
+    "source_unchanged": true,
+    "inspeccion_visual": "Escritorio y móvil inspeccionados; texto completo, acción visible, sin recortes."
+  },
+  "pruebas_dirigidas_operacion": 14,
+  "reglas_formulario": 3,
+  "instalacion_perfiles": {
+    "status": "VERIFICADO",
+    "profiles_prepared": 2,
+    "unique_credentials": true,
+    "source_credentials_unchanged": true,
+    "initial_user": "persona.prueba",
+    "demo_first_change": true,
+    "stage": "PREPARADO",
+    "engines_created": false,
+    "second_machine_tested": false
+  },
+  "estado_final": {
+    "application": "telecom-web",
+    "status": "ready",
+    "dependencies": {
+      "identity": {
+        "ok": true
+      },
+      "oracle_operator": {
+        "ok": true
+      },
+      "mongo_operator": {
+        "ok": true
+      },
+      "oracle_reader": {
+        "ok": true
+      },
+      "mongo_reader": {
+        "ok": true
+      }
+    },
+    "integrity_status": "CLEAN",
+    "checked_at": "2026-11-08T12:56:30.023353-05:00"
+  },
+  "retencion_origen": {
+    "status": "PLAN",
+    "schema": "TELECOM_AUTH_OWNER",
+    "policy_days": {
+      "AUTH_EVENTS": 90,
+      "AUTH_RUNS": 30
+    },
+    "counts": {
+      "AUTH_EVENTS": 0,
+      "AUTH_RUNS": 0
+    },
+    "business_audit_touched": false
+  },
+  "controles": {
+    "ruff_check": true,
+    "ruff_format": true,
+    "typescript": true,
+    "prettier": true,
+    "build": true,
+    "pip_check": true,
+    "powershell_syntax": true,
+    "detector_findings": 0
+  },
+  "limites": [
+    "La inicialización completa del instalador no se ha ejecutado en otro equipo.",
+    "Los resultados de navegador son emulados; no acreditan lector de pantalla ni dispositivo físico.",
+    "La purga de historial es una operación administrativa explícita después de archivar; no se registró tarea programada.",
+    "La prueba es funcional y de recuperación; no sustituye carga sostenida.",
+    "El pase final de UI sustituyó la disposición del aviso móvil y se volvió a comprobar su geometría; las dos suites completas anteriores mantienen su evidencia histórica."
+  ]
+}

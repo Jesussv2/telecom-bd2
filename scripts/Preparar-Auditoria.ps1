@@ -15,7 +15,7 @@ for ($i=0;$i -lt 20;$i++) {
 }
 $running=@(Get-CimInstance Win32_Process -Filter "Name='mongod.exe'" | Where-Object { $_.CommandLine -like "*$config*" })
 if (-not $running.Count) {
-    Start-Process -FilePath 'C:\Program Files\MongoDB\Server\8.3\bin\mongod.exe' -ArgumentList @('--config',$config) -WindowStyle Hidden
+    Start-Process -FilePath $MongoExe -ArgumentList @('--config',('"'+$config+'"')) -WindowStyle Hidden
 }
 Start-Sleep -Seconds 3
 & $WebPython -m scripts.preparar_auditoria apply

@@ -1,8 +1,6 @@
 param([switch]$Admin)
 $ErrorActionPreference = 'Stop'
-$RuntimeRoot = Join-Path $env:USERPROFILE 'BD2-Tools'
-$PythonProject = Join-Path $RuntimeRoot '.venv\Scripts\python.exe'
-$DockerExe = Join-Path $env:USERPROFILE 'AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe'
+. (Join-Path $PSScriptRoot 'Rutas.ps1')
 $secretPath = Join-Path $RuntimeRoot 'config\credentials.xml'
 if (-not (Test-Path -LiteralPath $secretPath)) { throw 'Falta completar la preparacion del entorno.' }
 $secrets = Import-Clixml -LiteralPath $secretPath

@@ -7,6 +7,7 @@ import secrets
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from app.runtime import runtime_root
 
 import oracledb
 from bson import json_util
@@ -63,7 +64,7 @@ def snapshot():
 
 
 def configure():
-    runtime = Path(os.environ['USERPROFILE']) / 'BD2-Tools'
+    runtime = runtime_root()
     path = runtime / 'config/mongod.cfg'
     text = path.read_text(encoding='utf-8-sig')
     if 'replSetName:' in text:

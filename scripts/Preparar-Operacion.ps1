@@ -2,7 +2,8 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Entorno.ps1')
 $path=Join-Path $RuntimeRoot 'config\credentials.xml'
 $credentials=Import-Clixml -LiteralPath $path
-foreach ($name in @('OracleAuth','WebJesus')) {
+$requiredSecrets=if($settings.InitialUsername){@('OracleAuth')}else{@('OracleAuth','WebJesus')}
+foreach ($name in $requiredSecrets) {
     if (-not $credentials.PSObject.Properties[$name]) {
         $value=ConvertTo-SecureString ('Op'+[Guid]::NewGuid().ToString('N')) -AsPlainText -Force
         $credentials | Add-Member -NotePropertyName $name -NotePropertyValue $value

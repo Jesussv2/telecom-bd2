@@ -1,0 +1,1 @@
+{"status": "PLAN", "schema": "TELECOM_AUTH_OWNER", "policy_days": {"AUTH_EVENTS": 90, "AUTH_RUNS": 30}, "counts": {"AUTH_EVENTS": 0, "AUTH_RUNS": 0}, "business_audit_touched": false}

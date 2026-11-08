@@ -1,0 +1,23 @@
+{
+  "application": "telecom-web",
+  "status": "ready",
+  "dependencies": {
+    "identity": {
+      "ok": true
+    },
+    "oracle_operator": {
+      "ok": true
+    },
+    "mongo_operator": {
+      "ok": true
+    },
+    "oracle_reader": {
+      "ok": true
+    },
+    "mongo_reader": {
+      "ok": true
+    }
+  },
+  "integrity_status": "CLEAN",
+  "checked_at": "2026-11-08T12:56:30.023353-05:00"
+}

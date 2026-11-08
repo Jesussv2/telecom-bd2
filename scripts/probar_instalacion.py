@@ -2,6 +2,10 @@
 import json
 import os
 from pathlib import Path
+import sys
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.runtime import runtime_root
 import shutil
 import subprocess
 import uuid
@@ -11,7 +15,7 @@ from pymongo import MongoClient
 from pymongo.errors import OperationFailure
 
 root = Path(__file__).resolve().parents[1]
-runtime = Path.home() / 'BD2-Tools'
+runtime = runtime_root()
 test_id = uuid.uuid4().hex[:8]
 results = {'fecha_utc': datetime.now(timezone.utc).isoformat(), 'pruebas': {}}
 password = os.environ['ORACLE_PASSWORD']

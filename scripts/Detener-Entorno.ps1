@@ -13,5 +13,5 @@ try:
 except ServerSelectionTimeoutError:
     print('MongoDB del proyecto ya estaba detenido.')
 '@ | & $PythonProject -
-& $DockerExe stop --timeout 90 bd2-oracle
+& $DockerExe stop --timeout 90 $OracleContainer
 exit $LASTEXITCODE

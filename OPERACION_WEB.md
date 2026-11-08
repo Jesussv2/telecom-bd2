@@ -1,5 +1,7 @@
 # Operación web: usuarios, sesiones, consistencia y rendimiento
 
+Actualización del 8 de noviembre: disponibilidad real, supervisor local, retención y controles de mantenimiento se detallan en [OPERACION_Y_MANTENIMIENTO.md](OPERACION_Y_MANTENIMIENTO.md). La preparación de otro equipo se documenta en [INSTALACION_WINDOWS.md](INSTALACION_WINDOWS.md).
+
 La aplicación principal continúa en `http://127.0.0.1:8770/`. Las correcciones actuales de acceso se detallan en [SEGURIDAD_DE_ACCESO.md](SEGURIDAD_DE_ACCESO.md). La versión de escritorio utiliza una copia persistente independiente y cuentas técnicas propias. Se conserva un archivo verificado del código anterior a la web para comparación histórica.
 
 ## Acceso individual

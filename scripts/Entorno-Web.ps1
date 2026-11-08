@@ -22,11 +22,16 @@ $env:WEB_LOGIN_CONFIG = @{
 if ($credentials.PSObject.Properties['OracleAuth']) {
     $env:WEB_AUTH_CONFIG=@{user='TELECOM_AUTH';password=(Get-PlainSecret $credentials.OracleAuth);dsn=$env:ORACLE_DSN} | ConvertTo-Json -Compress
     $logins=$env:WEB_LOGIN_CONFIG | ConvertFrom-Json
+    if($settings.InitialUsername -and $credentials.PSObject.Properties['WebInitial']){
+        $logins | Add-Member -NotePropertyName $settings.InitialUsername -NotePropertyValue @{password=(Get-PlainSecret $credentials.WebInitial);role='operator';display=$settings.InitialDisplay;admin=$true;must_change=$true}
+    }elseif($credentials.PSObject.Properties['WebJesus']){
     $logins | Add-Member -NotePropertyName 'jesus.cordova' -NotePropertyValue @{password=(Get-PlainSecret $credentials.WebJesus);role='operator';display=('Jes'+[char]0xFA+'s Cordova Cornejo');admin=$true;must_change=$true}
+    }
     if ($credentials.PSObject.Properties['WebLuciaDemo']) {
         $logins | Add-Member -NotePropertyName 'lucia.demo' -NotePropertyValue @{password=(Get-PlainSecret $credentials.WebLuciaDemo);role='operator';display=('Luc'+[char]0xED+'a Torres Vega [DEMO]');admin=$false;must_change=$true}
     }
+    if($settings.DemoInitialChange){$logins.operador | Add-Member -NotePropertyName must_change -NotePropertyValue $true -Force;$logins.consulta | Add-Member -NotePropertyName must_change -NotePropertyValue $true -Force}
     $env:WEB_LOGIN_CONFIG=$logins | ConvertTo-Json -Compress -Depth 4
 }
-$env:WEB_INTEGRITY_INTERVAL='900'
+if(-not $env:WEB_INTEGRITY_INTERVAL){$env:WEB_INTEGRITY_INTERVAL='900'}
 $WebPython = Join-Path $RuntimeRoot 'web-venv\Scripts\python.exe'

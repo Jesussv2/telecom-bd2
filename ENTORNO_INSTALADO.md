@@ -1,5 +1,7 @@
 # Entorno de desarrollo del proyecto
 
+Para la instalación repetible y la operación actual, consultar [INSTALACION_WINDOWS.md](INSTALACION_WINDOWS.md) y [OPERACION_Y_MANTENIMIENTO.md](OPERACION_Y_MANTENIMIENTO.md). El detalle siguiente registra la preparación inicial del equipo; no acredita una instalación completa en un segundo equipo.
+
 Preparado el 3 de noviembre de 2026 para la plataforma de operaciones de telecomunicaciones.
 
 Verificación completada: CRUD Oracle y MongoDB; exportación Oracle con expdp y restauración con impdp; exportación MongoDB con mongodump y restauración con mongorestore; lectura permitida y escritura rechazada para el lector MongoDB; rechazo de escrituras sin autenticar. Las nueve comprobaciones pasaron. Resultados en `evidencias/verificacion_instalacion.json`.

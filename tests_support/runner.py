@@ -179,11 +179,11 @@ def child_environment():
     return env
 
 
-def run_browser(folder):
+def run_browser(folder, operation_ui_only=False):
     with socket.socket() as probe:
         if probe.connect_ex(('127.0.0.1', 5173)) == 0:
             raise RuntimeError('El puerto de pruebas 5173 ya está ocupado; no se intervino sobre él.')
-    env = dict(child_environment(), BD2_TEST_BASE_URL='http://127.0.0.1:5173', BD2_TEST_EVIDENCE=str(folder))
+    env = dict(child_environment(), BD2_TEST_BASE_URL='http://127.0.0.1:5173', BD2_TEST_EVIDENCE=str(folder),TELECOM_LOG_DIR=str(folder/'logs'))
     with (folder / 'servidor_pruebas.log').open('w', encoding='utf-8') as log:
         server = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'web_api.server:create_app', '--factory', '--host', '127.0.0.1', '--port', '5173'], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         try:
@@ -198,7 +198,8 @@ def run_browser(folder):
                     time.sleep(.1)
             else:
                 raise RuntimeError('El servidor de pruebas no respondió.')
-            for script in ['browser_isolated.cjs','browser_forms_accessibility.cjs']:
+            scripts=['browser_operations.cjs'] if operation_ui_only else ['browser_isolated.cjs','browser_forms_accessibility.cjs','browser_operations.cjs']
+            for script in scripts:
                 code=subprocess.call(['node','tests_web/'+script],cwd=ROOT,env=env)
                 if code:return code
             return 0
@@ -216,7 +217,10 @@ def main():
     parser.add_argument('--copies', type=int, choices=[1,2], default=1)
     parser.add_argument('--browser', action='store_true')
     parser.add_argument('--browser-only', action='store_true')
+    parser.add_argument('--operation-ui-only', action='store_true')
     args = parser.parse_args()
+    if args.operation_ui_only:
+        args.browser_only=True
     if os.environ.get('BD2_TEST_RUN_ID'):
         raise RuntimeError('Inicia el ejecutor desde un entorno normal, no desde otro sandbox.')
     folder = ROOT / 'evidencias/pruebas_aisladas' / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '_' + uuid.uuid4().hex[:6])
@@ -257,7 +261,7 @@ def main():
             finally:
                 service.close()
             codes = []
-            report['alcance']='NAVEGADOR' if args.browser_only else 'COMPLETO'
+            report['alcance']='OPERACION_UI' if args.operation_ui_only else 'NAVEGADOR' if args.browser_only else 'COMPLETO'
             for name, directory in ([] if args.browser_only else [('web','tests_web'),('escritorio','tests')]):
                 with (folder / (name + '.log')).open('w', encoding='utf-8') as log:
                     code = subprocess.call([sys.executable,'-m','unittest','discover','-s',directory,'-v'], cwd=ROOT, env=child_environment(), stdout=log, stderr=subprocess.STDOUT)
@@ -265,8 +269,12 @@ def main():
                 codes.append(code)
                 print(f'Pruebas {name}: ' + ('APROBADAS' if code == 0 else 'FALLIDAS') + '; ' + str(folder / (name + '.log')), flush=True)
             if (args.browser or args.browser_only) and not any(codes):
-                report['browser_exit'] = run_browser(folder)
+                report['browser_exit'] = run_browser(folder,args.operation_ui_only)
                 codes.append(report['browser_exit'])
+            if not args.browser_only and not any(codes):
+                from tests_support.operation_checks import run_recovery, run_retention
+                report['operacion'] = run_recovery(folder, child_environment())
+                report['retencion'] = run_retention(admin, sandbox.names['I'])
             report['estado'] = 'VERIFICADO' if not any(codes) else 'FALLIDO'
         except Exception as exc:
             report['estado'] = 'FALLIDO'

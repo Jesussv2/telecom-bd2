@@ -1,11 +1,11 @@
 const base=require('./browser_env.cjs');
-const {chromium}=require(process.env.BD2_PLAYWRIGHT||'C:/Users/Jesus/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {launch}=require('./browser_driver.cjs');
 const axe=require('../web/node_modules/axe-core');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const accounts=JSON.parse(process.env.WEB_LOGIN_CONFIG),folder=process.env.BD2_TEST_EVIDENCE;
 
 (async()=>{
- const browser=await chromium.launch({headless:true,channel:'chrome'});
+ const browser=await launch();
  const context=await browser.newContext({viewport:{width:1440,height:960},locale:'es-PE',timezoneId:'America/Lima'});
  const page=await context.newPage();page.setDefaultTimeout(12000);
  const result={engine:'Chrome headless; teclado sintetizado y viewport emulado',axe:axe.version,checks:[],scans:[],pageErrors:[],screenReader:'PENDIENTE: no equivale a una sesión con lector de pantalla o dispositivo físico'};

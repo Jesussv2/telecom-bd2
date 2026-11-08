@@ -2,7 +2,7 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado actualizado al 8 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3 y 4 aplicadas. Cerrados H01, H02, H05, H06, H07, H09, H10, H11, H12, H14, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla, con las discrepancias confirmadas de nombres ya corregidas. El siguiente bloque técnico es la fase 5. H03 sigue abierto por el corte coordinado, configuración recuperable y recuperación completa.
+Estado actualizado al 8 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3–5 aplicadas. Cerrados H01, H02, H05, H06, H07, H09, H10, H11, H12, H14, H16, H18, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla. H15 conserva el ensayo completo en un segundo equipo, con preparación de perfiles verificada. El siguiente bloque técnico es la fase 6, rendimiento. H03 sigue abierto por el corte coordinado, configuración recuperable y recuperación completa.
 
 La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
@@ -130,6 +130,10 @@ Trabajo:
 
 **Cierre:** la aplicación informa de una dependencia caída; los fallos periódicos no desaparecen en silencio; el arranque y la recuperación se pueden repetir siguiendo la guía; los cambios tienen diferencias legibles y un comando uniforme de comprobación.
 
+**Resultado del bloque, 8 de noviembre:** H16 y H18 verificados. Las muestras de 30 y 60 registros por entidad aprobaron cada una 116 pruebas web y 21 de escritorio, 21 grupos de navegador, reinicio del servidor con sesión persistente, fallos/recuperación de conexiones Oracle y MongoDB y retención cifrada con rechazo de clave alterada. Los motores originales permanecieron encendidos; los destinos temporales se eliminaron y la demostración no cambió. Un pase adicional de 14 pruebas dirigidas comprueba el guardado/restablecimiento del estado y las protecciones de retención vigentes. La revisión visual final del aviso incluye geometría de texto, escritorio/móvil y dos análisis axe sin infracciones detectadas. Los controles de formato, tipos y compilación están integrados en el lanzador.
+
+**H15, cierre parcial:** rutas y fuentes portables, detección de herramientas, dependencias fijadas e instalador por etapas documentados. Dos perfiles nuevos generaron claves propias cifradas sin cambiar el perfil actual ni iniciar motores. No se ejecutó una instalación completa en otro equipo y no se afirma restauración completa: continúan pendientes el ensayo de instalación y la recuperación coordinada de fase 7. Guías: `INSTALACION_WINDOWS.md` y `OPERACION_Y_MANTENIMIENTO.md`. Evidencia consolidada: `evidencias/correcciones_operacion/resumen.json`.
+
 ## Fase 6. Rendimiento con carga representativa
 
 **Hallazgo:** H17. **Dependencias:** entorno aislado y recorridos corregidos de fases 1–5.
@@ -182,10 +186,10 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [x] H12 — Sesión vencida en descargas — fase 4; manejo compartido JSON/CSV/PDF sin reintentos ni falsas descargas.
 - [ ] H13 — Nombre accesible y texto visible — discrepancias confirmadas corregidas; pendiente prueba auditiva con lector para cierre completo.
 - [x] H14 — Soporte de Decimal128 — fase 2; precisión en lectura, versión, edición, JSON técnico, auditoría, totales y exportaciones verificada.
-- [ ] H15 — Instalación repetible — fase 5.
-- [ ] H16 — Disponibilidad, recuperación y retención — fase 5.
+- [ ] H15 — Instalación repetible — preparación de dos perfiles verificada en fase 5; pendiente instalación completa en segundo equipo.
+- [x] H16 — Disponibilidad, recuperación y retención — fase 5; fallos de conexiones, reinicio con sesión persistente y archivo cifrado antes de purgar, verificados sin intervenir en los motores originales.
 - [ ] H17 — Rendimiento representativo — fase 6.
-- [ ] H18 — Estructura y controles de mantenimiento — fase 5, con mejoras acotadas durante las correcciones.
+- [x] H18 — Estructura y controles de mantenimiento — fase 5; API separada, formato, controles de tipos/reglas y pruebas principales sin dependencia del perfil de herramientas de Codex.
 - [x] H19 — Historial versionado — fase 0; corte inicial 040dd30 y copia de código previa verificada.
 - [x] H20 — Mensaje correcto de eliminación — fase 4; borrado con auditoría conservada y bloqueo por dependencias comprobados.
 - [x] H21 — Hash de contraseñas compatible y actualizado — fase 3; metadatos por cuenta, migración sin alterar verificadores y actualización tras autenticar, verificados y aplicados.
@@ -194,4 +198,4 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 
 Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
 
-Las fases 0, 1 y 2 quedaron verificadas. Las fases 3 y 4 tienen los pendientes explícitos de H08 y H13 indicados arriba; sus demás hallazgos están cerrados. El siguiente bloque técnico corresponde a instalación, operación y mantenimiento (fase 5: H15, H16 y H18). No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.
+Las fases 0, 1 y 2 quedaron verificadas. Las fases 3–5 conservan los pendientes explícitos de H08, H13 y H15; sus demás hallazgos están cerrados. El siguiente bloque técnico corresponde a rendimiento con carga representativa (fase 6, H17). No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.

@@ -8,6 +8,7 @@ import sys
 import uuid
 from datetime import datetime,timezone
 from pathlib import Path
+from app.runtime import runtime_root
 
 from scripts import respaldos as backup
 from scripts.desktop_config import PROFILE,load_profile,save_profile
@@ -21,7 +22,7 @@ def probe(config,readonly):
     for key in list(env):
         if key in ['ORACLE_PASSWORD','MONGO_PASSWORD','WEB_DB_CONFIG','WEB_AUTH_CONFIG','WEB_LOGIN_CONFIG'] or (key.startswith('BD2_') and 'PASSWORD' in key):
             env.pop(key,None)
-    desktop_python=Path(os.environ['USERPROFILE'])/'BD2-Tools/.venv/Scripts/python.exe'
+    desktop_python=runtime_root()/'.venv/Scripts/python.exe'
     if not desktop_python.is_file():raise RuntimeError('Falta el entorno Python del escritorio.')
     result=subprocess.run([str(desktop_python),'-m','scripts.comprobar_comparacion'],cwd=ROOT,env=env,capture_output=True,text=True,encoding='utf-8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     if result.returncode:raise RuntimeError('Falló la prueba de permisos/CRUD del escritorio ('+('consulta' if readonly else 'operador')+').')

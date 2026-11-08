@@ -10,7 +10,7 @@ Desde la raíz del proyecto, con los motores iniciados y el entorno local prepar
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1
 ```
 
-El comando compila la web, comprueba dependencias Python, ejecuta las pruebas web y de escritorio con muestras controladas de 30 y 60 registros por entidad y realiza recorridos en Chrome. Las dependencias existentes del entorno local incluyen Python con Tkinter, Node, Chrome y Playwright. `BD2_PLAYWRIGHT` permite indicar otra instalación de Playwright.
+El comando comprueba Ruff, formato Python, TypeScript, Prettier y pruebas de reglas de formulario; compila la web, comprueba dependencias Python, ejecuta las pruebas web y de escritorio con muestras controladas de 30 y 60 registros por entidad y realiza recorridos en Chrome. Playwright está fijado como dependencia local de `web`, sin depender de las herramientas de Codex. `BD2_PLAYWRIGHT` permite indicar otra instalación; `BD2_BROWSER_CHANNEL=bundled` utiliza el Chromium descargado con Playwright en una instalación nueva.
 
 Opciones para comprobar un cambio acotado:
 
@@ -41,6 +41,10 @@ La paginación recorre todas las páginas y comprueba ausencia de duplicados y o
 Los recorridos nuevos de navegador comprueban acceso, lectura de los 15 módulos, validación obligatoria y CRUD de un cliente desde la interfaz, reportes, adaptación de ancho y permisos de consulta. Se ejecutan en un proceso aparte en `127.0.0.1:5173`; un puerto ocupado produce un fallo y no provoca el cierre del proceso ajeno.
 
 La fase 4 añade `browser_forms_accessibility.cjs`: selección de referencias, fichas enlazadas, validación por elemento, conservación de borradores, conflicto real, eliminación y auditoría, descarga válida, cancelación, fallos y sesión vencida. También ejecuta axe-core, cuyo paquete está fijado en `web/package-lock.json`, y comprueba foco y geometría en escritorio/móvil. El alcance y las limitaciones del lector de pantalla se registran en el resultado.
+
+La fase 5 añade `browser_operations.cjs`: dependencia identificada, recuperación, diagnóstico no disponible, geometría de texto y comprobación axe del aviso en 1440/390 px. Las pruebas de operación completas interrumpen exclusivamente conexiones intermedias temporales y el proceso hijo del supervisor de prueba: confirman reinicio, sesión persistente y recuperación de ambos motores sin apagar los originales. También archivan eventos/informes sintéticos antiguos y comprueban que una clave alterada impide borrarlos.
+
+El ejecutor Python admite `--operation-ui-only` para repetir únicamente el aviso, después de cargar los entornos web y administrador y pausar la web original como hace el lanzador. Marca el resultado `OPERACION_UI`, conserva la comprobación antes/después y no sustituye las suites completas. Es una entrada para mantenimiento; se recomienda el lanzador principal para la validación habitual.
 
 Para iterar solo esos recorridos puede utilizarse `-SoloNavegador -Muestra 30`. Mantiene las copias efímeras y la comparación del origen, pero marca su alcance como `NAVEGADOR` y omite las suites Python. No sustituye la validación completa. No se puede combinar con `-SinNavegador`.
 

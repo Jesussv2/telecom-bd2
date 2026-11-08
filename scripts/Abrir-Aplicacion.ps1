@@ -1,6 +1,6 @@
 param([switch]$Lectura)
 $ErrorActionPreference='Stop'
-$RuntimeRoot=Join-Path $env:USERPROFILE 'BD2-Tools'
+. (Join-Path $PSScriptRoot 'Rutas.ps1')
 $PythonProject=Join-Path $RuntimeRoot '.venv\Scripts\python.exe'
 if(-not(Test-Path -LiteralPath $PythonProject)){throw 'Falta el entorno Python del escritorio.'}
 $profilePath=Join-Path $RuntimeRoot 'config\desktop.xml'

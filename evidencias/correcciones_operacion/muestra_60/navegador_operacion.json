@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "Aviso identifica la dependencia y cabe en escritorio y móvil",
+    "El aviso desaparece tras comprobar la recuperación",
+    "Fallo del diagnóstico conserva la sesión y permite reintentar"
+  ],
+  "scans": [
+    {
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "violations": []
+    }
+  ],
+  "pageErrors": [],
+  "status": "APROBADO"
+}
