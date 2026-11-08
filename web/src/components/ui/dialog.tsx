@@ -5,6 +5,20 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 
+const backgrounds = new WeakMap<HTMLElement, { count: number; previous: boolean }>()
+function isolateBackground() {
+  const root = document.getElementById('root')
+  if (!root) return () => {}
+  const state = backgrounds.get(root) ?? { count: 0, previous: root.inert }
+  state.count++; backgrounds.set(root, state); root.inert = true
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    if (--state.count === 0) { root.inert = state.previous; backgrounds.delete(root) }
+  }
+}
+
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -49,10 +63,15 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const opener = React.useRef<HTMLElement | null>(null)
+  const release = React.useRef<(() => void) | undefined>(undefined)
+  React.useEffect(() => () => release.current?.(), [])
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -63,6 +82,19 @@ function DialogContent({
           className
         )}
         {...props}
+        onOpenAutoFocus={(event) => {
+          opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+          release.current?.(); release.current = isolateBackground()
+          onOpenAutoFocus?.(event)
+        }}
+        onCloseAutoFocus={(event) => {
+          release.current?.(); release.current = undefined
+          onCloseAutoFocus?.(event)
+          if (!event.defaultPrevented && opener.current?.isConnected) {
+            event.preventDefault()
+            opener.current.focus({ preventScroll: true })
+          }
+        }}
       >
         {children}
         {showCloseButton && (

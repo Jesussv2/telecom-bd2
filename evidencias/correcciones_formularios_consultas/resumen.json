@@ -1,0 +1,47 @@
+{
+  "fecha_utc": "2026-11-08T17:00:05.723094+00:00",
+  "estado": "APLICADO_H13_PENDIENTE_LECTOR",
+  "cerrados": [
+    "H09",
+    "H10",
+    "H11",
+    "H12",
+    "H20"
+  ],
+  "h13": "Nombres, contraste, teclado y foco comprobados; pendiente prueba auditiva con lector. No certificaciÃ³n WCAG.",
+  "muestras": [
+    {
+      "muestra": 30,
+      "tests": {
+        "web": 103,
+        "escritorio": 21
+      },
+      "recorridos": 18,
+      "estados_accesibilidad": 10,
+      "infracciones_confirmadas": 0,
+      "revisiones_incompletas_conservadas": 12,
+      "origen_sin_cambios": true,
+      "destinos_eliminados": true,
+      "ejecucion": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\evidencias\\pruebas_aisladas\\20261108T165357Z_122224"
+    },
+    {
+      "muestra": 60,
+      "tests": {
+        "web": 103,
+        "escritorio": 21
+      },
+      "recorridos": 18,
+      "estados_accesibilidad": 10,
+      "infracciones_confirmadas": 0,
+      "revisiones_incompletas_conservadas": 12,
+      "origen_sin_cambios": true,
+      "destinos_eliminados": true,
+      "ejecucion": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT\\evidencias\\pruebas_aisladas\\20261108T165600Z_579f21"
+    }
+  ],
+  "revision_visual": "Capturas de ficha y formularios en escritorio/mÃ³vil, selector y confirmaciÃ³n, inspeccionadas.",
+  "consulta_origen": "consulta_origen.json",
+  "detector": "detector.json",
+  "cobertura": "FORMULARIOS_Y_CONSULTAS.md",
+  "registros_origen": 900
+}

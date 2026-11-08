@@ -1,4 +1,5 @@
 import unittest
+import copy
 from web_api.validation import normalize_phone,normalize_email,validate_form,FormValidationError
 from app.metadata import fields
 from scripts.modelo_telecom import fixture
@@ -25,3 +26,50 @@ class FormatTests(unittest.TestCase):
         values=validate_form('CLIENTE',dict(self.client(),correo='',telefono_contacto=''))
         self.assertEqual(values['correo'],'')
         self.assertEqual(values['telefono_contacto'],'')
+
+
+class NestedValidationTests(unittest.TestCase):
+    def incident(self):
+        from app.serialization import json_safe
+        from tests_web.test_api import form
+        _,docs=fixture()
+        return form('reportes_incidencia',json_safe(docs['reportes_incidencia'][0]))
+
+    def errors(self,values):
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('reportes_incidencia',values)
+        return error.exception.errors
+
+    def test_incomplete_action_and_evidence_report_exact_paths(self):
+        values=self.incident();values['acciones']=[{'fecha':'2026-02-30T10:00','descripcion':'  ','autor':''}]
+        values['evidencias']=[{'nombre':'Imagen de antena','ruta':'','tipo':''}]
+        self.assertEqual(set(self.errors(values)),{'acciones.0.fecha','acciones.0.descripcion','acciones.0.autor','evidencias.0.ruta','evidencias.0.tipo'})
+
+    def test_arrays_and_objects_are_typed_before_database_write(self):
+        for path,value in [('acciones',{}),('evidencias','null'),('recursos.id_antena',[1,'2']),('recursos.id_equipo',[True])]:
+            with self.subTest(path=path):
+                errors=self.errors(dict(self.incident(),**{path:value}))
+                self.assertTrue(any(key==path or key.startswith(path+'.') for key in errors))
+
+    def test_nested_identifier_bounds_and_empty_lists(self):
+        values=self.incident();values.update(acciones=[],evidencias=[])
+        self.assertEqual(validate_form('reportes_incidencia',values)['acciones'],[])
+        errors=self.errors(dict(values,**{'recursos.id_antena':[1,0,10000000000]}))
+        self.assertEqual(set(errors),{'recursos.id_antena.1','recursos.id_antena.2'})
+
+    def test_known_fields_validate_without_removing_extra_metadata(self):
+        values=self.incident();values['acciones'][0]['metadatos']={'ticket':'EXTRA','numero':{'$numberDecimal':'0.1234567890123456789012345678901234'}}
+        before=copy.deepcopy(values)
+        self.assertEqual(validate_form('reportes_incidencia',values),before)
+        self.assertEqual(values,before)
+
+    def test_invalid_json_and_wrong_item_shape_are_localized(self):
+        self.assertIn('acciones',self.errors(dict(self.incident(),acciones='[incompleto')))
+        self.assertIn('acciones.0',self.errors(dict(self.incident(),acciones=[3])))
+
+    def test_partial_optional_group_requires_its_other_coordinates(self):
+        from tests_web.test_api import form
+        _,docs=fixture();values=form('mediciones_senal',docs['mediciones_senal'][0])
+        values.update({'ubicacion.latitud':-12,'ubicacion.longitud':''})
+        with self.assertRaises(FormValidationError) as error:validate_form('mediciones_senal',values)
+        self.assertIn('ubicacion.longitud',error.exception.errors)

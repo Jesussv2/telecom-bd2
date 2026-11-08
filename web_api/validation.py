@@ -1,9 +1,10 @@
 """Reglas de entrada de la versión web; no verifican identidad ni asignación real."""
 import re
 from decimal import Decimal,InvalidOperation
-from app.metadata import fields
+from app.metadata import fields,mongo_schema
 from scripts.modelo_telecom import TABLES
 from app.numbers import decimal_value,bson_decimal
+from web_api.nested_validation import json_errors
 
 DOCUMENT_LENGTHS={'DNI':8,'CE':9,'RUC':11}
 INPUT_RULES={
@@ -63,7 +64,11 @@ def validate_form(name,values,scope=None):
                 if not number.is_finite() or (spec.get('integer') and number!=number.to_integral_value()): raise ValueError()
                 if name not in TABLES and not spec.get('integer'): bson_decimal(number)
                 if name=='consumos_servicio' and path=='cantidad' and cleaned.get('servicio')=='SMS' and (number!=number.to_integral_value() or not 0<=number<=9223372036854775807): raise ValueError()
+                rule_spec=spec.get('spec',{})
+                if 'minimum' in rule_spec and number<Decimal(str(rule_spec['minimum'])) or 'maximum' in rule_spec and number>Decimal(str(rule_spec['maximum'])):
+                    errors[path]='El valor está fuera del rango permitido.'
             except (ValueError,ArithmeticError): errors[path]='Escribe un número finito representable exactamente; para SMS usa un entero válido.'
+        if spec['kind']=='json':json_errors(value,spec['spec'],path,errors)
         rule=INPUT_RULES.get(name,{}).get(path,{}).get('format')
         try:
             if rule=='documento_peru':
@@ -73,5 +78,13 @@ def validate_form(name,values,scope=None):
             elif rule=='telefono_peru': cleaned[path]=normalize_phone(value,international=name=='CLIENTE')
             elif rule=='email': cleaned[path]=normalize_email(value)
         except ValueError as exc: errors[path]=str(exc)
+    if name not in TABLES:
+        for parent,spec in mongo_schema(name).get('properties',{}).items():
+            if spec.get('bsonType')!='object' or not spec.get('properties'):continue
+            keys=[parent+'.'+key for key in spec['properties']]
+            if any(cleaned.get(key) not in (None,'') for key in keys):
+                for child in spec.get('required',[]):
+                    key=parent+'.'+child
+                    if cleaned.get(key) in (None,''):errors[key]='Completa este campo del grupo o deja todo el grupo vacío.'
     if errors: raise FormValidationError(errors,scope)
     return cleaned

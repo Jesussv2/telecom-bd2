@@ -40,6 +40,10 @@ La paginación recorre todas las páginas y comprueba ausencia de duplicados y o
 
 Los recorridos nuevos de navegador comprueban acceso, lectura de los 15 módulos, validación obligatoria y CRUD de un cliente desde la interfaz, reportes, adaptación de ancho y permisos de consulta. Se ejecutan en un proceso aparte en `127.0.0.1:5173`; un puerto ocupado produce un fallo y no provoca el cierre del proceso ajeno.
 
+La fase 4 añade `browser_forms_accessibility.cjs`: selección de referencias, fichas enlazadas, validación por elemento, conservación de borradores, conflicto real, eliminación y auditoría, descarga válida, cancelación, fallos y sesión vencida. También ejecuta axe-core, cuyo paquete está fijado en `web/package-lock.json`, y comprueba foco y geometría en escritorio/móvil. El alcance y las limitaciones del lector de pantalla se registran en el resultado.
+
+Para iterar solo esos recorridos puede utilizarse `-SoloNavegador -Muestra 30`. Mantiene las copias efímeras y la comparación del origen, pero marca su alcance como `NAVEGADOR` y omite las suites Python. No sustituye la validación completa. No se puede combinar con `-SinNavegador`.
+
 Los recorridos visuales anteriores se conservan y exigen el mismo entorno aislado. Algunos mantienen expectativas de versiones anteriores de la interfaz; no se incluyen todos en la validación principal ni se presentan como aprobados por el nuevo recorrido.
 
 ## Evidencias y limpieza
@@ -61,4 +65,4 @@ Antes de estas modificaciones se creó una copia del código y de la versión or
 
 `exportaciones/entrega_20261108T000403Z_d95d79`
 
-Ese respaldo contiene los 900 registros de negocio actuales y su alcance auxiliar documentado. El exportador todavía no incluye el esquema de identidades; H03 permanece abierto. La copia de configuración privada usa la protección DPAPI del perfil Windows y depende del usuario/equipo: no acredita recuperación en una máquina nueva ni una copia fuera de este equipo.
+Ese respaldo contiene los 900 registros de negocio del corte y su alcance auxiliar documentado. La fase 3 añadió respaldos nativos privados y cifrados de las siete tablas de identidad, con restauración aislada; véase `SEGURIDAD_DE_ACCESO.md`. H03 permanece abierto por el corte coordinado y la recuperación operativa completa. La protección DPAPI depende del usuario/equipo: no acredita recuperación en una máquina nueva ni una copia fuera de este equipo.

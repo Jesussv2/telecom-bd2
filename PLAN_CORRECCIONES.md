@@ -2,7 +2,7 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado actualizado: fases 0, 1 y 2 verificadas; fase 3 aplicada el 7 de noviembre de 2026 (hora de Lima). H01, H02, H05, H06, H07, H14, H19 y H21 cerrados con evidencia. H08 conserva el paso pendiente del titular: elegir su clave personal y verificar la administración antes de retirar accesos compartidos. El siguiente bloque técnico es la fase 4. H03 sigue abierto por el corte coordinado, configuración recuperable y recuperación completa.
+Estado actualizado al 8 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3 y 4 aplicadas. Cerrados H01, H02, H05, H06, H07, H09, H10, H11, H12, H14, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla, con las discrepancias confirmadas de nombres ya corregidas. El siguiente bloque técnico es la fase 5. H03 sigue abierto por el corte coordinado, configuración recuperable y recuperación completa.
 
 La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
@@ -107,6 +107,12 @@ Trabajo:
 
 **Cierre:** la búsqueda por cliente devuelve opciones utilizables; las fichas se entienden sin memorizar IDs; los errores anidados señalan el control exacto; las descargas reaccionan a una sesión caducada; se cierran las discrepancias accesibles confirmadas y los textos describen el resultado real.
 
+**Resultado:** H09, H10, H11, H12 y H20 cerrados. La selección usa las coincidencias del servidor y avisa del límite; contratos, líneas y recursos tienen etiquetas contextualizadas. Las fichas resuelven referencias en listados y enlaces directos, incluido otro enlace dentro del mismo módulo. Las intervenciones/evidencias reciben errores por ruta y foco preciso; un 422 o 409 conserva el borrador. JSON y descargas comparten el manejo de 401; CSV/PDF válidos, fallo, respuesta HTML y cancelación se verificaron. La confirmación identifica el registro y distingue dependencias de auditoría conservada.
+
+**Evidencia:** 103 pruebas web y 21 de escritorio, 18 recorridos de navegador y 10 estados de accesibilidad aprobados en cada muestra de 30 y 60 registros. Las huellas completas del origen permanecieron iguales y los destinos se eliminaron. Las consultas de lectura sobre la aplicación reiniciada también aprobaron sin cambios comerciales ni de permisos. Guía: [FORMULARIOS_Y_CONSULTAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/FORMULARIOS_Y_CONSULTAS.md>). Evidencia consolidada: `evidencias/correcciones_formularios_consultas/`.
+
+**H13, cierre parcial:** cero infracciones confirmadas por axe en los diez estados comprobados; se corrigieron los nombres del perfil/inventario y el contraste hover del botón principal. Se verificaron teclado, foco contenido, fondo inerte, retorno al disparador, geometría y ausencia de desbordamiento en 1440/390 px. Los resultados `incomplete` se conservan con comprobación de referentes DOM, colores calculados y guardianes de foco de Radix. Sigue pendiente la prueba auditiva con lector exigida por la aceptación; no se afirma certificación WCAG ni cobertura de todas las ayudas técnicas.
+
 ## Fase 5. Instalación, operación y mantenimiento
 
 **Hallazgos:** H15, H16 y H18. **Dependencias:** fases 1–4 para refactorizar con protección de pruebas.
@@ -170,22 +176,22 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [x] H06 — Escritura segura de la versión de escritorio — fase 2; copia persistente y cuentas independientes, sin acceso al negocio ni identidades de la web.
 - [x] H07 — Límite de intentos y registro de fallos — fase 3; comprobado entre cuentas, orígenes, reinicios y procesos concurrentes.
 - [ ] H08 — Uso de cuentas individuales — infraestructura y cuenta DEMO listas; pendiente el cambio personal de Jesús y retirar las compartidas del uso cotidiano.
-- [ ] H09 — Resultados válidos en selectores — fase 4.
-- [ ] H10 — Referencias comprensibles en fichas — fase 4.
-- [ ] H11 — Validación y errores anidados — fase 4.
-- [ ] H12 — Sesión vencida en descargas — fase 4.
-- [ ] H13 — Nombre accesible y texto visible — fase 4.
+- [x] H09 — Resultados válidos en selectores — fase 4; contexto comercial, límite y teclado comprobados.
+- [x] H10 — Referencias comprensibles en fichas — fase 4; listado, enlace directo, reintento y recursos por elemento comprobados.
+- [x] H11 — Validación y errores anidados — fase 4; navegador/API, foco, asociaciones, preservación de metadatos y borrador comprobados.
+- [x] H12 — Sesión vencida en descargas — fase 4; manejo compartido JSON/CSV/PDF sin reintentos ni falsas descargas.
+- [ ] H13 — Nombre accesible y texto visible — discrepancias confirmadas corregidas; pendiente prueba auditiva con lector para cierre completo.
 - [x] H14 — Soporte de Decimal128 — fase 2; precisión en lectura, versión, edición, JSON técnico, auditoría, totales y exportaciones verificada.
 - [ ] H15 — Instalación repetible — fase 5.
 - [ ] H16 — Disponibilidad, recuperación y retención — fase 5.
 - [ ] H17 — Rendimiento representativo — fase 6.
 - [ ] H18 — Estructura y controles de mantenimiento — fase 5, con mejoras acotadas durante las correcciones.
 - [x] H19 — Historial versionado — fase 0; corte inicial 040dd30 y copia de código previa verificada.
-- [ ] H20 — Mensaje correcto de eliminación — fase 4.
+- [x] H20 — Mensaje correcto de eliminación — fase 4; borrado con auditoría conservada y bloqueo por dependencias comprobados.
 - [x] H21 — Hash de contraseñas compatible y actualizado — fase 3; metadatos por cuenta, migración sin alterar verificadores y actualización tras autenticar, verificados y aplicados.
 
 ## Forma de ejecutar y comunicar el trabajo
 
 Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
 
-Las fases 0, 1 y 2 quedaron verificadas. La fase 3 tiene H07 y H21 cerrados y H08 pendiente de la intervención indicada del titular; su respaldo privado se restauró antes de migrar. El siguiente bloque técnico corresponde a formularios, consultas y accesibilidad (fase 4: H09–H13 y H20). No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.
+Las fases 0, 1 y 2 quedaron verificadas. Las fases 3 y 4 tienen los pendientes explícitos de H08 y H13 indicados arriba; sus demás hallazgos están cerrados. El siguiente bloque técnico corresponde a instalación, operación y mantenimiento (fase 5: H15, H16 y H18). No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.

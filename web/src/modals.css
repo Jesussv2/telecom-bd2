@@ -22,6 +22,13 @@
 .record-details-section .details-grid{gap:18px 28px}
 .record-details-section dt{font-size:13px;line-height:1.4;margin-bottom:5px;color:var(--ui-muted)}
 .record-details-section dd{font-size:15px;line-height:1.6;margin:0;color:var(--ui-text);overflow-wrap:anywhere}
+.detail-reference{display:flex;align-items:flex-start;flex-direction:column;gap:4px}
+.detail-reference .record-link{white-space:normal;text-align:start;overflow-wrap:anywhere}
+.detail-reference small{font-size:var(--type-meta);color:var(--ui-muted)}
+.detail-reference-list{display:grid;gap:14px;padding-inline-start:18px}
+.confirm-record{padding-block:12px;overflow-wrap:anywhere}
+.confirm-record strong,.confirm-record small{display:block}
+.confirm-record small{color:var(--ui-muted);margin-top:5px}
 .record-details-section .wide{grid-column:1/-1;min-width:0}
 .record-details-section pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
 .record-dialog.record-details > .record-details-actions{margin:0;padding:16px 28px;background:var(--ui-surface);border-top:1px solid var(--ui-border);border-radius:0;flex-shrink:0}

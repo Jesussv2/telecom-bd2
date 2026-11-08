@@ -8,7 +8,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
-import {api,ApiError,send,useToken,human,display,nested,type Meta,type Entity,type Row,type Session,type Dashboard,type Page} from './api';
+import {api,ApiError,send,useToken,human,display,nested,type Meta,type Entity,type Row,type Session,type Dashboard,type Page,type Json} from './api';
 import RecordForm from './forms';
 import Reports from './Reports';
 import Dossier from './Dossier';
@@ -20,7 +20,7 @@ import {GeographyProvider,GeoPicker,geoPrefix,emptyGeo,type GeoSelection} from '
 
 function useResource<T>(path:string,revision=0){
  const[data,setData]=useState<T>(),[loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0);
- useEffect(()=>{let active=true;setLoading(true);setError('');api<T>(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,revision,retry]);
+ useEffect(()=>{let active=true;const controller=new AbortController();setLoading(true);setError('');api<T>(path,{signal:controller.signal}).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false;controller.abort()}},[path,revision,retry]);
  return {data,loading,error,retry:()=>setRetry(v=>v+1)};
 }
 function route(){return window.location.hash.slice(1)||'/dashboard'}
@@ -32,7 +32,13 @@ const icons:Record<string,typeof Users>={'Clientes y servicios':Users,'Pagos y a
 
 function Brand(){return <div className="brand"><span><Signal size={23}/></span><strong>telecom<span>.</span></strong></div>}
 
-function RecordDetails({name,entity,row,close}:{name:string;entity:Entity;row:Row;close:()=>void}){
+function RecordDetails({name,entity,row:initialRow,close}:{name:string;entity:Entity;row:Row;close:()=>void}){
+ const resource=useResource<{row:Row;references:Record<string,Record<string,string>>}>('/entities/'+name+'/'+encodeURIComponent(String(initialRow[entity.primary]))+'/details');
+ const row=resource.data?.row??initialRow,references=resource.data?.references??{};
+ function reference(key:string,value:Json){
+  const text=references[key]?.[String(value)],target=entity.fields[key].ref?.[0]??entity.fields[key].item_ref?.[0];
+  return <span className="detail-reference">{text&&target?<button className="record-link" onClick={()=>{close();navigate('/module/'+target+'?view='+encodeURIComponent(String(value)))}}>{text}</button>:<span>Referencia no disponible</span>}<small>ID {String(value)}</small></span>;
+ }
  const identityKey=['nombre','codigo','numero_operacion','numero_serie','numero'].find(key=>entity.fields[key]&&typeof nested(row,key)==='string'&&String(nested(row,key)).trim());
  const stateKey=entity.fields.estado&&row.estado!=null&&row.estado!==''?'estado':undefined;
  const used=new Set<string>([entity.primary,...(identityKey?[identityKey]:[]),...(stateKey?[stateKey]:[]),'version_esquema']);
@@ -41,7 +47,7 @@ function RecordDetails({name,entity,row,close}:{name:string;entity:Entity;row:Ro
  if(remaining.length)groups.push({title:groups.length?'Otros datos':'Datos del registro',keys:remaining});
  return <Dialog open onOpenChange={open=>{if(!open)close()}}><DialogContent className="record-dialog record-details">
   <div className="record-details-header"><DialogTitle>Ficha de {entity.singular}</DialogTitle>{identityKey&&<p className="record-details-identity">{display(identityKey,nested(row,identityKey))}</p>}<div className="record-details-meta"><DialogDescription>ID de registro: {String(row[entity.primary])}</DialogDescription>{stateKey&&<div className="record-details-status"><span>{entity.fields.estado.label}:</span><Status value={row.estado}/></div>}</div></div>
-  <div className="details-scroll record-details-body">{groups.map(group=><section className="record-details-section" key={group.title}><h3>{group.title}</h3><dl className="details-grid">{group.keys.map(key=>{const f=entity.fields[key];return <div key={key} className={f.kind==='json'?'wide':''}><dt>{f.label}</dt><dd>{f.kind==='json'?<pre>{JSON.stringify(nested(row,key)??[],null,2)}</pre>:row[key+'_nombre']?String(row[key+'_nombre']):display(key,nested(row,key))}</dd></div>})}</dl></section>)}</div>
+  <div className="details-scroll record-details-body">{resource.loading?<Loading text="Consultando ficha y registros relacionados…"/>:resource.error?<ErrorBox text={resource.error} retry={resource.retry}/>:groups.map(group=><section className="record-details-section" key={group.title}><h3>{group.title}</h3><dl className="details-grid">{group.keys.map(key=>{const f=entity.fields[key],value=nested(row,key);return <div key={key} className={f.kind==='json'?'wide':''}><dt>{f.label}</dt><dd>{value===null||value===undefined||value===''?'Sin especificar':f.item_ref&&Array.isArray(value)?value.length?<ul className="detail-reference-list">{value.map((id,index)=><li key={index}>{reference(key,id)}</li>)}</ul>:'Sin recursos relacionados':f.ref?reference(key,value):f.kind==='json'?<pre>{JSON.stringify(value,null,2)}</pre>:row[key+'_nombre']?String(row[key+'_nombre']):display(key,value)}</dd></div>})}</dl></section>)}</div>
   <div className="dialog-actions record-details-actions"><Button variant="outline" onClick={()=>{close();navigate('/audit?entity='+name+'&record='+row[entity.primary])}}>Ver historial</Button><Button variant="outline" onClick={close}>Cerrar</Button></div>
  </DialogContent></Dialog>
 }
@@ -54,6 +60,7 @@ function Records({name,meta,user,toast}:{name:string;meta:Meta;user:Session;toas
  const[zone,setZone]=useState<GeoSelection>(emptyGeo);const geo=geoPrefix(zone);
  const requestedRecord=useRef(initialParams.get('view'));
  const[detailError,setDetailError]=useState(''),[detailRevision,setDetailRevision]=useState(0);
+ useEffect(()=>{const update=()=>{if(window.location.hash.split('?')[0]!=='#/module/'+name)return;const key=new URLSearchParams(window.location.hash.split('?')[1]||'').get('view');if(key!==requestedRecord.current){requestedRecord.current=key;setDetailError('');if(!key)setViewing(undefined);setDetailRevision(value=>value+1)}};window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[name]);
  useEffect(()=>{const key=requestedRecord.current;if(!key)return;let active=true;setDetailError('');api<Row>('/entities/'+name+'/'+encodeURIComponent(key)).then(row=>{if(active)setViewing(row)}).catch(reason=>{if(active)setDetailError(reason.message)});return()=>{active=false}},[name,detailRevision]);
  useEffect(()=>{const params=new URLSearchParams(window.location.hash.split('?')[1]||'');if(search)params.set('q',search);else params.delete('q');if(status)params.set('status',status);else params.delete('status');window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+'#/module/'+name+(params.size?'?'+params.toString():''))},[name,search,status]);
  function closeDetails(){setViewing(undefined);requestedRecord.current=null;const params=new URLSearchParams(window.location.hash.split('?')[1]||'');params.delete('view');window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+'#/module/'+name+(params.size?'?'+params.toString():''))}
@@ -62,7 +69,7 @@ function Records({name,meta,user,toast}:{name:string;meta:Meta;user:Session;toas
  const cell=(row:Row,col:string)=>row[col+'_nombre']?String(row[col+'_nombre']):resource.data?.references?.[col]?.[String(nested(row,col))]??display(col,nested(row,col));
  const total=resource.data?.total??0,actual=resource.data?.page??page;
  const submitSearch=(e:FormEvent)=>{e.preventDefault();setSearch(q);setPage(1)};
- async function remove(){if(!deleting)return;setPending(true);setDeleteError('');try{await api('/entities/'+name+'/'+deleting[entity.primary],{method:'DELETE',headers:{'If-Match':'"'+deleting._version+'"'}});setDeleting(undefined);setRevision(v=>v+1);toast('Registro eliminado correctamente.')}catch(e){setDeleteError((e as Error).message)}finally{setPending(false)}}
+ async function remove(){if(!deleting)return;setPending(true);setDeleteError('');try{await api('/entities/'+name+'/'+deleting[entity.primary],{method:'DELETE',headers:{'If-Match':'"'+deleting._version+'"'}});setDeleting(undefined);setRevision(v=>v+1);toast('Registro eliminado. Su historial de cambios se conserva.')}catch(e){setDeleteError((e as Error).message)}finally{setPending(false)}}
  function sorted(col:string){if(sort===col)setDesc(v=>!v);else{setSort(col);setDesc(false)}setPage(1)}
  return <><div className="page-heading"><div><span className="eyebrow">{group[0]}</span><h1>{entity.label}</h1><p>Consulta y gestiona la información de {entity.label.toLowerCase()}.</p></div>{user.role==='operator'&&<Button onClick={()=>setEditing(null)}><Plus size={17}/>{name==='CONTRATO'?'Alta de contrato y línea':entity.create_label}</Button>}</div>
  <nav className="module-tabs" aria-label="Módulos">{group[1].map(key=><button key={key} className={key===name?'active':''} aria-current={key===name?'page':undefined} onClick={()=>navigate('/module/'+key)}>{meta.entities[key].label}</button>)}</nav>
@@ -73,11 +80,11 @@ function Records({name,meta,user,toast}:{name:string;meta:Meta;user:Session;toas
  <div className="mobile-record-sort"><Select aria-label="Ordenar registros" value={sort} onChange={e=>sorted(e.target.value)}>{!entity.columns.includes(entity.primary)&&<option value={entity.primary}>Orden predeterminado</option>}{entity.columns.filter(col=>entity.fields[col]?.sortable!==false).map(col=><option key={col} value={col}>{entity.fields[col]?.label??human(col)}</option>)}</Select><Button variant="outline" aria-label={desc?'Cambiar a orden ascendente':'Cambiar a orden descendente'} onClick={()=>sorted(sort)}>{desc?<ArrowDown size={18}/>:<ArrowUp size={18}/>}</Button></div>
  <div className="mobile-record-list" aria-busy={resource.loading}>{resource.data?.rows.map(row=><article className="mobile-record" key={String(row[entity.primary])}><button className="mobile-record-heading" onClick={()=>setViewing(row)}><span>{cell(row,entity.columns[0])}</span><Eye size={20}/></button><dl>{entity.columns.slice(1,4).map(col=><div key={col}><dt>{entity.fields[col]?.label??human(col)}</dt><dd>{['estado','severidad','resultado','nivel'].includes(col)?<Status value={row[col]}/>:cell(row,col)}</dd></div>)}</dl><div className="mobile-record-actions"><Button variant="outline" onClick={()=>setViewing(row)}>Ver ficha</Button>{user.role==='operator'&&<><Button variant="outline" onClick={()=>setEditing(row)}>Editar</Button><Button variant="outline" className="delete-button" onClick={()=>{setDeleteError('');setDeleting(row)}}>Eliminar</Button></>}</div></article>)}</div>
  <div className="table-footer"><span>Mostrando {total?(actual-1)*10+1:0}–{Math.min(actual*10,total)} de <strong>{total}</strong> registros</span><div><Button size="sm" variant="outline" disabled={actual<=1||resource.loading} onClick={()=>setPage(actual-1)}><ChevronLeft size={15}/>Anterior</Button><span>Página {actual} de {Math.max(1,Math.ceil(total/10))}</span><Button size="sm" variant="outline" disabled={actual*10>=total||resource.loading} onClick={()=>setPage(actual+1)}>Siguiente<ChevronRight size={15}/></Button></div></div></>}
- </section><div className="list-note"><ShieldCheck size={14}/>{user.role==='reader'?'Sesión de consulta: puedes revisar los registros sin modificarlos.':'Los registros con historial asociado se conservan para mantener su trazabilidad.'}</div>
+ </section><div className="list-note"><ShieldCheck size={14}/>{user.role==='reader'?'Sesión de consulta: puedes revisar los registros sin modificarlos.':'Las modificaciones y eliminaciones quedan registradas en el historial de cambios.'}</div>
  {editing!==undefined&&<RecordForm name={name} entity={entity} entities={meta.entities} row={editing??undefined} onClose={()=>setEditing(undefined)} onSaved={id=>{setEditing(undefined);setQ(id);setSearch(id);setStatus('');setZone(emptyGeo);setPage(1);setRevision(v=>v+1);toast(name==='CONTRATO'&&!editing?'Contrato y línea creados correctamente.':'Registro guardado correctamente.')}}/>}
  {detailError&&<ErrorBox text={detailError} retry={()=>setDetailRevision(value=>value+1)}/>}
  {viewing&&<RecordDetails name={name} entity={entity} row={viewing} close={closeDetails}/>}
- {deleting&&<Dialog open onOpenChange={open=>{if(!open&&!pending)setDeleting(undefined)}}><DialogContent className="confirm-dialog"><div className="danger-mark"><Trash2 size={22}/></div><DialogTitle>¿Eliminar este registro?</DialogTitle><DialogDescription>Esta acción es permanente. Si tiene historial asociado, el sistema conservará el registro. Puedes cambiar su estado para darlo de baja.</DialogDescription>{deleteError&&<ErrorBox text={deleteError}/>}<div className="confirm-actions"><Button variant="outline" disabled={pending} onClick={()=>setDeleting(undefined)}>Cancelar</Button><Button variant="destructive" disabled={pending} onClick={remove}>{pending?<LoaderCircle className="spin" size={16}/>:null}Eliminar registro</Button></div></DialogContent></Dialog>}
+ {deleting&&<Dialog open onOpenChange={open=>{if(!open&&!pending)setDeleting(undefined)}}><DialogContent className="confirm-dialog"><div className="danger-mark"><Trash2 size={22}/></div><DialogTitle>¿Eliminar {entity.singular}?</DialogTitle><DialogDescription>Se eliminará este registro de forma permanente. Las dependencias con otros registros pueden impedirlo. Su historial de cambios se conservará aunque el registro se elimine.</DialogDescription><div className="confirm-record"><strong>{String(deleting.nombre??deleting.codigo??deleting.numero_operacion??deleting.numero_serie??deleting.numero??entity.singular)}</strong><small>ID de registro: {String(deleting[entity.primary])}</small></div>{deleteError&&<ErrorBox text={deleteError}/>}<div className="confirm-actions"><Button variant="outline" disabled={pending} onClick={()=>setDeleting(undefined)}>Cancelar</Button><Button variant="destructive" disabled={pending} onClick={remove}>{pending?<LoaderCircle className="spin" size={16}/>:null}Eliminar registro</Button></div></DialogContent></Dialog>}
  </>
 }
 
@@ -89,7 +96,7 @@ export default function App(){
  const[mobile,setMobile]=useState(()=>window.matchMedia('(max-width:720px)').matches);
  useEffect(()=>{const query=window.matchMedia('(max-width:720px)');const update=()=>{setMobile(query.matches);if(!query.matches)setMenu(false)};query.addEventListener('change',update);return()=>query.removeEventListener('change',update)},[]);
  const menuButton=useRef<HTMLButtonElement>(null),navigation=useRef<HTMLElement>(null);
- const[user,setUser]=useState<Session|null>(null),[boot,setBoot]=useState(true),[meta,setMeta]=useState<Meta>(),[metaError,setMetaError]=useState(''),[path,setPath]=useState(route),[menu,setMenu]=useState(false),[notice,setNotice]=useState('');
+ const[user,setUser]=useState<Session|null>(null),[boot,setBoot]=useState(true),[meta,setMeta]=useState<Meta>(),[metaError,setMetaError]=useState(''),[path,setPath]=useState(route),[menu,setMenu]=useState(false),[notice,setNotice]=useState(''),[sessionNotice,setSessionNotice]=useState('');
 
  useEffect(()=>{
   if(!menu)return;const media=window.matchMedia('(max-width:720px)');if(!media.matches){setMenu(false);return}
@@ -103,11 +110,11 @@ export default function App(){
  useEffect(()=>{const changed=()=>{setPath(route());setMenu(false)};window.addEventListener('hashchange',changed);return()=>window.removeEventListener('hashchange',changed)},[]);
  useEffect(()=>{api<Session>('/auth/me').then(s=>{useToken(s.csrf);setUser(s)}).catch(()=>{}).finally(()=>setBoot(false))},[]);
  useEffect(()=>{if(!user||user.must_change){setMeta(undefined);return}let active=true;api<Meta>('/meta').then(v=>{if(active)setMeta(v)}).catch(e=>{if(active)setMetaError(e.message)});return()=>{active=false}},[user]);
- useEffect(()=>{const expired=()=>{setUser(null);useToken('')};window.addEventListener('telecom:expired',expired);return()=>window.removeEventListener('telecom:expired',expired)},[]);
+ useEffect(()=>{const expired=()=>{setUser(null);useToken('');setSessionNotice('Tu sesión terminó. Inicia sesión de nuevo y vuelve a consultar los datos antes de guardar o descargar.')};window.addEventListener('telecom:expired',expired);return()=>window.removeEventListener('telecom:expired',expired)},[]);
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(timer)},[notice]);
- async function logout(){try{await api('/auth/logout',{method:'POST'})}catch{}finally{setUser(null);useToken('')}}
+ async function logout(){setSessionNotice('');try{await api('/auth/logout',{method:'POST'})}catch{}finally{setUser(null);useToken('')}}
  if(boot)return <div className="boot-screen"><Brand/><Loading text="Preparando tu espacio de trabajo…"/></div>;
- if(!user)return <Login onLogin={s=>{setMetaError('');setUser(s)}}/>;
+ if(!user)return <Login notice={sessionNotice} onLogin={s=>{setMetaError('');setSessionNotice('');setUser(s)}}/>;
  if(user.must_change)return <div className="password-gate"><Brand/><PasswordForm user={user} onComplete={()=>{setUser(null);useToken('')}}/><Button variant="ghost" onClick={()=>void logout()}>Cerrar sesión</Button></div>;
  if(!meta)return <div className="boot-screen"><Brand/>{metaError?<ErrorBox text={metaError} retry={()=>window.location.reload()}/>:<Loading/>}</div>;
  const name=path.startsWith('/module/')?path.slice(8).split('?')[0]:undefined;

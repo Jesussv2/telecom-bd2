@@ -1,0 +1,26 @@
+test_contract_atomicity_and_missing_reference (test_application.ApplicationTests.test_contract_atomicity_and_missing_reference) ... ok
+test_crud_all_tables_and_collections (test_application.ApplicationTests.test_crud_all_tables_and_collections) ... ok
+test_paging_empty_small_and_multiple_page_boundaries (test_application.ApplicationTests.test_paging_empty_small_and_multiple_page_boundaries) ... ok
+test_readonly_permissions_and_sql_injection_literal (test_application.ApplicationTests.test_readonly_permissions_and_sql_injection_literal) ... ok
+test_server_paging_filters_and_order (test_application.ApplicationTests.test_server_paging_filters_and_order) ... ok
+test_formats_geography_prices_and_preserved_references (test_datos_peru.PeruDataTests.test_formats_geography_prices_and_preserved_references) ... ok
+test_migration_preserves_user_edits_and_is_idempotent (test_datos_peru.PeruDataTests.test_migration_preserves_user_edits_and_is_idempotent) ... ok
+test_both_roles_point_to_the_same_private_copy (test_desktop_environment.DesktopEnvironmentTests.test_both_roles_point_to_the_same_private_copy) ... ok
+test_direct_desktop_start_has_no_source_fallback (test_desktop_environment.DesktopEnvironmentTests.test_direct_desktop_start_has_no_source_fallback) ... ok
+test_source_targets_and_source_credentials_are_rejected (test_desktop_environment.DesktopEnvironmentTests.test_source_targets_and_source_credentials_are_rejected) ... ok
+test_demo_credentials_are_rejected_even_with_a_test_marker (test_isolation.IsolationGuardTests.test_demo_credentials_are_rejected_even_with_a_test_marker) ... ok
+test_direct_integration_is_rejected_without_run_marker (test_isolation.IsolationGuardTests.test_direct_integration_is_rejected_without_run_marker) ... ok
+test_schema_identifiers_reject_sql_fragments (test_isolation.IsolationGuardTests.test_schema_identifiers_reject_sql_fragments) ... ok
+test_bson_decimal_version_distinguishes_type_and_encoding (test_numbers.ExactNumberTests.test_bson_decimal_version_distinguishes_type_and_encoding) ... ok
+test_rejects_inexact_and_nonfinite_input (test_numbers.ExactNumberTests.test_rejects_inexact_and_nonfinite_input) ... ok
+test_total_keeps_more_than_default_decimal_context (test_numbers.ExactNumberTests.test_total_keeps_more_than_default_decimal_context) ... ok
+test_actions_and_paging_fit_small_window (test_ui.WidgetTests.test_actions_and_paging_fit_small_window) ... ok
+test_field_errors_and_unsaved_changes (test_ui.WidgetTests.test_field_errors_and_unsaved_changes) ... ok
+test_paging_selection_and_sorting_controls (test_ui.WidgetTests.test_paging_selection_and_sorting_controls) ... ok
+test_readonly_actions_stay_disabled_after_loading (test_ui.WidgetTests.test_readonly_actions_stay_disabled_after_loading) ... ok
+test_structured_actions_keep_dates_and_values (test_ui.WidgetTests.test_structured_actions_keep_dates_and_values) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 2.790s
+
+OK

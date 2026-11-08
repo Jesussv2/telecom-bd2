@@ -9,6 +9,7 @@ La autoridad de los valores comunes está en `web/src/tokens.css`; `web/src/inde
 - `--ui-text`: texto principal y datos necesarios.
 - `--ui-muted`: contexto, etiquetas, ayudas y texto secundario legible sobre superficies claras.
 - `--ui-action`: acciones, selección y foco.
+- `--ui-action-hover`: fondo opaco del botón principal al pasar el cursor; evita reducir el contraste del texto blanco mediante transparencia.
 - `--ui-success`, `--ui-warning`, `--ui-danger`: estados con texto explícito; el color no es el único portador de información.
 - `--ui-on-dark`: texto secundario de navegación y superficies oscuras.
 - `--ui-page`, `--ui-surface`, `--ui-border`, `--ui-input-border`, `--ui-selected`: fondos y separadores.
@@ -36,9 +37,11 @@ Los colores categóricos de gráficos y superficies semánticas pueden conservar
 - En móvil la barra es un panel de hasta 304 px. Conserva Escape, foco contenido, cierre visible y fondo inerte. La selección de un destino cierra el panel; el botón para contraer se reserva para escritorio.
 - Fondo `#102a3d`, texto `#e6eef4`, texto secundario `#afc4d3`, selección `#174c47` y foco `#6ad4c2`. Controles de navegación de al menos 44 px; submódulos de 40 px en escritorio y 44 px en móvil. Texto de 12–15 px según su función.
 
-La compilación y nueve comprobaciones de navegador aprobaron. Se verificaron anchos de 390, 768, 1024, 1280 y 1440 px; las 23 muestras de texto visibles del sidebar expandido tuvieron un contraste mínimo de 8,20:1. Capturas y resultados en `evidencias/sidebar/`; la revisión mecánica de Impeccable no produjo hallazgos. Los 13 archivos protegidos de la versión de escritorio conservan sus hashes.
+La compilación y nueve comprobaciones de navegador aprobaron. Se verificaron anchos de 390, 768, 1024, 1280 y 1440 px; las 23 muestras de texto visibles del sidebar expandido tuvieron un contraste mínimo de 8,20:1. Capturas y resultados en `evidencias/sidebar/`; la revisión mecánica de Impeccable no produjo hallazgos. El archivo de los 13 componentes originales de escritorio conserva sus hashes; la versión ejecutable posterior trabaja sobre una copia de datos independiente.
 
 ## Verificación
+
+Las correcciones de formularios y consultas de la fase 4 conservan este sistema visual. Los campos de cada intervención/evidencia se agrupan semánticamente, con IDs y errores propios; se reserva espacio de retroalimentación. Las fichas resuelven las referencias y dejan el ID como dato secundario. El fondo de los modales queda inerte y se restaura el foco al cerrar. El alcance verificable y los pendientes auditivos se detallan en `FORMULARIOS_Y_CONSULTAS.md`.
 
 Comparar escritorio y móvil con contenido real. Medir el contraste desde colores calculados, comprobar foco y teclado y distinguir el desplazamiento de una tabla del desbordamiento de la página. Las pruebas emuladas no sustituyen un dispositivo físico o una auditoría completa con lector de pantalla.
 

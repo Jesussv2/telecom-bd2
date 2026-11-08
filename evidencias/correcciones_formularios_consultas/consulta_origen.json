@@ -1,0 +1,9 @@
+{
+  "estado": "VERIFICADO",
+  "lectura_sobre_origen": true,
+  "cuenta_personal_cambio_pendiente": true,
+  "referencias_comerciales": true,
+  "fichas_con_referencias": true,
+  "editores_de_recursos": true,
+  "negocio_y_permisos_sin_cambios": true
+}

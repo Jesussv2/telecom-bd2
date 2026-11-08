@@ -198,7 +198,10 @@ def run_browser(folder):
                     time.sleep(.1)
             else:
                 raise RuntimeError('El servidor de pruebas no respondió.')
-            return subprocess.call(['node', 'tests_web/browser_isolated.cjs'], cwd=ROOT, env=env)
+            for script in ['browser_isolated.cjs','browser_forms_accessibility.cjs']:
+                code=subprocess.call(['node','tests_web/'+script],cwd=ROOT,env=env)
+                if code:return code
+            return 0
         finally:
             server.terminate()
             try:
@@ -212,6 +215,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--copies', type=int, choices=[1,2], default=1)
     parser.add_argument('--browser', action='store_true')
+    parser.add_argument('--browser-only', action='store_true')
     args = parser.parse_args()
     if os.environ.get('BD2_TEST_RUN_ID'):
         raise RuntimeError('Inicia el ejecutor desde un entorno normal, no desde otro sandbox.')
@@ -253,13 +257,14 @@ def main():
             finally:
                 service.close()
             codes = []
-            for name, directory in [('web','tests_web'),('escritorio','tests')]:
+            report['alcance']='NAVEGADOR' if args.browser_only else 'COMPLETO'
+            for name, directory in ([] if args.browser_only else [('web','tests_web'),('escritorio','tests')]):
                 with (folder / (name + '.log')).open('w', encoding='utf-8') as log:
                     code = subprocess.call([sys.executable,'-m','unittest','discover','-s',directory,'-v'], cwd=ROOT, env=child_environment(), stdout=log, stderr=subprocess.STDOUT)
                 report[name + '_exit'] = code
                 codes.append(code)
                 print(f'Pruebas {name}: ' + ('APROBADAS' if code == 0 else 'FALLIDAS') + '; ' + str(folder / (name + '.log')), flush=True)
-            if args.browser and not any(codes):
+            if (args.browser or args.browser_only) and not any(codes):
                 report['browser_exit'] = run_browser(folder)
                 codes.append(report['browser_exit'])
             report['estado'] = 'VERIFICADO' if not any(codes) else 'FALLIDO'

@@ -1,8 +1,10 @@
 param(
     [ValidateSet('30','60','ambos')][string]$Muestra='ambos',
-    [switch]$SinNavegador
+    [switch]$SinNavegador,
+    [switch]$SoloNavegador
 )
 $ErrorActionPreference='Stop'
+if($SinNavegador -and $SoloNavegador){throw 'Elige SinNavegador o SoloNavegador, no ambos.'}
 . (Join-Path $PSScriptRoot 'Entorno-Web.ps1')
 . (Join-Path $PSScriptRoot 'Entorno.ps1') -Admin
 Set-Location -LiteralPath (Split-Path $PSScriptRoot)
@@ -27,6 +29,7 @@ try {
     foreach($copy in $copies){
         $arguments=@('-m','tests_support.runner','--copies',[string]$copy)
         if(-not $SinNavegador){$arguments+='--browser'}
+        if($SoloNavegador){$arguments+='--browser-only'}
         & $WebPython @arguments
         if($LASTEXITCODE -ne 0){$result=$LASTEXITCODE;break}
     }

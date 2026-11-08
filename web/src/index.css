@@ -293,3 +293,19 @@ input::placeholder,textarea::placeholder{color:var(--ui-muted);opacity:1}
 
 .account > .session-exit{min-width:44px;min-height:44px;margin-left:0;gap:8px;font-size:13px}
 @media(max-width:720px){.session-exit-label{display:none}}
+
+/* Grupos editables y errores de elementos de incidencias. */
+.array-editor{min-inline-size:0;margin:0}
+.array-editor>legend{padding-inline:5px;font-size:var(--type-body);font-weight:600;color:var(--ui-text)}
+.array-editor[aria-invalid=true]{border-color:var(--ui-danger)}
+.array-editor:focus-visible{outline:2px solid var(--ui-action);outline-offset:2px}
+.array-hint{font-size:var(--type-meta);color:var(--ui-muted);line-height:1.6;margin-bottom:14px}
+fieldset.array-item{position:relative;min-inline-size:0;border:0;border-bottom:1px solid var(--ui-border);padding:0 0 18px;margin:0 0 16px}
+.array-item>legend{font-size:var(--type-body);font-weight:600;line-height:44px;padding-inline-end:52px}
+.array-remove{position:absolute;inset-inline-end:0;top:-44px}
+.array-item .form-grid{padding-top:8px}
+.array-editor .field-error{color:var(--ui-danger);font-size:var(--type-meta)}
+.auth-session-note{padding-block:12px;color:var(--ui-text);font-size:var(--type-body);line-height:1.6}
+
+.array-item .field>label{display:block}
+.field-feedback{min-block-size:1.4em;line-height:1.4}

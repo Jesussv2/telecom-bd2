@@ -24,7 +24,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel,Field,ConfigDict,StrictInt
 from app.service import Service,BusinessError,user_message
 from app.serialization import json_safe as safe
-from app.metadata import GROUPS,LABELS,fields,label
+from app.metadata import GROUPS,LABELS,fields,label,mongo_schema
 from app.presentation import COLUMNS,SECTIONS,SINGULAR,creation_title,filter_field
 from scripts.modelo_telecom import TABLES,COLLECTIONS
 from web_api.validation import FormValidationError,INPUT_RULES,validate_form
@@ -108,7 +108,7 @@ class WebService(Service):
             if spec.get('readonly'): continue
             target=spec.get('ref')
             if target: result[key]=target[0]
-            elif key in inferred: result[key]=inferred[key]
+            elif key.split('.')[-1] in inferred: result[key]=inferred[key.split('.')[-1]]
         return result
     @staticmethod
     def choice_label(table,row):
@@ -121,7 +121,43 @@ class WebService(Service):
         if selected is not None and not any(r[primary]==selected for r in rows):
             row=self.get(table,str(selected))
             if row: rows.insert(0,row)
-        return [(r[primary],self.choice_label(table,r)) for r in rows]
+        labels=self.choice_labels(table,rows)
+        return [(r[primary],labels[str(r[primary])]) for r in rows]
+    def choice_labels(self,table,rows):
+        """Etiquetas de negocio por lote; nunca una consulta por cada opción."""
+        primary=next(iter(fields(table)))
+        labels={str(row[primary]):self.choice_label(table,row) for row in rows}
+        joins={
+            'CONTRATO':('x.id_contrato,c.nombre,c.tipo_documento,c.numero_documento,p.nombre,l.numero',f'JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=x.id_cliente JOIN {SCHEMA}.PLAN_SERVICIO p ON p.id_plan=x.id_plan LEFT JOIN {SCHEMA}.LINEA l ON l.id_contrato=x.id_contrato'),
+            'LINEA':('x.id_linea,c.nombre,c.tipo_documento,c.numero_documento,ct.codigo',f'JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=x.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente'),
+            'ANTENA':('x.id_antena,e.codigo,e.nombre',f'JOIN {SCHEMA}.ESTACION_BASE e ON e.id_estacion=x.id_estacion'),
+            'EQUIPO':('x.id_equipo,e.codigo,e.nombre',f'JOIN {SCHEMA}.ESTACION_BASE e ON e.id_estacion=x.id_estacion'),
+            'SOLICITUD_ATENCION':('x.id_solicitud,l.numero,c.nombre',f'JOIN {SCHEMA}.LINEA l ON l.id_linea=x.id_linea JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente'),
+        }
+        if not rows or table not in joins:return labels
+        ids=list(labels);columns,join=joins[table]
+        with self.oracle() as conn,conn.cursor() as cur:
+            for offset in range(0,len(ids),900):
+                binds={f'v{i}':int(value) for i,value in enumerate(ids[offset:offset+900])}
+                cur.execute(f'SELECT {columns} FROM {SCHEMA}.{table} x {join} WHERE x.{primary} IN ('+','.join(':'+key for key in binds)+')',binds)
+                for key,*parts in cur:
+                    if table=='CONTRATO':parts=[parts[0],parts[1]+' '+parts[2],parts[3],('Línea '+parts[4]) if parts[4] else 'Sin línea asociada']
+                    elif table=='LINEA':parts=[parts[0],parts[1]+' '+parts[2],parts[3]]
+                    elif table=='SOLICITUD_ATENCION':parts=['Línea '+parts[0],parts[1]]
+                    labels[str(key)]+=' · '+' · '.join(str(part) for part in parts)
+        return labels
+    def choices_page(self,table,q,limit,selected):
+        primary=next(iter(fields(table)))
+        rows=self.list(table,q,limit=limit+1);more=len(rows)>limit;rows=rows[:limit]
+        selected_row=next((row for row in rows if row[primary]==selected),None)
+        if selected is not None and selected_row is None:selected_row=self.get(table,str(selected))
+        all_rows=rows+([selected_row] if selected_row and selected_row not in rows else [])
+        labels=self.choice_labels(table,all_rows)
+        matches=[(row[primary],labels[str(row[primary])]) for row in rows]
+        selected_choice=(selected,labels[str(selected)]) if selected_row else None
+        # choices conserva la selección para los clientes anteriores; matches solo contiene coincidencias.
+        choices=matches if not selected_row or selected_row in rows else [selected_choice]+matches
+        return {'choices':choices,'matches':matches,'selected_choice':selected_choice,'more':more,'limit':limit}
     def _query(self,name,query='',status=None):
         # Alias web para la cola de atención; conserva las reglas del escritorio.
         if name=='SOLICITUD_ATENCION' and status==('estado','PENDIENTE'):
@@ -155,18 +191,24 @@ class WebService(Service):
         result=super().dashboard()
         labels=self.reference_labels('SOLICITUD_ATENCION',result['recent']).get('id_linea',{})
         for row in result['recent']:
-            row['numero_linea']=labels.get(str(row.get('id_linea')))
+            text=labels.get(str(row.get('id_linea')))
+            row['numero_linea']=text.split(' · ',1)[0] if text else None
         return result
     def reference_labels(self,name,rows):
         result={}
         with self.oracle() as conn,conn.cursor() as cur:
             for key,target in self.reference_tables(name).items():
-                ids=sorted({int(row[key]) for row in rows if row.get(key) is not None})
+                values=[]
+                for row in rows:
+                    value=row
+                    for part in key.split('.'):value=value.get(part) if isinstance(value,dict) else None
+                    values.extend(value if isinstance(value,list) else [value])
+                ids=sorted({int(value) for value in values if isinstance(value,(int,float,Decimal)) and not isinstance(value,bool)})
                 if not ids: continue
                 cols=list(fields(target)); binds={f'v{i}':value for i,value in enumerate(ids)}
                 cur.execute(f'SELECT {",".join(cols)} FROM {SCHEMA}.{target} WHERE {cols[0]} IN ('+','.join(':'+k for k in binds)+')',binds)
                 records=[dict(zip(cols,row)) for row in cur.fetchall()]
-                result[key]={str(row[cols[0]]):self.choice_label(target,row) for row in records}
+                result[key]=self.choice_labels(target,records)
         return result
 
 class Login(BaseModel):
@@ -350,6 +392,13 @@ def create_app(login_config=None,services=None,state=None):
             for key,spec in fields(name).items():
                 descriptor=dict(spec,label=label(key),**INPUT_RULES.get(name,{}).get(key,{}))
                 if key in ref_tables and not spec.get('readonly'): descriptor['ref']=[ref_tables[key],key]
+                leaf=key.split('.')[-1]
+                if spec['kind']=='json' and spec['spec'].get('bsonType')=='array' and leaf in ref_tables:
+                    descriptor['item_ref']=[ref_tables[leaf],leaf]
+                    descriptor['label']={'id_antena':'Antenas relacionadas','id_equipo':'Equipos relacionados'}.get(leaf,label(leaf))
+                if name in COLLECTIONS and '.' in key:
+                    parent,child=key.split('.',1);root=mongo_schema(name);group=root.get('properties',{}).get(parent,{})
+                    if parent not in root.get('required',[]) and child in group.get('required',[]):descriptor['required_with_group']=parent
                 descriptors[key]=descriptor
             if name=='ESTACION_BASE':
                 descriptors['distrito']['readonly']=True
@@ -382,7 +431,7 @@ def create_app(login_config=None,services=None,state=None):
     @app.get('/api/choices/{name}')
     def choices(name:str,q:str=Query('',max_length=150),limit:int=Query(1000,ge=1,le=1000),selected:int|None=Query(None,ge=1),svc=Depends(service)):
         if name not in TABLES: raise HTTPException(404,'Referencia no encontrada.')
-        return {'choices':safe(svc.reference_choices(name,q,limit,selected))}
+        return safe(svc.choices_page(name,q,limit,selected))
     @app.get('/api/audit')
     def audit_history(entity:str=Query('',max_length=40),record:str=Query('',max_length=80),action:str=Query('',max_length=10),user:str=Query('',max_length=100),page:int=Query(1,ge=1,le=1000),svc=Depends(service)):
         return safe(audit.page(svc,entity,record,action,user,page))
@@ -405,6 +454,11 @@ def create_app(login_config=None,services=None,state=None):
         if row is None: raise HTTPException(404,'El registro ya no existe.')
         response.headers['ETag']='"'+changes.version(row)+'"'
         return safe(changes.tagged(row))
+    @app.get('/api/entities/{name}/{key}/details')
+    def record_details(name:str,key:str,svc=Depends(service)):
+        entity(name);row=svc.get(name,key)
+        if row is None:raise HTTPException(404,'El registro ya no existe.')
+        return {'row':safe(changes.tagged(row)),'references':svc.reference_labels(name,[row])}
     @app.post('/api/entities/{name}',status_code=201)
     def create(name:str,body:Values,entry=Depends(session),svc=Depends(writer)):
         key=svc.save(name,values(name,body.values),actor=entry['username']); return {'id':safe(key)}

@@ -4,7 +4,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {api,send,useToken,type Session} from './api';
 
-export default function Login({onLogin}:{onLogin:(session:Session)=>void}){
+export default function Login({onLogin,notice}:{onLogin:(session:Session)=>void;notice?:string}){
  const[username,setUsername]=useState(''),[password,setPassword]=useState('');
  const[visible,setVisible]=useState(false),[pending,setPending]=useState(false),[error,setError]=useState('');
  const errorBox=useRef<HTMLDivElement>(null),submitting=useRef(false);
@@ -17,9 +17,10 @@ export default function Login({onLogin}:{onLogin:(session:Session)=>void}){
  }
  return <div className="auth-page">
   <section className="auth-access" aria-labelledby="auth-title">
-   <header className="auth-header"><div className="auth-brand" aria-label="Telecom"><span className="auth-brand-symbol"><Signal size={24} aria-hidden="true"/></span><span>telecom<span className="auth-brand-period">.</span></span></div></header>
+   <header className="auth-header"><div className="auth-brand"><span className="auth-brand-symbol"><Signal size={24} aria-hidden="true"/></span><span>telecom<span className="auth-brand-period">.</span></span></div></header>
    <div className="auth-form-area"><form className="auth-form" onSubmit={submit} aria-labelledby="auth-title" aria-describedby={error?'auth-error':'auth-intro'} aria-busy={pending}>
     <h1 id="auth-title">Inicia sesión</h1>
+    {notice&&<p className="auth-session-note" role="status">{notice}</p>}
     <p id="auth-intro" className="auth-intro">Tu espacio para gestionar servicios, red y atención.</p>
     {error&&<div id="auth-error" ref={errorBox} className="auth-error" role="alert" tabIndex={-1}><AlertCircle size={20} aria-hidden="true"/><div><strong>No pudimos iniciar sesión</strong><p>{error}</p></div></div>}
     <div className="auth-field"><label htmlFor="username">Usuario</label><Input id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required disabled={pending} value={username} onChange={event=>setUsername(event.target.value)} placeholder="Ingresa tu usuario"/></div>

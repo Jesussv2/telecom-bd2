@@ -1,9 +1,9 @@
 import TableScroll from './TableScroll';
 import Select from './Select';
-import {useEffect,useMemo,useState,type FormEvent} from 'react';
+import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {BarChart3,Download,FileText,LoaderCircle,RefreshCw,ChevronLeft,ChevronRight} from 'lucide-react';
 import {Button} from '@/components/ui/button';
-import {api,ApiError,human,lima,type Json} from './api';
+import {api,apiFile,ApiError,human,lima,type Json} from './api';
 import {GeoPicker,geoPrefix,emptyGeo,type GeoSelection} from './Geography';
 import ReferenceSelect from './ReferenceSelect';
 import {exactNumber} from './numbers';
@@ -17,11 +17,13 @@ function message(error:unknown){return error instanceof ApiError&&Object.keys(er
 export default function Reports(){
  const[options,setOptions]=useState<Options>({}),[kind,setKind]=useState('pagos'),[month,setMonth]=useState(''),[state,setState]=useState('REGISTRADO'),[zone,setZone]=useState<GeoSelection>(emptyGeo),[station,setStation]=useState('');
  const[data,setData]=useState<Report>(),[loading,setLoading]=useState(false),[error,setError]=useState(''),[revision,setRevision]=useState(0),[page,setPage]=useState(1),[downloading,setDownloading]=useState('');
+ const downloadController=useRef<AbortController|null>(null);
  useEffect(()=>{if(Object.keys(options).length)return;api<Options>('/report-options').then(setOptions).catch(e=>setError(e.message))},[revision]);
  const geo=geoPrefix(zone),geographic=options[kind]?.geography??false;
  const query=useMemo(()=>new URLSearchParams({month,state,...(geographic&&geo?{geo}:{}),...(geographic&&station?{station}:{})}).toString(),[month,state,geographic,geo,station]);
+ useEffect(()=>()=>downloadController.current?.abort(),[kind,query]);
  useEffect(()=>{let active=true;if(!options[kind])return;setLoading(true);setError('');setPage(1);api<Report>('/reports/'+kind+'?'+query).then(result=>{if(active)setData(result)}).catch(e=>{if(active){setError(message(e));setData(undefined)}}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[kind,query,revision,options]);
- async function download(format:string){if(!data||loading)return;setDownloading(format);setError('');try{const params=new URLSearchParams({month:data.filters.month,state:data.filters.state,format,...(data.filters.geo?{geo:data.filters.geo}:{}),...(data.filters.station?{station:String(data.filters.station)}:{})});const response=await fetch('/api/reports/'+data.kind+'/download?'+params,{credentials:'same-origin'});if(!response.ok){const body=await response.json();throw new Error(body.detail??'No se pudo generar el archivo.')}const url=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=url;link.download='telecom-'+data.kind+'-'+(data.filters.month||'historial')+'.'+format;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){setError(message(e))}finally{setDownloading('')}}
+ async function download(format:string){if(!data||loading||downloadController.current)return;const controller=new AbortController();downloadController.current=controller;setDownloading(format);setError('');try{const params=new URLSearchParams({month:data.filters.month,state:data.filters.state,format,...(data.filters.geo?{geo:data.filters.geo}:{}),...(data.filters.station?{station:String(data.filters.station)}:{})});const file=await apiFile('/reports/'+data.kind+'/download?'+params,format==='pdf'?'application/pdf':'text/csv',{signal:controller.signal});const url=URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download='telecom-'+data.kind+'-'+(data.filters.month||'historial')+'.'+format;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){if(!controller.signal.aborted)setError(message(e))}finally{if(downloadController.current===controller)downloadController.current=null;setDownloading('')}}
  function selectKind(next:string){setKind(next);setState(options[next].default);setStation('');setZone(emptyGeo);setData(undefined)}
  const rows=data?.rows.slice((page-1)*10,page*10)??[];
  return <><div className="page-heading"><div><span className="eyebrow">CONSULTAS Y RESULTADOS</span><h1>Reportes de operaciones</h1><p>Consulta pagos, consumo y atención con los filtros que necesitas.</p></div><Button variant="outline" onClick={()=>setRevision(v=>v+1)} disabled={loading}><RefreshCw size={16}/>Actualizar</Button></div>
