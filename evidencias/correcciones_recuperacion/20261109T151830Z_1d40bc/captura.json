@@ -1,0 +1,12 @@
+{
+  "status": "FALLIDO",
+  "package": "exportaciones\\operativos_privados\\operativo_20261109T151831Z_600b4faa92ff",
+  "tag": "600b4faa92ff",
+  "started_utc": "2026-11-09T15:18:32.249207+00:00",
+  "cut_started_utc": "2026-11-09T15:18:33.717017+00:00",
+  "oracle_write_locks_proved": 2,
+  "mongo_fsync_lock_proved": true,
+  "mongo_unlocked": true,
+  "oracle_locks_released": true,
+  "oracle_temporary_files_removed": true
+}

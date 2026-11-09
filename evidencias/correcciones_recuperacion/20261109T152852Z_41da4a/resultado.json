@@ -1,0 +1,8 @@
+{
+  "status": "VERIFICADO",
+  "package": "exportaciones\\operativos_privados\\operativo_20261109T152852Z_08b5fa8ec39b",
+  "capture_and_restore": true,
+  "evidence": "evidencias\\correcciones_recuperacion\\20261109T152852Z_41da4a",
+  "source_unchanged": true,
+  "destinations_removed": true
+}

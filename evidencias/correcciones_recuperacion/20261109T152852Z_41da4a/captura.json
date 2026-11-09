@@ -1,0 +1,30 @@
+{
+  "status": "CAPTURADO",
+  "package": "exportaciones\\operativos_privados\\operativo_20261109T152852Z_08b5fa8ec39b",
+  "tag": "08b5fa8ec39b",
+  "started_utc": "2026-11-09T15:28:53.671554+00:00",
+  "cut_started_utc": "2026-11-09T15:28:55.435672+00:00",
+  "oracle_write_locks_proved": 2,
+  "mongo_fsync_lock_proved": true,
+  "cut_ended_utc": "2026-11-09T15:30:21.021163+00:00",
+  "oracle_scn": 4337177,
+  "oracle_business_rows": 540,
+  "mongo_business_rows": 360,
+  "identity_rows": {
+    "AUTH_MUTEX": 1,
+    "AUTH_USERS": 4,
+    "AUTH_SESSIONS": 0,
+    "AUTH_ATTEMPTS": 0,
+    "AUTH_EVENTS": 199,
+    "AUTH_RUNS": 123,
+    "AUTH_JOBS": 0
+  },
+  "source_fingerprint": "4ba56d20deb8ca36332e9fab250c853595128990225ad81197b39fccb9c3c3fe",
+  "source_unchanged": true,
+  "key_separate": true,
+  "decryption_dpapi_and_portable_verified": true,
+  "code_sha256": "1e52202c6fc41dd8c90024714bb771275274b9e70af4b2193a50c2b4ac9d1b00",
+  "mongo_unlocked": true,
+  "oracle_locks_released": true,
+  "oracle_temporary_files_removed": true
+}

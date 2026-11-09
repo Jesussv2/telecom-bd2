@@ -1,0 +1,20 @@
+test_cleanup_refuses_other_paths (tests_web.test_recovery_protocol.RecoveryProtocol.test_cleanup_refuses_other_paths) ... ok
+test_corrupt_cipher_rejected_before_database (tests_web.test_recovery_protocol.RecoveryProtocol.test_corrupt_cipher_rejected_before_database) ... ok
+test_duplicate_payload_rejected (tests_web.test_recovery_protocol.RecoveryProtocol.test_duplicate_payload_rejected) ... ok
+test_expansion_limit (tests_web.test_recovery_protocol.RecoveryProtocol.test_expansion_limit) ... ok
+test_manifest_cut_authenticated (tests_web.test_recovery_protocol.RecoveryProtocol.test_manifest_cut_authenticated) ... ok
+test_missing_required_payload (tests_web.test_recovery_protocol.RecoveryProtocol.test_missing_required_payload) ... ok
+test_modified_cipher_with_recalculated_hash_still_rejected (tests_web.test_recovery_protocol.RecoveryProtocol.test_modified_cipher_with_recalculated_hash_still_rejected) ... ok
+test_nonce_and_tag_validation (tests_web.test_recovery_protocol.RecoveryProtocol.test_nonce_and_tag_validation) ... ok
+test_owned_readonly_stage_cleanup (tests_web.test_recovery_protocol.RecoveryProtocol.test_owned_readonly_stage_cleanup) ... ok
+test_roundtrip_and_key_outside_bundle (tests_web.test_recovery_protocol.RecoveryProtocol.test_roundtrip_and_key_outside_bundle) ... ok
+test_source_fingerprint_includes_nested_values (tests_web.test_recovery_protocol.RecoveryProtocol.test_source_fingerprint_includes_nested_values) ... ok
+test_unsafe_paths_rejected (tests_web.test_recovery_protocol.RecoveryProtocol.test_unsafe_paths_rejected) ... ok
+test_windows_name_collisions_rejected (tests_web.test_recovery_protocol.RecoveryProtocol.test_windows_name_collisions_rejected) ... ok
+test_windows_powershell_environment_separated (tests_web.test_recovery_protocol.RecoveryProtocol.test_windows_powershell_environment_separated) ... ok
+test_wrong_portable_key (tests_web.test_recovery_protocol.RecoveryProtocol.test_wrong_portable_key) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.603s
+
+OK

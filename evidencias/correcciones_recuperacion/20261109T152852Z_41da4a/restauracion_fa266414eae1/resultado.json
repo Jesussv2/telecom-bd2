@@ -1,0 +1,55 @@
+{
+  "status": "VERIFICADO",
+  "started_utc": "2026-11-09T15:30:24.293562+00:00",
+  "oracle": {
+    "B": "BD2_R_FA266414EAE1_B",
+    "I": "BD2_R_FA266414EAE1_I",
+    "O": "BD2_R_FA266414EAE1_O",
+    "R": "BD2_R_FA266414EAE1_R",
+    "A": "BD2_R_FA266414EAE1_A"
+  },
+  "mongo": "telecom_recovery_fa266414eae1",
+  "bundle_authenticated_before_ddl": true,
+  "portable_key": true,
+  "code_archive_sha256": "1e52202c6fc41dd8c90024714bb771275274b9e70af4b2193a50c2b4ac9d1b00",
+  "oracle_rows_and_structure_equal": true,
+  "identity_rows_and_structure_equal": true,
+  "mongo_rows_validators_indexes_equal": true,
+  "oracle_grants_equal": true,
+  "mongo_roles_equal": true,
+  "previous_sessions_attempts_jobs_invalidated": true,
+  "owners_locked": true,
+  "database_passwords_rotated": true,
+  "directory_access_omitted": true,
+  "oracle_constraints_crud": [
+    "Identity y CRUD en destino; rollback de los datos temporales",
+    "UNIQUE conservado",
+    "CHECK conservado",
+    "FK conservada dentro del esquema destino"
+  ],
+  "mongo_constraints_crud": [
+    "CRUD transaccional en destino; transacción abortada",
+    "Validación estricta conservada"
+  ],
+  "application": {
+    "http_requests": 27,
+    "readiness_dependencies": 5,
+    "database_denials": 14,
+    "crud_both_engines": true,
+    "reader_write_rejected": true,
+    "optimistic_conflicts_rejected": true,
+    "persistent_session_reopened": true,
+    "source_access_rejected": true,
+    "previous_sessions_absent": true,
+    "synthetic_replay_cookie_rejected": true,
+    "synthetic_accounts_only": true,
+    "served_from_recovered_code": true
+  },
+  "application_audits_verified_both_engines": true,
+  "recovered_business_unchanged_after_crud": true,
+  "completed_utc": "2026-11-09T15:31:07.692569+00:00",
+  "source_before": "4ba56d20deb8ca36332e9fab250c853595128990225ad81197b39fccb9c3c3fe",
+  "cleanup_errors": [],
+  "destinations_removed": true,
+  "source_unchanged": true
+}

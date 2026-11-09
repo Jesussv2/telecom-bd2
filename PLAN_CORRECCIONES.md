@@ -2,7 +2,7 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado actualizado al 8 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3–6 aplicadas. Cerrados H01, H02, H05, H06, H07, H09, H10, H11, H12, H14, H16, H17, H18, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla. H15 conserva el ensayo completo en un segundo equipo. El siguiente bloque técnico es la fase 7: recuperación coordinada y entrega final, H03/H04.
+Estado actualizado al 9 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3–6 y recuperación coordinada de fase 7 verificadas. Cerrados H01, H02, H03, H05, H06, H07, H09, H10, H11, H12, H14, H16, H17, H18, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla. H15 conserva el ensayo completo en un segundo equipo. La entrega académica sincronizada, H04, sigue pendiente.
 
 La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
@@ -162,13 +162,15 @@ La regresión aislada y el navegador pasaron en ambas muestras; siete comprobaci
 
 Trabajo:
 
-- Completar el exportador de respaldo operativo privado con datos, identidades, permisos y configuración recuperable. Protegerlo y distinguirlo del material académico sin secretos ni verificadores de contraseña.
-- Obtener un corte coordinado entre ambos motores, con escrituras controladas, y registrar el alcance temporal. No afirmar consistencia global por combinar dos exportaciones independientes.
-- Restaurar en destinos aislados; verificar contenido, restricciones, índices, permisos y acceso. Documentar la invalidación de sesiones previas y la recuperación de cuentas.
+- [x] Completar el exportador de respaldo operativo privado con datos, identidades, permisos y configuración recuperable. Protegerlo y distinguirlo del material académico sin secretos ni verificadores de contraseña.
+- [x] Obtener un corte coordinado entre ambos motores, con escrituras controladas, y registrar el alcance temporal. No afirmar consistencia global por combinar dos exportaciones independientes.
+- [x] Restaurar en destinos aislados; verificar contenido, restricciones, índices, permisos y acceso. Documentar la invalidación de sesiones previas y la recuperación de cuentas.
 - Generar una nueva carpeta de entrega desde la versión identificada, con manifiesto y hashes. Mantener el respaldo previo y los certificados históricos identificados como tales.
 - Actualizar generadores, informe, modelos, evidencia CRUD/seguridad, scripts, manuales y presentación. Comprobar que las afirmaciones y capturas corresponden a la versión entregada.
 - Completar portada únicamente con los datos reales disponibles y dejar los restantes identificados como pendientes hasta que se proporcionen.
 - Hacer un ensayo de exposición: acceso personal, consulta, alta/edición, rechazo por permisos, conflicto concurrente, auditoría, consistencia, reportes y recuperación.
+
+**Avance de recuperación (puntos 1 y 2):** respaldo privado AES-256-GCM con dos esquemas Oracle y MongoDB en el mismo intervalo estable; 900 registros de negocio, catálogos, auditorías, cuatro identidades, permisos, configuración y código. Clave transferible fuera de OneDrive, separada del paquete, además de DPAPI. Recuperación con remapeo y credenciales técnicas nuevas; 27 peticiones API, 14 denegaciones en motores, CRUD y auditoría, conflictos y sesiones persistentes comprobados desde el código recuperado. Rechazo de una cookie sintética previa y purga de sesiones, intentos y leases solo en el destino. Origen intacto; destinos y temporales retirados; web principal reactivada. Ensayo de fallo de exportación y 15 pruebas del protocolo aprobados. Guía: `RECUPERACION_OPERATIVA.md`; evidencia consolidada: `evidencias/correcciones_recuperacion/resultado.json`. No se ha acreditado copia externa ni ensayo en otro equipo (H15).
 
 **Entregables:** respaldo operativo probado, exportaciones académicas, informe, diagramas, presentación, aplicación y paquete final coherente.
 
@@ -180,7 +182,7 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 
 - [x] H01 — Preservación de campos MongoDB — fase 2; incluye edición, reparación y grupos opcionales con metadatos adicionales.
 - [x] H02 — Reglas contrato/línea — fase 2; altas, cambios de estado, reasignación, borrado y concurrencia verificados.
-- [ ] H03 — Respaldo y restauración completos — preparación en fases 0/1; cierre en fase 7.
+- [x] H03 — Respaldo y restauración completos — fase 7; corte coordinado con identidades/configuración/permisos, recuperación y aplicación aisladas verificadas en el equipo actual.
 - [ ] H04 — Entrega sincronizada — fase 7.
 - [x] H05 — Pruebas aisladas y corregidas — fase 1; 53 web y 15 escritorio aprobadas en cada una de las dos muestras, más navegador.
 - [x] H06 — Escritura segura de la versión de escritorio — fase 2; copia persistente y cuentas independientes, sin acceso al negocio ni identidades de la web.

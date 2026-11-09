@@ -11,12 +11,14 @@ from scripts.desktop_config import powershell
 def protect_folder(path):
     env=dict(os.environ,BD2_PRIVATE_FOLDER=str(path))
     powershell("""$ErrorActionPreference='Stop'
-$acl=Get-Acl -LiteralPath $env:BD2_PRIVATE_FOLDER
+$acl=[Security.AccessControl.DirectorySecurity]::new()
 $acl.SetAccessRuleProtection($true,$false)
 $account=[Security.Principal.WindowsIdentity]::GetCurrent().Name
 $rule=[Security.AccessControl.FileSystemAccessRule]::new($account,'FullControl','ContainerInherit,ObjectInherit','None','Allow')
 $acl.AddAccessRule($rule)
-Set-Acl -LiteralPath $env:BD2_PRIVATE_FOLDER -AclObject $acl
+[IO.Directory]::SetAccessControl($env:BD2_PRIVATE_FOLDER,$acl)
+$check=[IO.Directory]::GetAccessControl($env:BD2_PRIVATE_FOLDER,[Security.AccessControl.AccessControlSections]::Access)
+if(-not $check.AreAccessRulesProtected){throw 'La carpeta privada no protege su DACL.'}
 """,env)
 
 
