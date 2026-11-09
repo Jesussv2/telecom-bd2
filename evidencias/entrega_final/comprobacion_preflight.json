@@ -1,0 +1,13 @@
+{
+  "status": "VERIFICADO",
+  "archive": "output\\Entrega_BD2_Telecom_20261109_preflight.zip",
+  "sha256": "e9d1b47baeb2ec14155b58b8d20cf65be533303ffb8b46cc8d869b793efee536",
+  "files_checked": 529,
+  "source_files_checked": 298,
+  "requirements_resolve": 17,
+  "native_restore_verified": true,
+  "original_desktop_files_verified": 13,
+  "compiled_assets_found": 2,
+  "zip_members_match_manifest": true,
+  "private_identity_tables_excluded": true
+}

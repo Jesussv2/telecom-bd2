@@ -1,6 +1,15 @@
 # Respaldos finales y restauración comprobada
 
-El paquete contiene respaldos **nativos** de las bases del proyecto y evidencia de restauración. Incluye los 450 registros de negocio, las ubicaciones auxiliares y el historial de auditoría existente al capturarlo. Es un respaldo lógico del proyecto; no es una imagen de Windows, Docker o del servidor completo.
+El paquete contiene respaldos **nativos** de las bases del proyecto y evidencia de restauración. El corte vigente del 9 de noviembre de 2026 incluye los 900 registros de negocio, las ubicaciones auxiliares y el historial de auditoría existente al capturarlo. Es un respaldo lógico del proyecto; no es una imagen de Windows, Docker o del servidor completo.
+
+
+## Corte académico vigente
+
+La entrega del 9 de noviembre de 2026 usa `scripts/entrega/Preparar-Corte.ps1`, que genera una carpeta nueva `exportaciones/academico_FECHA_ID/`, restaura y verifica el contenido y elimina únicamente sus copias de ensayo al terminar. En esa ruta la web permanece pausada durante captura y restauración y se reactiva después. El certificado registra explícitamente esa limpieza; no se borran ni reemplazan bases originales.
+
+El último corte incluye 540 filas y 360 documentos de negocio, más geografía y auditoría. Se excluyen las siete tablas de identidad. El respaldo operativo completo con identidad y configuración es otro producto, cifrado y privado, descrito en `RECUPERACION_OPERATIVA.md`; no se incluye en el ZIP académico.
+
+Los procedimientos generales descritos debajo conservan sus copias bloqueadas para inspección, salvo que un ejecutor de entrega documente su limpieza. Los respaldos previos mantienen su fecha y su estado histórico.
 
 ## Archivos del paquete
 
@@ -30,7 +39,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Respaldar-Y-Prob
 
 Requiere el entorno del proyecto preparado, Oracle disponible en 1521 y MongoDB del proyecto en 27018. Las claves se leen del archivo DPAPI existente y se pasan a los drivers en memoria. Los comandos de MongoDB usan un archivo de configuración efímero dentro del perfil local, eliminado al terminar; no se pasan claves en los argumentos del proceso.
 
-Durante la captura se detiene brevemente la web, se bloquean las 12 tablas Oracle contra escrituras y se utiliza `fsync` con bloqueo en la instancia MongoDB de 27018. Se captura el SCN y se genera el Data Pump con `FLASHBACK_SCN`. Esto permite obtener ambos respaldos con los datos detenidos durante esa ventana. Los bloqueos se liberan al finalizar o ante errores normales del procedimiento, y se reabre la web si estaba iniciada. La restauración se prueba después, sin detener la aplicación. Es necesario iniciar sesión de nuevo tras reiniciar la API.
+Durante la captura se detiene brevemente la web, se bloquean las 12 tablas Oracle contra escrituras y se utiliza `fsync` con bloqueo en la instancia MongoDB de 27018. Se captura el SCN y se genera el Data Pump con `FLASHBACK_SCN`. Esto permite obtener ambos respaldos con los datos detenidos durante esa ventana. Los bloqueos se liberan al finalizar o ante errores normales del procedimiento, y se reabre la web si estaba iniciada. La restauración se prueba después, sin detener la aplicación. Las sesiones actuales se conservan en Oracle y no se invalidan por un reinicio normal de la API.
 
 Los archivos Data Pump se transfieren por la conexión de Oracle, mediante BFILE y UTL_FILE; el procedimiento no depende de `docker cp`. Los archivos se crean con nombres nuevos en el directorio Oracle `BD2_EXPORT_DIR`.
 

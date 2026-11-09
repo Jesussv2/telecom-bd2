@@ -538,7 +538,7 @@ def isolation_probe(owner, dbname):
             try:
                 cur.execute(f'SELECT COUNT(*) FROM {ident(owner)}.CLIENTE')
             except oracledb.Error as exc:
-                assert exc.args[0].code in (942, 1031)
+                assert exc.args[0].code in (942, 1031, 41900)
             else:
                 raise RuntimeError('Una cuenta de aplicación pudo leer el esquema de prueba.')
         with MongoClient('127.0.0.1', 27018, username=config['mongo_user'], password=config['mongo_password'], authSource=DB, serverSelectionTimeoutMS=5000) as client:

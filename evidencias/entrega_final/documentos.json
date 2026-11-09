@@ -1,0 +1,102 @@
+{
+  "status": "VERIFICADO",
+  "created_utc": "2026-11-09T17:26:53.669420+00:00",
+  "report_pages": 39,
+  "report_visual_pages_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ],
+  "models_pages": 7,
+  "models_visual_pages_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "slides": 16,
+  "slides_visual_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "notes_slides": 16,
+  "editable_native_tables": 3,
+  "pdf_renderer": "LibreOffice 26.8.2 + Poppler",
+  "report_visual_revision": "render_v4; páginas 35 y 39 cambiaron, las otras 37 mantuvieron su texto",
+  "native_word_execution_verified": false,
+  "native_powerpoint_execution_verified": false,
+  "presentation_package_layout_import_checks": "PASS",
+  "packaging_privacy_tests": 4,
+  "auxiliary_30_requirement_interpretation_explained": true,
+  "files": {
+    "Informe_implementacion.docx": {
+      "bytes": 778943,
+      "sha256": "72d70a469fba31ac334f1c57074762a0c54ada328ed81f96838ac62af26688d8"
+    },
+    "Informe_implementacion.pdf": {
+      "bytes": 1612088,
+      "sha256": "e1c49ff0b6997192db8a89a73c71188c122ad0a4f491ba55e9a2df7949f64487"
+    },
+    "Modelos_y_mapas.pdf": {
+      "bytes": 1132077,
+      "sha256": "2b64fac8922d7edf518ea51a690722ebff76d877e35d82954bd0a9519a0c9ed3"
+    },
+    "Presentacion_Telecom_20261109_v2.pptx": {
+      "bytes": 260125,
+      "sha256": "cc4668fe8d7aa580d391b9b8bb5c0c2d886db05d49dab03e981b87812f6c9ba6"
+    }
+  }
+}

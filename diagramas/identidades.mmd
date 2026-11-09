@@ -1,0 +1,48 @@
+erDiagram
+  AUTH_USERS ||--o{ AUTH_SESSIONS : mantiene
+  AUTH_ATTEMPTS {
+    VARCHAR2 host_hash PK
+    NUMBER started
+    NUMBER attempts
+  }
+  AUTH_EVENTS {
+    VARCHAR2 id PK
+    NUMBER occurred
+    VARCHAR2 actor
+    VARCHAR2 action
+    VARCHAR2 target
+  }
+  AUTH_JOBS {
+    VARCHAR2 name PK
+    VARCHAR2 holder
+    NUMBER expires
+  }
+  AUTH_MUTEX {
+    NUMBER id PK
+  }
+  AUTH_RUNS {
+    VARCHAR2 id PK
+    NUMBER occurred
+    CLOB payload
+  }
+  AUTH_SESSIONS {
+    VARCHAR2 token_hash PK
+    VARCHAR2 username FK
+    VARCHAR2 csrf
+    NUMBER created
+    NUMBER expires
+    NUMBER seen
+  }
+  AUTH_USERS {
+    VARCHAR2 username PK
+    VARCHAR2 display
+    VARCHAR2 role
+    NUMBER admin
+    NUMBER active
+    NUMBER must_change
+    VARCHAR2 salt
+    VARCHAR2 password_hash
+    NUMBER created
+    VARCHAR2 password_algorithm
+    VARCHAR2 password_params
+  }

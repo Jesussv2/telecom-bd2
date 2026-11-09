@@ -1,7 +1,9 @@
+param([string]$Carpeta)
 $ErrorActionPreference='Stop'
 $root=Split-Path (Split-Path $PSScriptRoot)
-$inputFile=Join-Path $root 'output\entrega\Informe_implementacion.docx'
-$outputFile=Join-Path $root 'output\entrega\Informe_implementacion.pdf'
+if(-not $Carpeta){$Carpeta=Join-Path $root 'output\entrega_20261109'}
+$inputFile=Join-Path $Carpeta 'Informe_implementacion.docx'
+$outputFile=Join-Path $Carpeta 'Informe_implementacion.pdf'
 $word=$null
 $document=$null
 $owned=$false
@@ -13,6 +15,7 @@ try {
     $word.DisplayAlerts=0
     $word.AutomationSecurity=3
     $document=$word.Documents.Open($inputFile,$false,$true,$false)
+    $document.Repaginate()
     $document.ExportAsFixedFormat($outputFile,17)
     Write-Output ('PDF generado mediante Microsoft Word: '+$outputFile)
 } finally {

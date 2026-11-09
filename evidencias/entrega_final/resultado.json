@@ -1,0 +1,45 @@
+{
+  "status": "VERIFICADO",
+  "created_utc": "2026-11-09T17:30:26.432429+00:00",
+  "scope": [
+    "3 Documentación final",
+    "4 Paquete académico",
+    "5 Presentación y ensayo técnico"
+  ],
+  "archive": "output\\Entrega_BD2_Telecom_20261109.zip",
+  "archive_bytes": 8790768,
+  "sha256": "b93611488d013b4f71eabbcb6774a597c2f1daf9a9f27b7734125c0087a2c63c",
+  "manifest_files_checked": 530,
+  "source_files_checked": 298,
+  "report_pages": 39,
+  "model_pages": 7,
+  "slides_with_notes": 16,
+  "requirements_resolve": 17,
+  "business_records": 900,
+  "native_restore_verified": true,
+  "original_desktop_files_verified": 13,
+  "private_material_matches": 0,
+  "individual_human_rehearsal_accredited": false,
+  "academic_identity_pending": [
+    "segundo integrante y código",
+    "docente",
+    "sección"
+  ],
+  "other_pending": [
+    "H08 cambio personal y uso individual",
+    "H13 comprobación auditiva",
+    "H15 segundo equipo",
+    "copia externa separada de la clave",
+    "seguimiento y exposición reales"
+  ],
+  "application_ready_at_close": {
+    "checked_local": "2026-11-09T12:30:15-05:00",
+    "status": "ready",
+    "identity": true,
+    "oracle_operator": true,
+    "mongo_operator": true,
+    "oracle_reader": true,
+    "mongo_reader": true,
+    "integrity": "CLEAN"
+  }
+}

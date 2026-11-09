@@ -2,7 +2,7 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado actualizado al 9 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3–6 y recuperación coordinada de fase 7 verificadas. Cerrados H01, H02, H03, H05, H06, H07, H09, H10, H11, H12, H14, H16, H17, H18, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla. H15 conserva el ensayo completo en un segundo equipo. La entrega académica sincronizada, H04, sigue pendiente.
+Estado actualizado al 9 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3–6, recuperación coordinada y entrega sincronizada de fase 7 verificadas. Cerrados H01, H02, H03, H04, H05, H06, H07, H09, H10, H11, H12, H14, H16, H17, H18, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla. H15 conserva el ensayo completo en un segundo equipo. Los datos académicos pendientes, el seguimiento real y la exposición corresponden al equipo y al docente.
 
 La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
@@ -165,12 +165,15 @@ Trabajo:
 - [x] Completar el exportador de respaldo operativo privado con datos, identidades, permisos y configuración recuperable. Protegerlo y distinguirlo del material académico sin secretos ni verificadores de contraseña.
 - [x] Obtener un corte coordinado entre ambos motores, con escrituras controladas, y registrar el alcance temporal. No afirmar consistencia global por combinar dos exportaciones independientes.
 - [x] Restaurar en destinos aislados; verificar contenido, restricciones, índices, permisos y acceso. Documentar la invalidación de sesiones previas y la recuperación de cuentas.
-- Generar una nueva carpeta de entrega desde la versión identificada, con manifiesto y hashes. Mantener el respaldo previo y los certificados históricos identificados como tales.
-- Actualizar generadores, informe, modelos, evidencia CRUD/seguridad, scripts, manuales y presentación. Comprobar que las afirmaciones y capturas corresponden a la versión entregada.
-- Completar portada únicamente con los datos reales disponibles y dejar los restantes identificados como pendientes hasta que se proporcionen.
-- Hacer un ensayo de exposición: acceso personal, consulta, alta/edición, rechazo por permisos, conflicto concurrente, auditoría, consistencia, reportes y recuperación.
+- [x] Generar una nueva carpeta de entrega desde la versión identificada, con manifiesto y hashes. Mantener el respaldo previo y los certificados históricos identificados como tales.
+- [x] Actualizar generadores, informe, modelos, evidencia CRUD/seguridad, scripts, manuales y presentación. Comprobar que las afirmaciones y capturas corresponden a la versión entregada.
+- [x] Completar portada únicamente con los datos reales disponibles y dejar los restantes identificados como pendientes hasta que se proporcionen.
+- [x] Comprobar mediante ensayo técnico automatizado el acceso individual sintético, consulta, CRUD, rechazo por permisos, conflicto concurrente, auditoría, consistencia, reportes y evidencia de recuperación.
+- [ ] Practicar oralmente con los integrantes reales y realizar la exposición. El ensayo automatizado no sustituye estas actividades.
 
 **Avance de recuperación (puntos 1 y 2):** respaldo privado AES-256-GCM con dos esquemas Oracle y MongoDB en el mismo intervalo estable; 900 registros de negocio, catálogos, auditorías, cuatro identidades, permisos, configuración y código. Clave transferible fuera de OneDrive, separada del paquete, además de DPAPI. Recuperación con remapeo y credenciales técnicas nuevas; 27 peticiones API, 14 denegaciones en motores, CRUD y auditoría, conflictos y sesiones persistentes comprobados desde el código recuperado. Rechazo de una cookie sintética previa y purga de sesiones, intentos y leases solo en el destino. Origen intacto; destinos y temporales retirados; web principal reactivada. Ensayo de fallo de exportación y 15 pruebas del protocolo aprobados. Guía: `RECUPERACION_OPERATIVA.md`; evidencia consolidada: `evidencias/correcciones_recuperacion/resultado.json`. No se ha acreditado copia externa ni ensayo en otro equipo (H15).
+
+**Cierre técnico de entrega (puntos 3, 4 y 5):** informe DOCX/PDF de 39 páginas, modelos PDF A3 de siete páginas y fuentes editables, presentación de 16 diapositivas con notas y guion de 12 a 15 minutos. Exportación académica de 540 filas y 360 documentos, restaurada y comparada con sus restricciones, índices y validadores; destinos retirados. Ensayo actual de siete grupos generales y ocho de demostración, con trece capturas nuevas; origen completo intacto. Revisión visual de todas las páginas y diapositivas, validación estructural e importación de la presentación y cuatro pruebas del control de privacidad. La edición previa de comprobación validó 529 archivos, 298 fuentes, los trece originales del escritorio y diecisiete requisitos con rutas existentes, sin coincidencias de material privado activo. Evidencias: `evidencias/entrega_final/documentos.json`, `comprobacion_preflight.json`, `paquete.json` y el ensayo `ensayo_20261109T160250Z_0954d3`. El ZIP final conserva su manifiesto y SHA256; los respaldos privados no se distribuyen. Quedan pendientes segundo integrante/código, docente, sección, seguimiento y sustentación reales. No se acredita ejecución nativa de Office ni instalación en otra máquina.
 
 **Entregables:** respaldo operativo probado, exportaciones académicas, informe, diagramas, presentación, aplicación y paquete final coherente.
 
@@ -183,7 +186,7 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [x] H01 — Preservación de campos MongoDB — fase 2; incluye edición, reparación y grupos opcionales con metadatos adicionales.
 - [x] H02 — Reglas contrato/línea — fase 2; altas, cambios de estado, reasignación, borrado y concurrencia verificados.
 - [x] H03 — Respaldo y restauración completos — fase 7; corte coordinado con identidades/configuración/permisos, recuperación y aplicación aisladas verificadas en el equipo actual.
-- [ ] H04 — Entrega sincronizada — fase 7.
+- [x] H04 — Entrega sincronizada — fase 7; documentos, modelos, exportaciones nativas, fuentes, interfaz compilada, evidencias y matriz del PDF comprobados mediante manifiesto y hashes. Los actos académicos y datos personales pendientes se declaran expresamente.
 - [x] H05 — Pruebas aisladas y corregidas — fase 1; 53 web y 15 escritorio aprobadas en cada una de las dos muestras, más navegador.
 - [x] H06 — Escritura segura de la versión de escritorio — fase 2; copia persistente y cuentas independientes, sin acceso al negocio ni identidades de la web.
 - [x] H07 — Límite de intentos y registro de fallos — fase 3; comprobado entre cuentas, orígenes, reinicios y procesos concurrentes.
@@ -206,4 +209,4 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 
 Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
 
-Las fases 0, 1 y 2 quedaron verificadas. Las fases 3–6 conservan los pendientes explícitos de H08, H13 y H15; sus demás hallazgos están cerrados. El siguiente bloque técnico es la fase 7, recuperación coordinada y entrega académica vigente. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.
+Las fases 0, 1 y 2 quedaron verificadas. Las fases 3–6 conservan los pendientes explícitos de H08, H13 y H15; sus demás hallazgos están cerrados. La fase 7 tiene recuperación y productos técnicos de entrega verificados; siguen pendientes las actividades académicas reales del equipo y el traslado físico del respaldo. No se estiman fechas sin conocer la fecha de entrega ni el entorno adicional disponible.

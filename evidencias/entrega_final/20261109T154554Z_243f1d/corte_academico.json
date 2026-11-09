@@ -1,0 +1,12 @@
+{
+  "status": "VERIFICADO",
+  "package": "exportaciones\\academico_20261109T154554Z_243f1d",
+  "oracle_business_rows": 540,
+  "mongo_business_documents": 360,
+  "identity_tables_in_public_export": false,
+  "native_restore_verified": true,
+  "temporary_destinations_removed": true,
+  "source_unchanged": true,
+  "source_fingerprint": "4b8d0f3f5752dd3a1a894f90d73dab7a95d8773266bfa47036758acd9fd4d2d6",
+  "source_pdf_sha256": "f6abe91cb2cc3cd37b68d53e14b10abd4c654681fd589d56a4bf9dbd3201b92a"
+}

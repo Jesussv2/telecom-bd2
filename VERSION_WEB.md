@@ -1,5 +1,7 @@
 # Telecom: versión web y comparación con escritorio
 
+Estado vigente al 9 de noviembre de 2026: 900 registros de negocio, identidad y sesiones persistentes, reconciliación, supervisión y rendimiento medido. La versión activa de escritorio utiliza bases independientes y comparte servicios corregidos. La entrega y las verificaciones vigentes están en `ENTREGA_ACADEMICA.md`; los resultados iniciales inferiores mantienen su alcance histórico.
+
 La pasada de mejoras con Impeccable unifica contraste y tipografía, completa el menú móvil, incorpora fichas operativas en pantallas pequeñas y centraliza los tokens de diseño. Ver `MEJORAS_INTERFAZ.md` y `DESIGN.md` para el resultado, los componentes y los límites de la verificación.
 
 Actualización del 4 de noviembre: la versión 2 incorpora cuentas individuales, administración de accesos, sesiones persistentes Oracle, revisión y reparación auditada de referencias y mediciones de rendimiento visibles en la web. La cuenta personal inicial es `jesus.cordova`; consultar `OPERACION_WEB.md` y `Ver-Accesos-Web.cmd` para el primer ingreso.
@@ -62,11 +64,11 @@ npm --prefix web run dev
 
 Vite muestra su URL local en el puerto 5173 y reenvía `/api` al servidor en 8770. Para reiniciar la API después de modificar Python, utiliza Detener-Web.cmd y Abrir-Web.cmd.
 
-Las sesiones duran ocho horas y se mantienen en memoria del servidor. Reiniciarlo requiere iniciar sesión otra vez. Se utilizan cookies HttpOnly y SameSite, validación de origen y token CSRF para las escrituras. Las contraseñas locales se conservan cifradas mediante Windows DPAPI en el archivo de credenciales existente. Las conexiones del operador usan TELECOM_APP/telecom_app y las de consulta TELECOM_LECTOR/telecom_lector; el navegador no recibe credenciales de las bases.
+Las sesiones duran ocho horas y se conservan en el esquema Oracle de identidad. Un reinicio normal del servidor mantiene las sesiones no revocadas y no vencidas. Se utilizan cookies HttpOnly y SameSite, validación de origen y token CSRF para las escrituras. Las contraseñas locales se conservan cifradas mediante Windows DPAPI en el archivo de credenciales existente. Las conexiones del operador usan TELECOM_APP/telecom_app y las de consulta TELECOM_LECTOR/telecom_lector; el navegador no recibe credenciales de las bases.
 
-El esquema OpenAPI se consulta en `/api/openapi` después de iniciar sesión. El acceso público `/api/health` indica si el servidor está iniciado; la conexión con las bases se verifica al abrirlo y al ejecutar las consultas.
+El esquema OpenAPI se consulta en `/api/openapi` después de iniciar sesión. El acceso público `/api/health` indica vida del servidor; `/api/ready` comprueba identidad y las cuatro conexiones de negocio, mientras `/api/status` ofrece el diagnóstico seguro. El supervisor y los registros de operación se describen en `OPERACION_Y_MANTENIMIENTO.md`.
 
-## Verificación realizada
+## Verificación inicial histórica
 
 Se aprobaron **32 pruebas web** que incluyen CRUD de los 15 módulos, autenticación, CSRF, permisos, validaciones, geografía, reportes, auditoría atómica y control de ediciones simultáneas. También se aprobaron las **11 pruebas de escritorio y datos de Perú**.
 

@@ -1,0 +1,20 @@
+{
+  "status": "VERIFICADO",
+  "checks": [
+    "Acceso y resumen actual con 60 registros por entidad en destinos aislados",
+    "Listado y ficha con identificación, contacto y estado agrupados",
+    "Expediente con datos comerciales y documentos relacionados",
+    "Alta, edición, conflicto entre dos pestañas, borrador preservado y eliminación",
+    "CRUD de MongoDB y auditoría persistente tras eliminar el registro",
+    "Reporte filtrado y descarga PDF válida",
+    "Comprobación de referencias sin registros huérfanos en la copia",
+    "Rol de consulta sin controles de edición y escritura rechazada por la API"
+  ],
+  "pageErrors": [],
+  "pdf": {
+    "status": 200,
+    "bytes": 83523,
+    "magic": "%PDF-"
+  },
+  "isolated": true
+}

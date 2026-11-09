@@ -1,54 +1,51 @@
-# Entrega académica de Base de Datos II
+# Entrega académica de Telecom
 
-Integrante confirmado: **Jesús Cordova Cornejo, 202212095**. Faltan el segundo integrante, su código, el docente y la sección. Se señalan en la portada; no se inventaron nombres ni contribuciones.
+Edición del 9 de noviembre de 2026. Integrante confirmado: **Jesús Cordova Cornejo, 202212095**. El segundo integrante y su código, el docente y la sección siguen pendientes. Lucía Torres Vega [DEMO] es una cuenta ficticia de pruebas, no una integrante del trabajo.
 
-La carpeta `output/entrega/` contiene el informe editable, su PDF, los modelos y mapas, la presentación editable y ejemplos de documentos. `output/Entrega_BD2_Telecom.zip` reúne esos archivos, las bases exportadas, el código de las dos interfaces, los scripts y las evidencias.
+## Productos
 
-## Relación con lo solicitado
+La carpeta `output/entrega_20261109/` contiene el informe editable y PDF, los modelos en PDF A3, PNG y SVG, la presentación editable de 16 diapositivas, ejemplos BSON y fuentes. El ZIP final `output/Entrega_BD2_Telecom_20261109.zip` reúne la entrega organizada y su manifiesto de integridad.
 
-- Contexto investigado: informe, fuentes citadas y mapas de elaboración propia.
-- Justificación Oracle y MongoDB: decisiones de almacenamiento, estructura y límites explicados en el informe.
-- ER y diccionario relacional: nueve tablas de negocio y tres auxiliares, con tipos, claves, reglas e índices.
-- Modelo documental: seis colecciones de negocio, ejemplos completos, tipos, anidamiento, referencias e índices. La colección de auditoría está documentada en la guía técnica y los scripts.
-- Implementación: scripts Oracle y MongoDB, 30 registros por tabla o colección de negocio y datos peruanos sintéticos.
-- Pruebas: 37 pruebas web y de protección de respaldos y 11 de escritorio aprobadas en la ejecución consolidada. Se incluyen capturas y evidencia de permisos y CRUD.
-- Exportaciones: dumps nativos y prueba real de restauración en destinos lógicos separados, con SHA256 y sin claves.
-- Informe y presentación: DOCX, PDF y PPTX editable. Los modelos también se entregan como SVG, PNG y Mermaid.
-- Aplicativo: fuentes de escritorio y web, distribución web compilada y dependencias declaradas. No se incluye el entorno virtual ni node_modules.
+Al descomprimir el ZIP, abrir `01_Informe_y_presentacion` para el informe y la presentación; `02_Modelos` para los diagramas; `05_Exportaciones` para los archivos nativos; y `07_Guias` para instalación, guion y matriz de requisitos. El código y la interfaz compilada están en `04_Aplicacion`: esa carpeta es la raíz desde la que se siguen los pasos de instalación. No es necesario copiar las evidencias de revisión a la base ni ejecutar migraciones sobre el equipo de origen para leer la entrega.
 
-El seguimiento en clase, las respuestas al docente y la exposición de semana 15 son actividades del equipo. El paquete no acredita que hayan ocurrido ni asigna una calificación.
+1. Informe completo y presentación con notas y fuentes.
+2. Modelos relacional y documental, geografía, auditoría, identidades y arquitectura.
+3. Scripts Oracle y MongoDB de creación, configuración, consultas y CRUD.
+4. Aplicación web compilada y fuentes de web y escritorio, con dependencias declaradas.
+5. Exportaciones académicas nativas de Oracle y MongoDB con restauración real comprobada.
+6. Evidencias identificadas de pruebas, seguridad, rendimiento y recuperación.
+7. Guías, matriz del PDF y guion de sustentación con preguntas de preparación.
 
-## Guion sugerido de exposición
+La implementación tiene **60 registros por cada una de nueve tablas y seis colecciones de negocio: 900 registros**. El catálogo UBIGEO, sus asociaciones, los historiales y las identidades se cuentan aparte. La semilla reproducible crea 30 por entidad; la ampliación a 60 conserva las muestras originales y asigna identificadores nuevos a las copias. No se presupone numeración continua.
 
-Duración orientativa de 12 a 15 minutos, ajustable a las indicaciones del docente.
+## Qué está comprobado
 
-1. Explicar el problema y el contexto peruano. Diferenciar el tamaño real del mercado de los 450 registros sintéticos.
-2. Mostrar el mapa de procesos y justificar la división entre motores.
-3. Explicar las relaciones Oracle y el anidamiento MongoDB. Aclarar que contrato con línea es uno a cero o uno y que las referencias entre motores no son FK automáticas.
-4. Abrir `Abrir-Web.cmd`. Iniciar sesión sin proyectar las claves. Mostrar un expediente de línea, un reporte y sus filtros.
-5. Con operador, crear un cliente temporal con DNI de formato válido que no exista. Cambiar su nombre y revisar la ficha.
-6. Abrir ese cliente en dos pestañas. Guardar un cambio en la primera y comprobar el conflicto en la segunda. Mostrar el borrador conservado y el historial antes/después.
-7. Eliminar el cliente temporal si no tiene dependencias. Confirmar que desapareció del listado y que su historial permanece.
-8. Con consulta, mostrar los controles de solo lectura y la evidencia de rechazo de escrituras. Evitar cambiar registros de muestra durante la exposición.
-9. Mostrar el manifiesto de respaldo, el log de importación y el resultado de comparación. No es necesario ejecutar una restauración larga durante la exposición salvo que el docente lo solicite.
-10. Mostrar brevemente escritorio y explicar qué se conservó y qué garantías pertenecen exclusivamente a la web.
-11. Cerrar con los límites reales: usuarios compartidos, reconciliación pendiente, sesiones en memoria y rendimiento aún no medido.
+- Exportación académica de doce tablas Oracle y siete colecciones MongoDB. Su restauración reproduce datos, restricciones, índices, identidades automáticas y validadores. Las copias se retiraron después de comprobarlas.
+- Respaldo operativo privado de diecinueve tablas Oracle, MongoDB, identidades, configuración y código. Se recuperó la aplicación en destinos separados y se comprobaron 27 peticiones API, 14 denegaciones y 15 pruebas del protocolo. Se invalida la sesión anterior solo en el destino.
+- Sesiones persistentes, usuarios individuales, auditoría, control de ediciones obsoletas, revisión periódica de referencias, supervisión y monitoreo.
+- Seis escenarios de carga local, con 60 y 3000 registros por entidad y 1, 5 y 10 usuarios: 99 885 peticiones, cero errores inesperados y 8248 conflictos previstos. Se cumplieron las metas p95 definidas; no acredita saturación máxima o capacidad de producción.
+- Ensayo automatizado actual en una copia aislada: siete recorridos generales, ocho de demostración y trece capturas. No modificó datos, auditorías, identidades, permisos ni secuencias originales.
 
-La presentación incluye notas para explicar cada diapositiva y rastrear sus fuentes. Antes de ensayar, comprobar que Oracle y MongoDB estén disponibles, cerrar paneles con credenciales y ajustar el zoom a la pantalla de exposición.
+Los conteos de regresión de cohortes anteriores se mantienen con sus fechas y alcance. No se suman como casos únicos ni se presentan como ejecuciones nuevas.
 
-## Preparación del equipo
+## Separación del material privado
 
-El reparto entre integrantes debe acordarse y reflejar aportes reales. Como propuesta, una persona puede explicar contexto, Oracle y seguridad; la otra, documentos, interfaz y recuperación. Ambos deben comprender las relaciones entre motores y poder ejecutar la demostración completa.
+El ZIP académico no contiene las tablas de verificadores de identidad, contraseñas activas, archivos DPAPI, claves de recuperación, keyfile ni el respaldo operativo cifrado. Los permisos se documentan sin sus claves. El respaldo operativo y la copia transferible de su clave permanecen en las ubicaciones indicadas en `RECUPERACION_OPERATIVA.md`; no deben entregarse como anexos del curso.
 
-Completar antes de entregar:
+El hash del ZIP permite detectar modificaciones; no es una firma digital. El manifiesto registra la versión de fuentes y las huellas de cada archivo. Las evidencias históricas mantienen su fecha y se identifican como tales.
 
-- Segundo integrante y código, docente y sección en el DOCX y la portada correspondiente.
-- Confirmación de la duración y el formato de recepción del aula virtual.
-- Ensayo de la demostración en el equipo de exposición.
-- Registro real del seguimiento en clases y de la participación de cada integrante.
+## Demostración y seguimiento
 
-Las instalaciones y credenciales de Windows son locales. El paquete incluye instrucciones y fuentes; no es un instalador portátil que garantice funcionar en otro equipo sin preparar Oracle, MongoDB, los drivers y las cuentas. No se realizaron pruebas de carga ni se declaró cumplimiento regulatorio de una operadora real.
+El guion está en `GUION_SUSTENTACION.md`. Propone 12 a 15 minutos para contexto, modelos, acceso individual, CRUD en ambos motores, consulta sin escritura, conflicto, auditoría, expediente, reportes, consistencia y evidencia de recuperación. El tiempo y el reparto deben ajustarse al docente y a los aportes reales de los integrantes.
 
-## Bitácora técnica y seguimiento
+Antes de proyectar, completar el cambio de contraseña personal en privado, comprobar disponibilidad y usar una copia de ensayo para las escrituras. No es necesario repetir una importación larga en clase salvo que el docente la pida: mostrar el certificado y los archivos nativos permite explicar la recuperación.
 
-Los resultados fechados están en los JSON y logs de `evidencias/`. Reflejan verificaciones técnicas, no asistencia a clases. Para el seguimiento académico, registrar cada clase real con fecha, pregunta del docente, respuesta del equipo, evidencia revisada y próximo compromiso. No rellenar clases retrospectivas con actividades no realizadas.
+Falta confirmar la identificación de portada, registrar el seguimiento real de clases, practicar oralmente con el equipo y realizar la exposición de semana 15. La matriz distingue productos preparados de actividades que todavía no ocurrieron. No se inventan asistencia, aportes ni una calificación.
+
+## Límites de uso
+
+El aplicativo requiere motores y cuentas preparados; no incluye entornos virtuales ni node_modules. `INSTALACION_WINDOWS.md` explica la instalación. Todavía no se acredita una instalación completa y recuperación en otro equipo. El paquete no es un ejecutable portátil ni una operadora real.
+
+El escritorio activo utiliza bases independientes para comparar sin alterar la web. La referencia original de trece archivos se conserva en un archivo y se verifica por SHA256. La interfaz web concentra las garantías de identidad y operación descritas en el informe.
+
+Quedan pendientes H08, el cambio personal y retiro del uso cotidiano de cuentas compartidas; H13, la prueba auditiva con lector de pantalla; H15, el ensayo completo en otro equipo; y el traslado físico del respaldo y su clave a medios separados.
