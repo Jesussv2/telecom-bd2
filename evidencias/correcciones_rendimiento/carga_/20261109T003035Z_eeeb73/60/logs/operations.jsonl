@@ -1,0 +1,5 @@
+{"at":"2026-11-09T00:30:42.840650+00:00","event":"availability_changed","instance":"78ad23a4-16c1-4c3f-8b91-bc9ee51acf35","status":"ready","dependencies":{"identity":{"ok":true},"oracle_operator":{"ok":true},"mongo_operator":{"ok":true},"oracle_reader":{"ok":true},"mongo_reader":{"ok":true}},"error_id":null}
+{"at":"2026-11-09T00:31:12.986943+00:00","event":"integrity_completed","instance":"78ad23a4-16c1-4c3f-8b91-bc9ee51acf35","run_id":"03523c16-bdc6-4c1e-a3e5-d4b6cfbeedc5","status":"CLEAN"}
+{"at":"2026-11-09T00:31:43.033912+00:00","event":"expired_transient_removed","instance":"78ad23a4-16c1-4c3f-8b91-bc9ee51acf35","counts":{"sessions":0,"attempts":2,"jobs":0}}
+{"at":"2026-11-09T00:42:43.915370+00:00","event":"expired_transient_removed","instance":"78ad23a4-16c1-4c3f-8b91-bc9ee51acf35","counts":{"sessions":0,"attempts":20,"jobs":0}}
+{"at":"2026-11-09T00:46:14.272989+00:00","event":"integrity_completed","instance":"78ad23a4-16c1-4c3f-8b91-bc9ee51acf35","run_id":"6b66d6a7-bb7b-4c5e-b0cd-6cc7bb9ee997","status":"CLEAN"}

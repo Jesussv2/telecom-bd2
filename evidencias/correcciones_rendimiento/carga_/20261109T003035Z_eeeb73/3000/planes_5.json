@@ -1,0 +1,761 @@
+{
+  "oracle": [
+    {
+      "sql_id": "5wqcd1h1ch66p",
+      "executions": 2149,
+      "elapsed_total_ms": 9205.119,
+      "buffer_gets": 241074,
+      "disk_reads": 0,
+      "rows": 6020000,
+      "sql": "SELECT p.numero_operacion AS operacion,c.nombre AS cliente,ct.codigo AS contrato,p.fecha_pago AS fecha,p.periodo,p.medio,p.estado,p.monto FROM BD2_T_7EF8F86643FE_B.PAGO p JOIN BD2_T_7EF8F86643FE_B.CONTRATO ct ON ct.id_contrato=p.id_contrato JOIN BD2_T_7EF8F86643FE_B.CLIENTE c ON c.id_cliente=ct.id_cliente WHERE p.fecha_pago>=:start_date AND p.fecha_pago<:end_date AND p.estado=:state ORDER BY p.fecha_pago DESC,p.id_pago DESC",
+      "plan": [
+        {
+          "operation": "SELECT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "SORT",
+          "options": "ORDER BY",
+          "object": null,
+          "estimated_rows": 2853
+        },
+        {
+          "operation": "FILTER",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "HASH JOIN",
+          "options": null,
+          "object": null,
+          "estimated_rows": 2853
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": 2853
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "STATISTICS COLLECTOR",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "HASH JOIN",
+          "options": null,
+          "object": null,
+          "estimated_rows": 2853
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": 2853
+        },
+        {
+          "operation": "STATISTICS COLLECTOR",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "PAGO",
+          "estimated_rows": 2853
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "CONTRATO",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018724",
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "CONTRATO",
+          "estimated_rows": 3000
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018681",
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "CLIENTE",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "CLIENTE",
+          "estimated_rows": 3000
+        }
+      ]
+    },
+    {
+      "sql_id": "fcfajddguj6bu",
+      "executions": 2872,
+      "elapsed_total_ms": 4814.934,
+      "buffer_gets": 15085,
+      "disk_reads": 0,
+      "rows": 2872,
+      "sql": "SELECT id_equipo FROM BD2_T_7EF8F86643FE_B.EQUIPO WHERE id_equipo=:key FOR UPDATE WAIT 5",
+      "plan": [
+        {
+          "operation": "SELECT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "FOR UPDATE",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018754",
+          "estimated_rows": 1
+        }
+      ]
+    },
+    {
+      "sql_id": "baxnmbz6vruyy",
+      "executions": 2880,
+      "elapsed_total_ms": 3186.559,
+      "buffer_gets": 14488,
+      "disk_reads": 0,
+      "rows": 2880,
+      "sql": "SELECT id_cliente FROM BD2_T_7EF8F86643FE_B.CLIENTE WHERE id_cliente=:key FOR UPDATE WAIT 5",
+      "plan": [
+        {
+          "operation": "SELECT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "FOR UPDATE",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018681",
+          "estimated_rows": 1
+        }
+      ]
+    },
+    {
+      "sql_id": "dv05jj15q98a2",
+      "executions": 714,
+      "elapsed_total_ms": 2530.923,
+      "buffer_gets": 82224,
+      "disk_reads": 0,
+      "rows": 714,
+      "sql": "SELECT l.id_linea,l.numero,c.nombre,c.tipo_documento,c.numero_documento,p.nombre,l.estado FROM BD2_T_7EF8F86643FE_B.LINEA l JOIN BD2_T_7EF8F86643FE_B.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN BD2_T_7EF8F86643FE_B.CLIENTE c ON c.id_cliente=ct.id_cliente JOIN BD2_T_7EF8F86643FE_B.PLAN_SERVICIO p ON p.id_plan=ct.id_plan WHERE (:q IS NULL OR INSTR(l.numero,:q)>0 OR INSTR(UPPER(c.nombre),UPPER(:q))>0 OR INSTR(c.numero_documento,:q)>0) ORDER BY l.numero,l.id_linea OFFSET :offset ROWS FETCH NEXT 16 ROWS ONLY",
+      "plan": [
+        {
+          "operation": "SELECT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "VIEW",
+          "options": null,
+          "object": null,
+          "estimated_rows": 556
+        },
+        {
+          "operation": "WINDOW",
+          "options": "SORT PUSHED RANK",
+          "object": null,
+          "estimated_rows": 556
+        },
+        {
+          "operation": "FILTER",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "HASH JOIN",
+          "options": null,
+          "object": null,
+          "estimated_rows": 556
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": 556
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "STATISTICS COLLECTOR",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "HASH JOIN",
+          "options": null,
+          "object": null,
+          "estimated_rows": 556
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": 556
+        },
+        {
+          "operation": "STATISTICS COLLECTOR",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "HASH JOIN",
+          "options": null,
+          "object": null,
+          "estimated_rows": 3000
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "CONTRATO",
+          "estimated_rows": 3000
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "LINEA",
+          "estimated_rows": 3000
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "CLIENTE",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018681",
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "CLIENTE",
+          "estimated_rows": 3000
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018697",
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "PLAN_SERVICIO",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "PLAN_SERVICIO",
+          "estimated_rows": 3000
+        }
+      ]
+    },
+    {
+      "sql_id": "2qy2mf0v2jy5d",
+      "executions": 16539,
+      "elapsed_total_ms": 1280.9,
+      "buffer_gets": 68511,
+      "disk_reads": 0,
+      "rows": 16985,
+      "sql": "SELECT u.*,s.csrf,s.seen FROM BD2_T_7EF8F86643FE_I.auth_sessions s JOIN BD2_T_7EF8F86643FE_I.auth_users u ON u.username=s.username WHERE s.token_hash=:hash AND s.expires>:now AND s.seen>:idle AND u.active=1",
+      "plan": [
+        {
+          "operation": "SELECT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": 1
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "AUTH_SESSIONS",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018839",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "AUTH_USERS",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018833",
+          "estimated_rows": 1
+        }
+      ]
+    },
+    {
+      "sql_id": "djd3yaryf6c4a",
+      "executions": 714,
+      "elapsed_total_ms": 960.67,
+      "buffer_gets": 66741,
+      "disk_reads": 0,
+      "rows": 17850,
+      "sql": "SELECT x.id_linea,c.nombre,c.tipo_documento,c.numero_documento,ct.codigo FROM BD2_T_7EF8F86643FE_B.LINEA x JOIN BD2_T_7EF8F86643FE_B.CONTRATO ct ON ct.id_contrato=x.id_contrato JOIN BD2_T_7EF8F86643FE_B.CLIENTE c ON c.id_cliente=ct.id_cliente WHERE x.id_linea IN (:v0,:v1,:v2,:v3,:v4,:v5,:v6,:v7,:v8,:v9,:v10,:v11,:v12,:v13,:v14,:v15,:v16,:v17,:v18,:v19,:v20,:v21,:v22,:v23,:v24)",
+      "plan": [
+        {
+          "operation": "SELECT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "HASH JOIN",
+          "options": null,
+          "object": null,
+          "estimated_rows": 25
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": 25
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "STATISTICS COLLECTOR",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "HASH JOIN",
+          "options": null,
+          "object": null,
+          "estimated_rows": 25
+        },
+        {
+          "operation": "NESTED LOOPS",
+          "options": null,
+          "object": null,
+          "estimated_rows": 25
+        },
+        {
+          "operation": "STATISTICS COLLECTOR",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "INLIST ITERATOR",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "LINEA",
+          "estimated_rows": 25
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018765",
+          "estimated_rows": 25
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "CONTRATO",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018724",
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "CONTRATO",
+          "estimated_rows": 3000
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018681",
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "CLIENTE",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "FULL",
+          "object": "CLIENTE",
+          "estimated_rows": 3000
+        }
+      ]
+    },
+    {
+      "sql_id": "5y11gcznbs2wd",
+      "executions": 1440,
+      "elapsed_total_ms": 375.008,
+      "buffer_gets": 18183,
+      "disk_reads": 0,
+      "rows": 1440,
+      "sql": "INSERT INTO BD2_T_7EF8F86643FE_B.AUDITORIA_WEB (id,fecha,usuario,entidad,registro,accion,operacion,antes,despues,version_antes,version_despues) VALUES (:id,:fecha,:usuario,:entidad,:registro,:accion,:operacion,:antes,:despues,:version_antes,:version_despues)",
+      "plan": [
+        {
+          "operation": "INSERT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "LOAD TABLE CONVENTIONAL",
+          "options": null,
+          "object": "AUDITORIA_WEB",
+          "estimated_rows": null
+        }
+      ]
+    },
+    {
+      "sql_id": "32wy91j30j5dd",
+      "executions": 7912,
+      "elapsed_total_ms": 368.352,
+      "buffer_gets": 23755,
+      "disk_reads": 0,
+      "rows": 7914,
+      "sql": "SELECT id_cliente,tipo_documento,numero_documento,nombre,correo,telefono_contacto,fecha_registro,estado FROM BD2_T_7EF8F86643FE_B.CLIENTE WHERE id_cliente=:key",
+      "plan": [
+        {
+          "operation": "SELECT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "TABLE ACCESS",
+          "options": "BY INDEX ROWID",
+          "object": "CLIENTE",
+          "estimated_rows": 1
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018681",
+          "estimated_rows": 1
+        }
+      ]
+    },
+    {
+      "sql_id": "5y11gcznbs2wd",
+      "executions": 720,
+      "elapsed_total_ms": 263.359,
+      "buffer_gets": 11432,
+      "disk_reads": 6,
+      "rows": 720,
+      "sql": "INSERT INTO BD2_T_7EF8F86643FE_B.AUDITORIA_WEB (id,fecha,usuario,entidad,registro,accion,operacion,antes,despues,version_antes,version_despues) VALUES (:id,:fecha,:usuario,:entidad,:registro,:accion,:operacion,:antes,:despues,:version_antes,:version_despues)",
+      "plan": [
+        {
+          "operation": "INSERT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "LOAD TABLE CONVENTIONAL",
+          "options": null,
+          "object": "AUDITORIA_WEB",
+          "estimated_rows": null
+        }
+      ]
+    },
+    {
+      "sql_id": "78tgjpkt491t7",
+      "executions": 720,
+      "elapsed_total_ms": 194.691,
+      "buffer_gets": 6352,
+      "disk_reads": 0,
+      "rows": 720,
+      "sql": "INSERT INTO BD2_T_7EF8F86643FE_B.CLIENTE (tipo_documento,numero_documento,nombre,correo,telefono_contacto,fecha_registro,estado) VALUES (:tipo_documento,:numero_documento,:nombre,:correo,:telefono_contacto,:fecha_registro,:estado) RETURNING id_cliente INTO :result",
+      "plan": [
+        {
+          "operation": "INSERT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "LOAD TABLE CONVENTIONAL",
+          "options": null,
+          "object": "CLIENTE",
+          "estimated_rows": null
+        },
+        {
+          "operation": "SEQUENCE",
+          "options": null,
+          "object": "ISEQ$$_80302",
+          "estimated_rows": null
+        }
+      ]
+    },
+    {
+      "sql_id": "5y11gcznbs2wd",
+      "executions": 720,
+      "elapsed_total_ms": 180.309,
+      "buffer_gets": 9717,
+      "disk_reads": 0,
+      "rows": 720,
+      "sql": "INSERT INTO BD2_T_7EF8F86643FE_B.AUDITORIA_WEB (id,fecha,usuario,entidad,registro,accion,operacion,antes,despues,version_antes,version_despues) VALUES (:id,:fecha,:usuario,:entidad,:registro,:accion,:operacion,:antes,:despues,:version_antes,:version_despues)",
+      "plan": [
+        {
+          "operation": "INSERT STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "LOAD TABLE CONVENTIONAL",
+          "options": null,
+          "object": "AUDITORIA_WEB",
+          "estimated_rows": null
+        }
+      ]
+    },
+    {
+      "sql_id": "bc5uzzzdhucgg",
+      "executions": 1440,
+      "elapsed_total_ms": 136.975,
+      "buffer_gets": 4331,
+      "disk_reads": 0,
+      "rows": 1440,
+      "sql": "UPDATE BD2_T_7EF8F86643FE_B.CLIENTE SET tipo_documento=:tipo_documento,numero_documento=:numero_documento,nombre=:nombre,correo=:correo,telefono_contacto=:telefono_contacto,fecha_registro=:fecha_registro,estado=:estado WHERE id_cliente=:record_id",
+      "plan": [
+        {
+          "operation": "UPDATE STATEMENT",
+          "options": null,
+          "object": null,
+          "estimated_rows": null
+        },
+        {
+          "operation": "UPDATE",
+          "options": null,
+          "object": "CLIENTE",
+          "estimated_rows": null
+        },
+        {
+          "operation": "INDEX",
+          "options": "UNIQUE SCAN",
+          "object": "SYS_C0018681",
+          "estimated_rows": 1
+        }
+      ]
+    }
+  ],
+  "mongo": [
+    {
+      "collection": "consumos_servicio",
+      "query": {
+        "id_linea": 1
+      },
+      "sort": {
+        "fecha": -1
+      },
+      "returned": 1,
+      "docs_examined": 1,
+      "keys_examined": 1,
+      "execution_ms": 0,
+      "winning_plan": {
+        "isCached": false,
+        "stage": "LIMIT",
+        "limitAmount": 20,
+        "inputStage": {
+          "stage": "FETCH",
+          "nss": "telecom_test_7ef8f86643fe.consumos_servicio",
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nss": "telecom_test_7ef8f86643fe.consumos_servicio",
+            "keyPattern": {
+              "id_linea": 1,
+              "fecha": -1
+            },
+            "indexName": "id_linea_1_fecha_-1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "id_linea": [],
+              "fecha": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "id_linea": [
+                "[1, 1]"
+              ],
+              "fecha": [
+                "[MaxKey, MinKey]"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "collection": "registros_conexion",
+      "query": {
+        "id_linea": 1
+      },
+      "sort": {
+        "inicio": -1
+      },
+      "returned": 1,
+      "docs_examined": 1,
+      "keys_examined": 1,
+      "execution_ms": 0,
+      "winning_plan": {
+        "isCached": false,
+        "stage": "LIMIT",
+        "limitAmount": 20,
+        "inputStage": {
+          "stage": "FETCH",
+          "nss": "telecom_test_7ef8f86643fe.registros_conexion",
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nss": "telecom_test_7ef8f86643fe.registros_conexion",
+            "keyPattern": {
+              "id_linea": 1,
+              "inicio": -1
+            },
+            "indexName": "id_linea_1_inicio_-1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "id_linea": [],
+              "inicio": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "id_linea": [
+                "[1, 1]"
+              ],
+              "inicio": [
+                "[MaxKey, MinKey]"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "collection": "logs_tecnicos",
+      "query": {},
+      "sort": {
+        "_id": -1
+      },
+      "returned": 20,
+      "docs_examined": 20,
+      "keys_examined": 20,
+      "execution_ms": 0,
+      "winning_plan": {
+        "isCached": false,
+        "stage": "LIMIT",
+        "limitAmount": 20,
+        "inputStage": {
+          "stage": "FETCH",
+          "nss": "telecom_test_7ef8f86643fe.logs_tecnicos",
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nss": "telecom_test_7ef8f86643fe.logs_tecnicos",
+            "keyPattern": {
+              "_id": 1
+            },
+            "indexName": "_id_",
+            "isMultiKey": false,
+            "isUnique": true,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "backward",
+            "indexBounds": {
+              "_id": [
+                "[MaxKey, MinKey]"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

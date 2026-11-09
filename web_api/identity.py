@@ -9,7 +9,7 @@ import sqlite3
 import threading
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 import oracledb
 
@@ -102,7 +102,9 @@ class Store:
 
     @contextmanager
     def db(self, write=False, timeout=None):
-        with self.lock:
+        # SQLite comparte una conexión; Oracle obtiene una por operación del pool.
+        # Sus escrituras siguen serializadas entre procesos mediante AUTH_MUTEX.
+        with self.lock if self.test else nullcontext():
             conn = self.connection if self.test else self.pool.acquire()
             cur = conn.cursor()
             previous_timeout = None

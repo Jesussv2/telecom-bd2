@@ -1,0 +1,13 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "checks": [
+    "Primer acceso individual, cambio de clave, revocación y autoría en auditoría",
+    "Acceso y dashboard del operador",
+    "Lectura de los 15 módulos",
+    "Validación obligatoria y CRUD de cliente desde la interfaz",
+    "Edición y visualización decimal de 34 cifras sin redondeo",
+    "Reportes y dashboard en ancho móvil",
+    "Consulta sin controles ni permiso de escritura"
+  ],
+  "pageErrors": []
+}

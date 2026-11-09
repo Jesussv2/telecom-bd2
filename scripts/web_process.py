@@ -7,11 +7,9 @@ from pathlib import Path
 import uvicorn
 
 
-async def serve(port):
+async def serve(port, factory="web_api.server:create_app"):
     server = uvicorn.Server(
-        uvicorn.Config(
-            "web_api.server:create_app", factory=True, host="127.0.0.1", port=port, access_log=False
-        )
+        uvicorn.Config(factory, factory=True, host="127.0.0.1", port=port, access_log=False)
     )
     request = Path(os.environ["TELECOM_STOP_REQUEST"])
 
@@ -36,4 +34,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         raise ValueError("Puerto inválido.")
-    asyncio.run(serve(args.port))
+    factory = (
+        "tests_support.load_server:create_app"
+        if os.environ.get("TELECOM_LOAD_PROFILE") == "1"
+        else "web_api.server:create_app"
+    )
+    asyncio.run(serve(args.port, factory))

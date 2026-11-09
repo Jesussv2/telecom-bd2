@@ -1,0 +1,42 @@
+{
+  "state": "VERIFICADO",
+  "rounding_tolerance_ms": 0.0101,
+  "cells": [
+    {
+      "records": 60,
+      "users": 1,
+      "requests": 4165,
+      "counts_and_percentiles_verified": true
+    },
+    {
+      "records": 60,
+      "users": 5,
+      "requests": 20396,
+      "counts_and_percentiles_verified": true
+    },
+    {
+      "records": 60,
+      "users": 10,
+      "requests": 39692,
+      "counts_and_percentiles_verified": true
+    },
+    {
+      "records": 3000,
+      "users": 1,
+      "requests": 2813,
+      "counts_and_percentiles_verified": true
+    },
+    {
+      "records": 3000,
+      "users": 5,
+      "requests": 13451,
+      "counts_and_percentiles_verified": true
+    },
+    {
+      "records": 3000,
+      "users": 10,
+      "requests": 19368,
+      "counts_and_percentiles_verified": true
+    }
+  ]
+}

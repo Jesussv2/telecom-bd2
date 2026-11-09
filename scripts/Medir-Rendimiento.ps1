@@ -1,7 +1,3 @@
-param([int]$Registros=10000,[int]$Iteraciones=20)
-$ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot 'Entorno-Web.ps1')
-. (Join-Path $PSScriptRoot 'Entorno.ps1') -Admin
-Set-Location -LiteralPath (Split-Path $PSScriptRoot)
-& $WebPython -m scripts.medir_rendimiento --registros $Registros --iteraciones $Iteraciones
+param([switch]$Calibrar,[int[]]$Volumenes=@(60,3000),[int[]]$Usuarios=@(1,5,10),[int]$Duracion=300)
+& (Join-Path $PSScriptRoot 'Medir-Carga.ps1') -Calibrar:$Calibrar -Volumenes $Volumenes -Usuarios $Usuarios -Duracion $Duracion
 exit $LASTEXITCODE

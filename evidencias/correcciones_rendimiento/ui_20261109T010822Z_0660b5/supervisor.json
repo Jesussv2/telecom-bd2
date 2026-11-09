@@ -1,0 +1,10 @@
+{
+  "instance": "c214db20b2a34d59b4ccd7fe6225fc23",
+  "supervisor_pid": 6368,
+  "project_root": "C:\\Users\\Jesus\\OneDrive\\Desktop\\BD2 - PROJECT",
+  "port": 5173,
+  "status": "stopped",
+  "restarts": 0,
+  "child_pid": null,
+  "started_at": "2026-11-09T01:08:24.497935+00:00"
+}

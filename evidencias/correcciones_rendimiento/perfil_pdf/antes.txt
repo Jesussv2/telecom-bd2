@@ -1,0 +1,31 @@
+         20953075 function calls (20895380 primitive calls) in 9.511 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1269 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.021    0.021    9.511    9.511 C:\Users\Jesus\OneDrive\Desktop\BD2 - PROJECT\web_api\report_export.py:44(pdf_bytes)
+        1    0.000    0.000    7.603    7.603 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\doctemplate.py:1301(build)
+        1    0.009    0.009    7.603    7.603 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\doctemplate.py:1047(build)
+      533    0.004    0.000    7.269    0.014 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\doctemplate.py:898(handle_flowable)
+      532    0.004    0.000    5.600    0.011 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\frames.py:132(_add)
+23991/182    0.050    0.000    4.190    0.023 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\flowables.py:107(drawOn)
+23991/182    0.015    0.000    4.183    0.023 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\flowables.py:90(_drawOn)
+      177    0.029    0.000    4.182    0.024 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\tables.py:2344(draw)
+    23809    0.119    0.000    4.016    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\tables.py:2547(_drawCell)
+    68626    0.183    0.000    3.242    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\tables.py:489(_listCellGeom)
+    68626    0.049    0.000    2.882    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\flowables.py:119(wrapOn)
+    68629    0.155    0.000    2.834    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\paragraph.py:1896(wrap)
+      877    0.002    0.000    2.712    0.003 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\tables.py:726(_calc)
+      877    0.406    0.000    2.704    0.003 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\tables.py:625(_calc_height)
+    68629    0.610    0.000    2.646    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\paragraph.py:2057(breakLines)
+    23812    0.018    0.000    1.910    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\paragraph.py:2051(draw)
+    23812    0.170    0.000    1.892    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\paragraph.py:2554(drawPara)
+      350    0.001    0.000    1.556    0.004 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\frames.py:220(split)
+      350    0.001    0.000    1.555    0.004 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\tables.py:2177(split)
+    22412    0.021    0.000    1.447    0.000 C:\Users\Jesus\OneDrive\Desktop\BD2 - PROJECT\web_api\report_export.py:82(p)
+      527    0.001    0.000    1.404    0.003 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\tables.py:1363(wrap)
+    22412    0.019    0.000    1.387    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\paragraph.py:1856(__init__)
+    22412    0.035    0.000    1.365    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\paragraph.py:1873(_setup)
+   249281    0.130    0.000    1.281    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\pdfmetrics.py:779(stringWidth)
+   249281    0.095    0.000    1.122    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\ttfonts.py:1216(stringWidth)

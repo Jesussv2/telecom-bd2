@@ -1,0 +1,53 @@
+{
+  "checks": [
+    "Aviso identifica la dependencia y cabe en escritorio y móvil",
+    "El aviso desaparece tras comprobar la recuperación",
+    "Fallo del diagnóstico conserva la sesión y permite reintentar"
+  ],
+  "scans": [
+    {
+      "geometry": {
+        "viewport": 1440,
+        "boxRight": 1406,
+        "textBoxRight": 1191.8125,
+        "fragments": [
+          {
+            "x": 347,
+            "right": 1071.21875
+          }
+        ]
+      }
+    },
+    {
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "geometry": {
+        "viewport": 390,
+        "boxRight": 372,
+        "textBoxRight": 355,
+        "fragments": [
+          {
+            "x": 67,
+            "right": 329.640625
+          },
+          {
+            "x": 67,
+            "right": 335.28125
+          },
+          {
+            "x": 67,
+            "right": 252.09375
+          }
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "violations": []
+    }
+  ],
+  "pageErrors": [],
+  "status": "APROBADO"
+}

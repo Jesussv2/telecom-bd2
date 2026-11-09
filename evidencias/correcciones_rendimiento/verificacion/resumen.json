@@ -1,0 +1,53 @@
+{
+  "state": "VERIFICADO",
+  "execution": "evidencias\\correcciones_rendimiento\\carga_\\20261109T003035Z_eeeb73",
+  "matrix_complete": true,
+  "targets_passed": true,
+  "requests": 99885,
+  "unexpected_errors": 0,
+  "expected_conflicts": 8248,
+  "source_unchanged": true,
+  "temporary_destinations_cleaned": true,
+  "code_manifest_matches": true,
+  "regression": [
+    {
+      "muestra": 30,
+      "ejecucion": "20261109T002108Z_99faa8",
+      "estado": "VERIFICADO",
+      "origen_sin_cambios": true
+    },
+    {
+      "muestra": 60,
+      "ejecucion": "20261109T002405Z_5e25ba",
+      "estado": "VERIFICADO",
+      "origen_sin_cambios": true
+    }
+  ],
+  "limits": [
+    "HTTP real con modelo cerrado y pausa 150 ms; no mide saturación máxima.",
+    "Estadísticas recogidas al completar peticiones; una petición que cruza el corte de calentamiento puede incluirse.",
+    "Los recorridos admitidos completan su verificación y limpieza durante el drenaje.",
+    "Las esperas de identidad y planes Oracle son acumulados por volumen.",
+    "Cuentas operadoras sintéticas; escrituras de cliente y log, no todos los procesos comerciales.",
+    "Muestreo de recursos en un equipo de uso habitual; no prueba capacidad de producción."
+  ],
+  "ui": {
+    "folder": "evidencias\\correcciones_rendimiento\\ui_20261109T010822Z_0660b5",
+    "checks": 5,
+    "axe_scans": 2,
+    "violations": 0,
+    "visual_review": "Escritorio y móvil inspeccionados; tablas con desplazamiento accesible y resultados seleccionados comprobados."
+  },
+  "directed_tests": 7,
+  "pdf_content": {
+    "pages_before": 176,
+    "pages_after": 176,
+    "same_token_counts": true,
+    "same_record_order": true,
+    "record_identifiers": 5600,
+    "last_literal_preserved": true,
+    "reading_order_note": "Se conserva orden de registros; la disposición interna de texto PDF puede variar."
+  },
+  "raw_samples_recalculated": true,
+  "mechanical_detector_findings": 0
+}

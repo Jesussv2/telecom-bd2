@@ -52,13 +52,13 @@ Los escritores web ahora bloquean las referencias Oracle en un orden estable y m
 
 ## Medición de rendimiento
 
-La pantalla **Rendimiento** presenta la última medición. Se registraron 640 peticiones de lectura paginada/búsqueda, con concurrencias de 1, 5 y 10 usuarios: 320 en el servidor por HTTP real y 320 en una API aislada con 10 000 clientes Oracle y 10 000 consumos MongoDB. La variante ampliada utiliza diez identidades sintéticas, autenticación persistente Oracle, las restricciones PK/UNIQUE Oracle e índices MongoDB del modelo. Los demás módulos mantienen 30 registros de muestra.
+La pantalla **Rendimiento** presenta la medición vigente de fase 6: seis escenarios HTTP reales, con 60 y 3000 registros en cada una de las quince entidades, 1/5/10 usuarios y cinco minutos por escenario. Las 99 885 peticiones medidas no tuvieron errores inesperados y cumplieron los objetivos por operación. Los conflictos previstos se cuentan aparte y se verificó su efecto junto con la auditoría. Ver `RENDIMIENTO_RESULTADOS.md` y `RENDIMIENTO_OPERACION.md`.
 
-No hubo respuestas erróneas. Con diez usuarios simultáneos, el percentil 95 fue 91,96 ms en el servidor actual y 142,39 ms en la variante ampliada. Los resultados completos incluyen mediana, percentil 95, máximo, errores y peticiones por segundo en `evidencias/rendimiento/resultado.json`.
+La medición anterior de 640 lecturas se conserva en `evidencias/rendimiento/resultado.json` como histórica. No se usa para acreditar la carga sostenida: mezclaba transportes y no ampliaba todas las entidades. La publicación vigente está en `evidencias/correcciones_rendimiento/resultado.json`, con p50/p95/p99, máximos, muestras, recursos y comprobaciones del origen.
 
-Son escenarios con transportes distintos: la API ampliada usa TestClient ASGI en proceso y no incluye el coste TCP. No se deben interpretar como una comparación directa de velocidad. El tiempo de cada petición excluye el inicio de sesión; la tasa global incluye la preparación y el cierre de los clientes. El objetivo de laboratorio de cero errores y percentil 95 menor a 1000 ms no constituye un SLA de producción. No se midieron cargas sostenidas, escrituras masivas ni todos los reportes.
+La serie histórica mezclaba HTTP real con TestClient y excluía el inicio de sesión del tiempo por petición. La medición vigente usa HTTP real en todos los escenarios, informa el acceso por separado y descarta el período de calentamiento. Los objetivos varían por operación y no son un SLA de producción.
 
-Para repetir: `scripts/Medir-Rendimiento.ps1 -Registros 10000 -Iteraciones 20`. El proceso crea un esquema Oracle bloqueado y una base MongoDB con nombres exclusivos y marcadores, ejecuta la carga y elimina únicamente esos destinos temporales y sus cuentas sintéticas. Compara huellas completas de las bases originales antes y después. Si el origen cambia durante la ejecución, no publica el resultado como comparable.
+Para repetir: `scripts/Medir-Carga.ps1`. Crea destinos nuevos con cuentas propias, ejecuta seis tramos sostenidos y retira únicamente esos destinos. Compara datos, identidades, auditorías, permisos y secuencias del origen. Publica solo una matriz completa, finalizada y con origen conservado; el cumplimiento de los objetivos se evalúa por separado.
 
 Las conexiones web Oracle se reutilizan mediante pools acotados a ocho por función; la identidad tiene otro pool de hasta cuatro. MongoClient mantiene su pool del driver. No se atribuye una mejora porcentual porque no se realizó una comparación equivalente antes/después.
 
@@ -68,7 +68,7 @@ Las conexiones web Oracle se reutilizan mediante pools acotados a ocho por funci
 - `tests_web/test_identity.py`: permisos, cambio inicial, revocación, protección del último administrador, expiración y persistencia del límite de intentos.
 - `tests_web/test_integrity.py`: referencias anidadas inexistentes, corrección con versión e historial, errores de revisión y carrera entre alta documental y baja del destino.
 - `evidencias/operacion/`: escenarios Chrome, capturas y reinicio real conservando sesión.
-- `evidencias/rendimiento/resultado.json`: mediciones y comprobación del origen.
+- `evidencias/correcciones_rendimiento/resultado.json`: medición vigente y comprobación del origen; la carpeta anterior se conserva como histórica.
 
 El ZIP académico y los documentos generados previamente son un corte anterior a esta versión; no se modifican silenciosamente ni acreditan estas nuevas funciones. Los respaldos nativos certificados de negocio siguen siendo utilizables, pero no contienen el esquema nuevo de identidades. Las identidades y los eventos de seguridad requieren una copia privada de `TELECOM_AUTH_OWNER`; no se deben incorporar verificadores de contraseñas o sesiones al paquete público académico. Al instalar desde el paquete anterior, se reconstruyen las cuentas nuevas con la preparación indicada y contraseñas iniciales nuevas.
 

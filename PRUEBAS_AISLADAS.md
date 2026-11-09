@@ -44,6 +44,8 @@ La fase 4 añade `browser_forms_accessibility.cjs`: selección de referencias, f
 
 La fase 5 añade `browser_operations.cjs`: dependencia identificada, recuperación, diagnóstico no disponible, geometría de texto y comprobación axe del aviso en 1440/390 px. Las pruebas de operación completas interrumpen exclusivamente conexiones intermedias temporales y el proceso hijo del supervisor de prueba: confirman reinicio, sesión persistente y recuperación de ambos motores sin apagar los originales. También archivan eventos/informes sintéticos antiguos y comprueban que una clave alterada impide borrarlos.
 
+La fase 6 añade generación de carga y pruebas de interpretación de percentiles, preservación de referencias, contenido PDF y retirada de credenciales de sus procesos. La carga sostenida se ejecuta separadamente con `scripts/Medir-Carga.ps1`; no se añade media hora a la comprobación diaria. `tests_support/browser_case.py` comprueba la página de rendimiento contra la matriz publicada usando otra copia temporal, con la web original pausada por el llamador. Ver `RENDIMIENTO_OPERACION.md`.
+
 El ejecutor Python admite `--operation-ui-only` para repetir únicamente el aviso, después de cargar los entornos web y administrador y pausar la web original como hace el lanzador. Marca el resultado `OPERACION_UI`, conserva la comprobación antes/después y no sustituye las suites completas. Es una entrada para mantenimiento; se recomienda el lanzador principal para la validación habitual.
 
 Para iterar solo esos recorridos puede utilizarse `-SoloNavegador -Muestra 30`. Mantiene las copias efímeras y la comparación del origen, pero marca su alcance como `NAVEGADOR` y omite las suites Python. No sustituye la validación completa. No se puede combinar con `-SinNavegador`.

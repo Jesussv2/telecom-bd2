@@ -55,7 +55,6 @@ def pdf_bytes(report):
             pdfmetrics.registerFont(TTFont("Telecom", str(font)))
             pdfmetrics.registerFont(TTFont("TelecomBold", str(bold)))
     navy = colors.HexColor("#0d263b")
-    teal = colors.HexColor("#107c76")
     muted = colors.HexColor("#6a7f90")
     output = io.BytesIO()
     page = landscape(A4)
@@ -134,36 +133,26 @@ def pdf_bytes(report):
     total = sum(widths)
     widths = [width * w / total for w in widths]
     cells = [[p(c["label"], head) for c in report["columns"]]]
+
+    def cell(column, row, width):
+        text_value = readable(column["key"], row.get(column["key"]))
+        # El texto de una sola línea no necesita el motor de párrafos ni interpretar etiquetas.
+        if (
+            "\n" not in text_value
+            and pdfmetrics.stringWidth(text_value, "Telecom", 8.5) <= width - 14
+        ):
+            return text_value
+        return p(text_value)
+
     cells.extend(
-        [
-            [p(readable(c["key"], row.get(c["key"]))) for c in report["columns"]]
-            for row in report["rows"]
-        ]
+        [[cell(c, row, w) for c, w in zip(report["columns"], widths)] for row in report["rows"]]
     )
     if not report["rows"]:
         story.append(p("No se encontraron registros con los filtros seleccionados."))
     else:
-        table = LongTable(cells, colWidths=widths, repeatRows=1, hAlign="LEFT")
-        table.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), navy),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    (
-                        "ROWBACKGROUNDS",
-                        (0, 1),
-                        (-1, -1),
-                        [colors.white, colors.HexColor("#f5f8fa")],
-                    ),
-                    ("LINEBELOW", (0, 0), (-1, 0), 1, teal),
-                    ("LINEBELOW", (0, 1), (-1, -1), 0.3, colors.HexColor("#e2e9ee")),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 7),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-                    ("TOPPADDING", (0, 0), (-1, -1), 8),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ]
-            )
-        )
+        from web_api.report_table import ReportTable
+
+        table = ReportTable(cells, widths)
         story.append(table)
 
     def decorate(canvas, document):

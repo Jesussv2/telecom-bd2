@@ -1,0 +1,326 @@
+{
+  "requests": 20396,
+  "unexpected_errors": 0,
+  "expected_conflicts": 1688,
+  "requests_per_second": 67.97,
+  "operations": [
+    {
+      "operation": "acceso",
+      "samples": 75,
+      "p50_ms": 385.79,
+      "p95_ms": 451.87,
+      "p99_ms": 473.25,
+      "max_ms": 473.25,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 2000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "alta_mongo",
+      "samples": 843,
+      "p50_ms": 18.49,
+      "p95_ms": 28.9,
+      "p99_ms": 32.78,
+      "max_ms": 51.99,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "alta_oracle",
+      "samples": 845,
+      "p50_ms": 15.79,
+      "p95_ms": 25.53,
+      "p99_ms": 31.52,
+      "max_ms": 72.04,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "baja_mongo",
+      "samples": 843,
+      "p50_ms": 9.29,
+      "p95_ms": 14.68,
+      "p99_ms": 19.24,
+      "max_ms": 25.2,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "baja_oracle",
+      "samples": 845,
+      "p50_ms": 10.57,
+      "p95_ms": 16.61,
+      "p99_ms": 19.96,
+      "max_ms": 25.93,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "busqueda",
+      "samples": 843,
+      "p50_ms": 7.86,
+      "p95_ms": 11.76,
+      "p99_ms": 19.2,
+      "max_ms": 68.42,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "conflicto_mongo",
+      "samples": 1686,
+      "p50_ms": 18.85,
+      "p95_ms": 28.43,
+      "p99_ms": 38.03,
+      "max_ms": 47.94,
+      "unexpected": 0,
+      "expected_409": 843,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": 30.9
+    },
+    {
+      "operation": "conflicto_oracle",
+      "samples": 1690,
+      "p50_ms": 16.96,
+      "p95_ms": 27.06,
+      "p99_ms": 36.47,
+      "max_ms": 272.6,
+      "unexpected": 0,
+      "expected_409": 845,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": 27.79
+    },
+    {
+      "operation": "csv",
+      "samples": 842,
+      "p50_ms": 9.55,
+      "p95_ms": 13.9,
+      "p99_ms": 22.92,
+      "max_ms": 55.07,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 2000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "edicion_mongo",
+      "samples": 843,
+      "p50_ms": 14.5,
+      "p95_ms": 22.22,
+      "p99_ms": 28.34,
+      "max_ms": 36.86,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "edicion_oracle",
+      "samples": 845,
+      "p50_ms": 14.14,
+      "p95_ms": 21.82,
+      "p99_ms": 26.49,
+      "max_ms": 32.81,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "expediente",
+      "samples": 844,
+      "p50_ms": 13.7,
+      "p95_ms": 22.0,
+      "p99_ms": 27.75,
+      "max_ms": 33.67,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "ficha",
+      "samples": 5906,
+      "p50_ms": 6.39,
+      "p95_ms": 10.46,
+      "p99_ms": 13.12,
+      "max_ms": 36.38,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "listado_mongo",
+      "samples": 844,
+      "p50_ms": 15.31,
+      "p95_ms": 23.2,
+      "p99_ms": 28.56,
+      "max_ms": 32.78,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "listado_oracle",
+      "samples": 844,
+      "p50_ms": 11.73,
+      "p95_ms": 17.55,
+      "p99_ms": 23.62,
+      "max_ms": 55.82,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "pdf",
+      "samples": 841,
+      "p50_ms": 34.18,
+      "p95_ms": 48.47,
+      "p99_ms": 63.36,
+      "max_ms": 146.65,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 5000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "reporte",
+      "samples": 842,
+      "p50_ms": 10.3,
+      "p95_ms": 16.4,
+      "p99_ms": 23.77,
+      "max_ms": 37.56,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 2000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    },
+    {
+      "operation": "sesion",
+      "samples": 75,
+      "p50_ms": 9.0,
+      "p95_ms": 15.24,
+      "p99_ms": 26.24,
+      "max_ms": 26.24,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true,
+      "p95_expected_409_ms": null
+    }
+  ],
+  "all_errors": [],
+  "records_per_entity": 60,
+  "users": 5,
+  "warmup_seconds": 20,
+  "admission_seconds": 300.026,
+  "measured_seconds": 300.052,
+  "drain_seconds": 0.026,
+  "resources": {
+    "samples": 132,
+    "sampling_errors": [],
+    "host_cpu_percent": {
+      "p95": 37.6,
+      "max": 54.7
+    },
+    "host_memory_percent": {
+      "p95": 90.9,
+      "max": 91.8
+    },
+    "oracle_blocked_sessions_max": 2,
+    "roles": {
+      "generator": {
+        "cpu_percent_one_core": {
+          "p95": 76.3,
+          "max": 104.9
+        },
+        "rss_mib": {
+          "p95": 92.32,
+          "max": 94.45
+        }
+      },
+      "server": {
+        "cpu_percent_one_core": {
+          "p95": 99.1,
+          "max": 118.7
+        },
+        "rss_mib": {
+          "p95": 221.03,
+          "max": 278.36
+        }
+      },
+      "mongo": {
+        "cpu_percent_one_core": {
+          "p95": 7.8,
+          "max": 10.9
+        },
+        "rss_mib": {
+          "p95": 139.76,
+          "max": 139.79
+        }
+      }
+    },
+    "oracle_container": {
+      "cpu_percent_max": 19.07,
+      "memory_percent_max": 58.92,
+      "last_memory_usage": "1.711GiB / 3GiB"
+    }
+  },
+  "failures": [],
+  "identity": {
+    "wait": {
+      "n": 0,
+      "total_ms": 0,
+      "p95_ms": 0,
+      "max_ms": 0
+    },
+    "hold": {
+      "n": 0,
+      "total_ms": 0,
+      "p95_ms": 0,
+      "max_ms": 0
+    },
+    "connection_acquire": {
+      "n": 26709,
+      "p95_ms": 0.41,
+      "max_ms": 34.8
+    },
+    "scope": "desde el arranque del servidor de este volumen"
+  },
+  "conflict_mode": "dos cuentas en paralelo durante la carga",
+  "passed": true,
+  "audit_exact": true,
+  "accepted_writes": 7220,
+  "business_unchanged": true,
+  "query_plans_file": "60/planes_5.json"
+}

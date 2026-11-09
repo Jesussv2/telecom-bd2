@@ -1,0 +1,31 @@
+         6108186 function calls (6095465 primitive calls) in 2.934 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1268 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.010    0.010    2.935    2.935 C:\Users\Jesus\OneDrive\Desktop\BD2 - PROJECT\web_api\report_export.py:44(pdf_bytes)
+        1    0.000    0.000    2.274    2.274 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\doctemplate.py:1301(build)
+        1    0.004    0.004    2.274    2.274 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\doctemplate.py:1047(build)
+      533    0.005    0.000    1.842    0.003 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\doctemplate.py:898(handle_flowable)
+      532    0.004    0.000    1.704    0.003 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\frames.py:132(_add)
+ 1592/182    0.004    0.000    1.697    0.009 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\flowables.py:107(drawOn)
+ 1592/182    0.002    0.000    1.689    0.009 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\flowables.py:90(_drawOn)
+      176    0.054    0.000    1.687    0.010 C:\Users\Jesus\OneDrive\Desktop\BD2 - PROJECT\web_api\report_table.py:66(draw)
+    22399    0.030    0.000    0.826    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfgen\textobject.py:694(textOut)
+    50432    0.032    0.000    0.626    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\pdfmetrics.py:779(stringWidth)
+    50432    0.024    0.000    0.586    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\ttfonts.py:1216(stringWidth)
+    24521    0.076    0.000    0.572    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfgen\textobject.py:566(_formatText)
+    50432    0.051    0.000    0.562    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\lib\rl_accel.py:106(_py_instanceStringWidthTTF)
+    63410    0.325    0.000    0.497    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\lib\rl_accel.py:41(_py_fp_str)
+    51164    0.109    0.000    0.492    0.000 {built-in method builtins.sum}
+        1    0.000    0.000    0.427    0.427 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\platypus\doctemplate.py:1035(_endBuild)
+        1    0.000    0.000    0.427    0.427 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfgen\canvas.py:1297(save)
+        1    0.000    0.000    0.427    0.427 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\pdfdoc.py:192(SaveToFile)
+        1    0.000    0.000    0.427    0.427 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\pdfdoc.py:224(GetPDFData)
+        1    0.001    0.001    0.420    0.420 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\pdfdoc.py:388(format)
+      365    0.001    0.000    0.417    0.001 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\pdfdoc.py:862(format)
+ 7488/374    0.013    0.000    0.414    0.001 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\pdfdoc.py:56(format)
+   654889    0.243    0.000    0.383    0.000 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\lib\rl_accel.py:112(<genexpr>)
+      180    0.002    0.000    0.352    0.002 C:\Users\Jesus\BD2-Tools\web-venv\Lib\site-packages\reportlab\pdfbase\pdfdoc.py:783(format)
+    22400    0.023    0.000    0.347    0.000 C:\Users\Jesus\OneDrive\Desktop\BD2 - PROJECT\web_api\report_export.py:137(cell)

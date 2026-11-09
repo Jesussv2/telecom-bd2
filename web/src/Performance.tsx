@@ -1,111 +1,305 @@
-import TableScroll from './TableScroll';
 import { useEffect, useState } from 'react';
+import TableScroll from './TableScroll';
+import Select from './Select';
+import { Button } from '@/components/ui/button';
 import { api } from './api';
-type Measurement = {
-  usuarios_simultaneos: number;
-  peticiones: number;
-  errores: number;
+
+type Operation = {
+  operation: string;
+  samples: number;
   p50_ms: number;
   p95_ms: number;
+  p99_ms: number;
   max_ms: number;
-  peticiones_por_segundo: number;
+  unexpected: number;
+  expected_409: number;
+  target_p95_ms: number;
+  passed: boolean;
+};
+type Cell = {
+  users: number;
+  records_per_entity: number;
+  requests: number;
+  unexpected_errors: number;
+  expected_conflicts: number;
+  requests_per_second: number;
+  measured_seconds: number;
+  warmup_seconds: number;
+  admission_seconds: number;
+  operations: Operation[];
+  audit_exact: boolean;
+  business_unchanged: boolean;
+  passed: boolean;
+  resources: {
+    samples: number;
+    host_cpu_percent: { p95: number };
+    roles: Record<string, { rss_mib: { max: number } }>;
+  };
 };
 type Result = {
-  fecha_utc: string;
-  actual: Measurement[];
-  ampliado: Measurement[];
-  datos_ampliados: { clientes_oracle: number; consumos_mongodb: number };
-  origen_sin_cambios: boolean;
-  objetivo_cumplido: boolean;
-  alcance: string;
+  schema_version: number;
+  state: string;
+  certification: boolean;
+  started_at: string;
+  finished_at: string;
+  source_unchanged: boolean;
+  targets_passed: boolean;
+  matrix_complete?: boolean;
+  volumes: {
+    records_per_entity: number;
+    total_records: number;
+    preparation_seconds: number;
+    destinations_cleaned: boolean;
+    cells: Cell[];
+  }[];
+  environment: { os: string; cpu_physical: number; cpu_logical: number; memory_gib: number };
 };
+const names: Record<string, string> = {
+  acceso: 'Inicio de sesión',
+  listado_oracle: 'Listado comercial',
+  listado_mongo: 'Listado técnico',
+  busqueda: 'Búsqueda de línea',
+  ficha: 'Ficha de registro',
+  expediente: 'Expediente de línea',
+  alta_oracle: 'Crear cliente',
+  edicion_oracle: 'Editar cliente',
+  baja_oracle: 'Eliminar cliente',
+  alta_mongo: 'Crear log técnico',
+  edicion_mongo: 'Editar log técnico',
+  baja_mongo: 'Eliminar log técnico',
+  conflicto_oracle: 'Conflicto de cliente',
+  conflicto_mongo: 'Conflicto de log',
+  reporte: 'Reporte mensual',
+  csv: 'Descargar CSV',
+  pdf: 'Descargar PDF',
+  sesion: 'Cerrar sesión de prueba',
+};
+const number = (value: number) => value.toLocaleString('es-PE', { maximumFractionDigits: 2 });
 export default function Performance() {
   const [data, setData] = useState<Result>(),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [loading, setLoading] = useState(true),
+    [volume, setVolume] = useState(60),
+    [users, setUsers] = useState(10);
+  async function load() {
+    setLoading(true);
+    setError('');
+    try {
+      setData(await api<Result>('/performance'));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
   useEffect(() => {
-    api<Result>('/performance')
-      .then(setData)
-      .catch((e) => setError(e.message));
+    void load();
   }, []);
-  if (error)
-    return (
-      <p className="error-banner" role="alert">
-        {error}
-      </p>
-    );
-  if (!data) return <p role="status">Cargando medición…</p>;
+  if (loading && !data) return <p role="status">Cargando resultados de rendimiento…</p>;
+  const cells = data?.schema_version === 2 ? data.volumes.flatMap((v) => v.cells) : [];
+  const selected =
+    cells.find((c) => c.records_per_entity === volume && c.users === users) ?? cells[0];
   return (
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">MEDICIÓN LOCAL</span>
-          <h1>Rendimiento de consultas</h1>
-          <p>{new Date(data.fecha_utc).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</p>
+          <h1>Rendimiento de la aplicación</h1>
+          <p>Tiempo de respuesta, concurrencia y conservación de datos.</p>
         </div>
+        <Button variant="outline" disabled={loading} onClick={() => void load()}>
+          {loading ? 'Actualizando…' : 'Actualizar resultados'}
+        </Button>
       </div>
-      <section className="panel operation-card">
-        <h2>{data.objetivo_cumplido ? 'Objetivo local cumplido' : 'Resultado para revisión'}</h2>
-        <p>
-          Objetivo de esta prueba: cero errores y percentil 95 inferior a 1000 ms. El percentil 95
-          indica el tiempo que no superó el 95 % de las peticiones medidas.
+      {error && (
+        <p className="error-banner" role="alert">
+          {error}
         </p>
-        <p>{data.alcance}</p>
-      </section>
-      {[
-        ['actual', 'Datos actuales · HTTP real'],
-        [
-          'ampliado',
-          `${data.datos_ampliados.clientes_oracle.toLocaleString('es-PE')} clientes y ${data.datos_ampliados.consumos_mongodb.toLocaleString('es-PE')} consumos · API en proceso`,
-        ],
-      ].map(([key, title]) => (
-        <section className="panel operation-card" key={key}>
-          <h2>{title}</h2>
-          <TableScroll>
-            <table className="records-table">
-              <thead>
-                <tr>
-                  <th>Usuarios</th>
-                  <th>Peticiones</th>
-                  <th>Errores</th>
-                  <th>Mediana</th>
-                  <th>Percentil 95</th>
-                  <th>Máximo</th>
-                  <th>Peticiones/s</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data[key as 'actual' | 'ampliado'].map((r) => (
-                  <tr key={r.usuarios_simultaneos}>
-                    <td>{r.usuarios_simultaneos}</td>
-                    <td>{r.peticiones}</td>
-                    <td>{r.errores}</td>
-                    <td>{r.p50_ms} ms</td>
-                    <td>
-                      <strong>{r.p95_ms} ms</strong>
-                    </td>
-                    <td>{r.max_ms} ms</td>
-                    <td>{r.peticiones_por_segundo}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableScroll>
+      )}
+      {data?.schema_version !== 2 ? (
+        <section className="panel operation-card">
+          <h2>Sin medición vigente</h2>
+          <p>
+            Las mediciones históricas no cubren la carga sostenida actual. Aquí aparecerán los
+            resultados de la nueva validación cuando termine.
+          </p>
         </section>
-      ))}
-      <section className="panel operation-card">
-        <h2>Cómo interpretar los resultados</h2>
-        <p>
-          Los transportes y los volúmenes son diferentes: las dos series no son una comparación
-          directa de velocidad. La prueba ampliada usa destinos aislados que se retiran al terminar.
-        </p>
-        <p>
-          {data.origen_sin_cambios
-            ? 'Los datos y la auditoría de negocio del origen permanecieron sin cambios durante la medición.'
-            : 'El origen cambió durante la medición.'}{' '}
-          Son resultados de este equipo y esta carga; no representan la capacidad de una instalación
-          de producción.
-        </p>
-      </section>
+      ) : (
+        <>
+          <section className="panel operation-card">
+            <h2>
+              {!data.certification
+                ? 'Calibración de recorridos'
+                : !data.matrix_complete
+                  ? 'Medición parcial'
+                  : data.targets_passed
+                    ? 'Objetivos locales cumplidos'
+                    : 'Resultados para revisión'}
+            </h2>
+            {(!data.certification || !data.matrix_complete) && (
+              <p>Este resultado todavía no acredita la matriz completa de carga sostenida.</p>
+            )}
+            <p>
+              Medición del{' '}
+              {new Date(data.started_at).toLocaleString('es-PE', { timeZone: 'America/Lima' })} al{' '}
+              {new Date(data.finished_at).toLocaleString('es-PE', { timeZone: 'America/Lima' })} ·
+              Hora de Lima.
+            </p>
+            <p>
+              Todos los escenarios usan HTTP real, cuentas individuales y datos temporales. El
+              calentamiento se excluye de los tiempos medidos.
+            </p>
+            <p>
+              {data.source_unchanged
+                ? 'La demostración original se conservó sin cambios.'
+                : 'La comparación del origen requiere revisión.'}{' '}
+              {data.volumes.every((v) => v.destinations_cleaned)
+                ? 'Los destinos temporales se retiraron al terminar.'
+                : ''}
+            </p>
+          </section>
+          <section className="panel operation-card">
+            <h2>Comparación de escenarios</h2>
+            <TableScroll>
+              <table className="records-table">
+                <thead>
+                  <tr>
+                    <th>Registros por entidad</th>
+                    <th>Usuarios</th>
+                    <th>Duración medida</th>
+                    <th>Peticiones</th>
+                    <th>Errores inesperados</th>
+                    <th>Conflictos previstos</th>
+                    <th>Peticiones/s</th>
+                    <th>Objetivos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cells.map((c) => (
+                    <tr key={`${c.records_per_entity}-${c.users}`}>
+                      <td>{number(c.records_per_entity)}</td>
+                      <td>{c.users}</td>
+                      <td>{number(c.measured_seconds)} s</td>
+                      <td>{number(c.requests)}</td>
+                      <td>{c.unexpected_errors}</td>
+                      <td>{number(c.expected_conflicts)}</td>
+                      <td>{number(c.requests_per_second)}</td>
+                      <td>
+                        <span className={'status-pill ' + (c.passed ? 'good' : 'bad')}>
+                          {c.passed ? 'Cumple' : 'Revisar'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableScroll>
+          </section>
+          {selected && (
+            <section className="panel operation-card">
+              <h2>Detalle por operación</h2>
+              <div className="performance-filters">
+                <label htmlFor="performance-volume">
+                  Volumen
+                  <Select
+                    id="performance-volume"
+                    value={selected.records_per_entity}
+                    onChange={(e) => setVolume(Number(e.target.value))}
+                  >
+                    {data.volumes.map((v) => (
+                      <option key={v.records_per_entity} value={v.records_per_entity}>
+                        {number(v.records_per_entity)} registros por entidad
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+                <label htmlFor="performance-users">
+                  Usuarios simultáneos
+                  <Select
+                    id="performance-users"
+                    value={selected.users}
+                    onChange={(e) => setUsers(Number(e.target.value))}
+                  >
+                    {[...new Set(cells.map((c) => c.users))].map((n) => (
+                      <option key={n} value={n}>
+                        {n} {n === 1 ? 'usuario' : 'usuarios'}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+              </div>
+              <p>
+                {number(selected.admission_seconds)} s de admisión de carga ·{' '}
+                {selected.warmup_seconds} s de calentamiento. Auditoría:{' '}
+                {selected.audit_exact
+                  ? 'coincide con todas las escrituras aceptadas'
+                  : 'requiere revisión'}
+                . Datos del escenario:{' '}
+                {selected.business_unchanged
+                  ? 'conservados después del CRUD'
+                  : 'requieren revisión'}
+                .
+              </p>
+              <TableScroll>
+                <table className="records-table">
+                  <thead>
+                    <tr>
+                      <th>Operación</th>
+                      <th>Muestras</th>
+                      <th>Mediana</th>
+                      <th>p95</th>
+                      <th>p99</th>
+                      <th>Máximo</th>
+                      <th>Objetivo p95</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selected.operations.map((r) => (
+                      <tr key={r.operation}>
+                        <td>{names[r.operation] ?? r.operation}</td>
+                        <td>{number(r.samples)}</td>
+                        <td>{number(r.p50_ms)} ms</td>
+                        <td>
+                          <strong>{number(r.p95_ms)} ms</strong>
+                        </td>
+                        <td>{number(r.p99_ms)} ms</td>
+                        <td>{number(r.max_ms)} ms</td>
+                        <td>≤ {number(r.target_p95_ms)} ms</td>
+                        <td>
+                          <span className={'status-pill ' + (r.passed ? 'good' : 'bad')}>
+                            {r.passed ? 'Cumple' : 'Revisar'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableScroll>
+              <p>
+                p95 es el tiempo que no superó el 95 % de las peticiones. p99 describe el 99 %. Se
+                informa el número de muestras para interpretar ambos percentiles.
+              </p>
+            </section>
+          )}
+          <section className="panel operation-card">
+            <h2>Alcance de la medición</h2>
+            <p>
+              Equipo: {data.environment.os} · {data.environment.cpu_physical} núcleos físicos /{' '}
+              {data.environment.cpu_logical} lógicos · {number(data.environment.memory_gib)} GiB de
+              RAM.
+            </p>
+            <p>
+              Carga cerrada con 150 ms de pausa entre acciones. Los conflictos 409 previstos se
+              separan de los errores. Con un usuario, la contención real entre dos cuentas se
+              comprueba fuera del tramo medido.
+            </p>
+            <p>
+              Estos resultados describen este equipo y estos recorridos. No representan capacidad de
+              producción, disponibilidad continua ni un ensayo de saturación.
+            </p>
+          </section>
+        </>
+      )}
     </>
   );
 }

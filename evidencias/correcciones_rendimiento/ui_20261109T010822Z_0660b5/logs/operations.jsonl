@@ -1,0 +1,1 @@
+{"at":"2026-11-09T01:08:26.657918+00:00","event":"availability_changed","instance":"98be2634-9632-480d-8bff-b58a78250971","status":"ready","dependencies":{"identity":{"ok":true},"oracle_operator":{"ok":true},"mongo_operator":{"ok":true},"oracle_reader":{"ok":true},"mongo_reader":{"ok":true}},"error_id":null}

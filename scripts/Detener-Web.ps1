@@ -13,7 +13,12 @@ if ($launcher) {
         $state=Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
         if($state.project_root -ne (Split-Path $PSScriptRoot)){throw 'El supervisor pertenece a otro proyecto.'}
         $supervisor=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$state.supervisor_pid)
-        if($supervisor -and $supervisor.ParentProcessId -eq $serverId -and $supervisor.CommandLine -like '*-m scripts.supervisor*'){
+        $owned=$supervisor -and $supervisor.ParentProcessId -eq $serverId
+        if($supervisor -and -not $owned){
+            $pythonLauncher=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$supervisor.ParentProcessId)
+            $owned=$pythonLauncher -and $pythonLauncher.ParentProcessId -eq $serverId -and $pythonLauncher.Name -eq 'python.exe' -and $pythonLauncher.CommandLine -like '*-m scripts.supervisor*'
+        }
+        if($supervisor -and $owned -and $supervisor.CommandLine -like '*-m scripts.supervisor*'){
             if($state.instance -notmatch '^[a-f0-9]{32}$'){throw 'Identificador de supervisor invalido.'}
             New-Item -ItemType File -Force -Path (Join-Path (Split-Path $statePath) ('stop_'+$state.instance+'.request')) | Out-Null
             for($i=0;$i -lt 160;$i++){

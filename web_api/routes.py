@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COOKIE = "telecom_session"
 
 
-def mount_routes(app, state, services, deps, operations):
+def mount_routes(app, state, services, deps, operations, exporter):
     session, administrator, service, writer, entity, values, precondition = (
         getattr(deps, k)
         for k in (
@@ -116,7 +116,9 @@ def mount_routes(app, state, services, deps, operations):
 
     @app.get("/api/performance")
     def performance(entry=Depends(session)):
-        file = ROOT / "evidencias/rendimiento/resultado.json"
+        file = ROOT / "evidencias/correcciones_rendimiento/resultado.json"
+        if not file.exists():
+            file = ROOT / "evidencias/rendimiento/resultado.json"
         if not file.exists():
             raise HTTPException(404, "Todavía no se registró una medición local.")
         return json.loads(file.read_text(encoding="utf-8"))
@@ -266,9 +268,7 @@ def mount_routes(app, state, services, deps, operations):
         svc=Depends(service),
     ):
         result = reports.build(svc, kind, month, state, geo, station)
-        data = (
-            report_export.pdf_bytes(result) if format == "pdf" else report_export.csv_bytes(result)
-        )
+        data = exporter.build(result) if format == "pdf" else report_export.csv_bytes(result)
         filename = "telecom-" + kind + ("-" + month if month else "-historial") + "." + format
         return Response(
             content=data,

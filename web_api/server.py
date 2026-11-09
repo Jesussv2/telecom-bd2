@@ -14,6 +14,7 @@ from web_api.security import dependencies
 from web_api.http import configure_http
 from web_api.routes import mount_routes
 from web_api.operations import Operations
+from web_api.export_worker import PdfExporter
 
 __all__ = ["create_app", "WebService", "safe"]
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +41,7 @@ def create_app(login_config=None, services=None, state=None):
         int(os.environ.get("WEB_INTEGRITY_INTERVAL", "900")),
         log_dir=False if supplied else None,
     )
+    exporter = PdfExporter(workers=0 if supplied else 2)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -50,6 +52,7 @@ def create_app(login_config=None, services=None, state=None):
             import asyncio
 
             await asyncio.to_thread(operations.close)
+            await asyncio.to_thread(exporter.close)
             for service in services.values():
                 service.close()
             if owned_state:
@@ -66,7 +69,7 @@ def create_app(login_config=None, services=None, state=None):
     app.state.identity = state
     app.state.operations = operations
     configure_http(app, operations)
-    mount_routes(app, state, services, dependencies(state, services), operations)
+    mount_routes(app, state, services, dependencies(state, services), operations, exporter)
     dist = ROOT / "web" / "dist"
     if (dist / "assets").exists():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")

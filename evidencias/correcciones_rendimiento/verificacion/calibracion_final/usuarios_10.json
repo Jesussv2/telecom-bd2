@@ -1,0 +1,308 @@
+{
+  "requests": 1596,
+  "unexpected_errors": 0,
+  "expected_conflicts": 132,
+  "requests_per_second": 50.39,
+  "operations": [
+    {
+      "operation": "acceso",
+      "samples": 10,
+      "p50_ms": 473.36,
+      "p95_ms": 515.23,
+      "p99_ms": 515.23,
+      "max_ms": 515.23,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 2000,
+      "passed": true
+    },
+    {
+      "operation": "alta_mongo",
+      "samples": 66,
+      "p50_ms": 23.67,
+      "p95_ms": 43.9,
+      "p99_ms": 67.34,
+      "max_ms": 67.34,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "alta_oracle",
+      "samples": 65,
+      "p50_ms": 24.86,
+      "p95_ms": 96.35,
+      "p99_ms": 132.96,
+      "max_ms": 132.96,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "baja_mongo",
+      "samples": 66,
+      "p50_ms": 11.42,
+      "p95_ms": 21.78,
+      "p99_ms": 26.75,
+      "max_ms": 26.75,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "baja_oracle",
+      "samples": 66,
+      "p50_ms": 12.86,
+      "p95_ms": 34.39,
+      "p99_ms": 87.56,
+      "max_ms": 87.56,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "busqueda",
+      "samples": 64,
+      "p50_ms": 12.28,
+      "p95_ms": 125.96,
+      "p99_ms": 179.27,
+      "max_ms": 179.27,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true
+    },
+    {
+      "operation": "conflicto_mongo",
+      "samples": 132,
+      "p50_ms": 20.99,
+      "p95_ms": 35.16,
+      "p99_ms": 99.56,
+      "max_ms": 100.67,
+      "unexpected": 0,
+      "expected_409": 66,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "conflicto_oracle",
+      "samples": 132,
+      "p50_ms": 20.21,
+      "p95_ms": 34.03,
+      "p99_ms": 108.8,
+      "max_ms": 121.89,
+      "unexpected": 0,
+      "expected_409": 66,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "csv",
+      "samples": 64,
+      "p50_ms": 81.44,
+      "p95_ms": 138.85,
+      "p99_ms": 162.32,
+      "max_ms": 162.32,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 2000,
+      "passed": true
+    },
+    {
+      "operation": "edicion_mongo",
+      "samples": 66,
+      "p50_ms": 16.65,
+      "p95_ms": 24.03,
+      "p99_ms": 29.6,
+      "max_ms": 29.6,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "edicion_oracle",
+      "samples": 66,
+      "p50_ms": 18.95,
+      "p95_ms": 85.83,
+      "p99_ms": 101.84,
+      "max_ms": 101.84,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "expediente",
+      "samples": 64,
+      "p50_ms": 19.49,
+      "p95_ms": 130.3,
+      "p99_ms": 146.44,
+      "max_ms": 146.44,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1500,
+      "passed": true
+    },
+    {
+      "operation": "ficha",
+      "samples": 459,
+      "p50_ms": 7.75,
+      "p95_ms": 40.44,
+      "p99_ms": 77.16,
+      "max_ms": 108.46,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true
+    },
+    {
+      "operation": "listado_mongo",
+      "samples": 66,
+      "p50_ms": 22.68,
+      "p95_ms": 43.24,
+      "p99_ms": 71.04,
+      "max_ms": 71.04,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true
+    },
+    {
+      "operation": "listado_oracle",
+      "samples": 65,
+      "p50_ms": 19.98,
+      "p95_ms": 42.71,
+      "p99_ms": 83.25,
+      "max_ms": 83.25,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true
+    },
+    {
+      "operation": "pdf",
+      "samples": 70,
+      "p50_ms": 2475.14,
+      "p95_ms": 2809.3,
+      "p99_ms": 2902.46,
+      "max_ms": 2902.46,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 5000,
+      "passed": true
+    },
+    {
+      "operation": "reporte",
+      "samples": 65,
+      "p50_ms": 154.99,
+      "p95_ms": 226.01,
+      "p99_ms": 237.83,
+      "max_ms": 237.83,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 2000,
+      "passed": true
+    },
+    {
+      "operation": "sesion",
+      "samples": 10,
+      "p50_ms": 10.99,
+      "p95_ms": 18.66,
+      "p99_ms": 18.66,
+      "max_ms": 18.66,
+      "unexpected": 0,
+      "expected_409": 0,
+      "target_p95_ms": 1000,
+      "passed": true
+    }
+  ],
+  "all_errors": [],
+  "records_per_entity": 3000,
+  "users": 10,
+  "warmup_seconds": 3,
+  "admission_seconds": 30.03,
+  "measured_seconds": 31.67,
+  "drain_seconds": 1.64,
+  "resources": {
+    "samples": 14,
+    "sampling_errors": [],
+    "host_cpu_percent": {
+      "p95": 73.7,
+      "max": 73.7
+    },
+    "host_memory_percent": {
+      "p95": 88.9,
+      "max": 88.9
+    },
+    "oracle_blocked_sessions_max": 0,
+    "roles": {
+      "generator": {
+        "cpu_percent_one_core": {
+          "p95": 202.1,
+          "max": 202.1
+        },
+        "rss_mib": {
+          "p95": 143.64,
+          "max": 143.64
+        }
+      },
+      "server": {
+        "cpu_percent_one_core": {
+          "p95": 362.4,
+          "max": 362.4
+        },
+        "rss_mib": {
+          "p95": 250.47,
+          "max": 250.47
+        }
+      },
+      "mongo": {
+        "cpu_percent_one_core": {
+          "p95": 9.3,
+          "max": 9.3
+        },
+        "rss_mib": {
+          "p95": 142.48,
+          "max": 142.48
+        }
+      }
+    },
+    "oracle_container": {
+      "cpu_percent_max": 16.73,
+      "memory_percent_max": 55.22,
+      "last_memory_usage": "1.657GiB / 3GiB"
+    }
+  },
+  "failures": [],
+  "identity": {
+    "wait": {
+      "n": 0,
+      "total_ms": 0,
+      "p95_ms": 0,
+      "max_ms": 0
+    },
+    "hold": {
+      "n": 0,
+      "total_ms": 0,
+      "p95_ms": 0,
+      "max_ms": 0
+    },
+    "connection_acquire": {
+      "n": 1820,
+      "p95_ms": 0.73,
+      "max_ms": 42.35
+    },
+    "scope": "desde el arranque del servidor de este volumen"
+  },
+  "conflict_mode": "dos cuentas en paralelo durante la carga",
+  "passed": true,
+  "audit_exact": true,
+  "accepted_writes": 580,
+  "business_unchanged": true,
+  "query_plans_file": "3000/planes_10.json"
+}

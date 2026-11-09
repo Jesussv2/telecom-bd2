@@ -2,7 +2,7 @@
 
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
-Estado actualizado al 8 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3–5 aplicadas. Cerrados H01, H02, H05, H06, H07, H09, H10, H11, H12, H14, H16, H18, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla. H15 conserva el ensayo completo en un segundo equipo, con preparación de perfiles verificada. El siguiente bloque técnico es la fase 6, rendimiento. H03 sigue abierto por el corte coordinado, configuración recuperable y recuperación completa.
+Estado actualizado al 8 de noviembre de 2026 (hora de Lima): fases 0, 1 y 2 verificadas; correcciones técnicas de fases 3–6 aplicadas. Cerrados H01, H02, H05, H06, H07, H09, H10, H11, H12, H14, H16, H17, H18, H19, H20 y H21. H08 conserva el paso pendiente del titular; H13 conserva la comprobación con lector de pantalla. H15 conserva el ensayo completo en un segundo equipo. El siguiente bloque técnico es la fase 7: recuperación coordinada y entrega final, H03/H04.
 
 La preparación conservó el código original, inició historial Git local y verificó un respaldo nativo de los 900 registros de negocio. La validación aislada aprobó 68 pruebas por muestra (30 y 60 registros por entidad), más los recorridos de navegador; no alteró datos, auditorías, identidades, sesiones, permisos ni secuencias de demostración. Guía: [PRUEBAS_AISLADAS.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/PRUEBAS_AISLADAS.md>). Evidencia consolidada: [resumen.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/correcciones_fase01/resumen.json>).
 
@@ -150,6 +150,12 @@ Trabajo:
 
 **Cierre:** no hay pérdidas ni sobrescrituras silenciosas bajo concurrencia; se cumplen los objetivos acordados o se documenta y corrige el cuello de botella. Los rechazos esperados por versión no se cuentan como errores del servidor. No se equiparan mediciones HTTP con TestClient.
 
+**Resultado del bloque, 8 de noviembre:** H17 verificado. Se completaron seis escenarios TCP/HTTP con 60 y 3000 registros por entidad, 1/5/10 usuarios, veinte segundos de calentamiento y al menos 300 segundos de admisión por escenario. Las 99 885 peticiones medidas tuvieron cero errores inesperados y 8248 conflictos de versión previstos. Las dieciocho operaciones cumplieron sus objetivos p95 en cada escenario. Las escrituras aceptadas coincidieron exactamente con su auditoría y actor; los conflictos conservaron al ganador y el CRUD dejó intactas las quince entidades del destino. Los destinos se retiraron y coincidió la huella completa del origen, que conserva sus 900 registros de negocio.
+
+Las calibraciones identificaron coste de PDF y espera del bloqueo Python de identidades. Se optimizó la composición, se aislaron PDF en dos procesos y se habilitaron lecturas Oracle concurrentes sin retirar `AUTH_MUTEX` de las escrituras. El PDF de comprobación mantuvo 2800 filas y 176 páginas, orden, caracteres y texto literal. En el escenario ampliado de diez usuarios, el p95 PDF fue 2016,76 ms frente al objetivo de 5000 ms. Se conservaron calibraciones y perfiles; no se presentan como carga sostenida.
+
+La regresión aislada y el navegador pasaron en ambas muestras; siete comprobaciones dirigidas adicionales verificaron generación, medición, protección de credenciales y contenido PDF. La página Rendimiento muestra resultados reales, filtros, estados y alcance; cinco comprobaciones de interfaz y dos análisis axe no detectaron infracciones en los estados examinados. No acredita ayudas técnicas ni dispositivos físicos. Guías: `RENDIMIENTO_PROTOCOLO.md`, `RENDIMIENTO_OPERACION.md` y `RENDIMIENTO_RESULTADOS.md`. Datos: `evidencias/correcciones_rendimiento/resultado.json`; cierre: `verificacion/resumen.json` dentro de esa carpeta. Los resultados describen un flujo cerrado local, no saturación máxima ni capacidad de producción.
+
 ## Fase 7. Recuperación completa y entrega académica
 
 **Hallazgos:** cierre de H03 y H04. **Dependencias:** correcciones estabilizadas y verificación de fases anteriores.
@@ -188,7 +194,7 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 - [x] H14 — Soporte de Decimal128 — fase 2; precisión en lectura, versión, edición, JSON técnico, auditoría, totales y exportaciones verificada.
 - [ ] H15 — Instalación repetible — preparación de dos perfiles verificada en fase 5; pendiente instalación completa en segundo equipo.
 - [x] H16 — Disponibilidad, recuperación y retención — fase 5; fallos de conexiones, reinicio con sesión persistente y archivo cifrado antes de purgar, verificados sin intervenir en los motores originales.
-- [ ] H17 — Rendimiento representativo — fase 6.
+- [x] H17 — Rendimiento representativo — fase 6; seis escenarios de cinco minutos, 99 885 peticiones, objetivos por operación cumplidos, auditoría exacta y origen conservado.
 - [x] H18 — Estructura y controles de mantenimiento — fase 5; API separada, formato, controles de tipos/reglas y pruebas principales sin dependencia del perfil de herramientas de Codex.
 - [x] H19 — Historial versionado — fase 0; corte inicial 040dd30 y copia de código previa verificada.
 - [x] H20 — Mensaje correcto de eliminación — fase 4; borrado con auditoría conservada y bloqueo por dependencias comprobados.
@@ -198,4 +204,4 @@ La casilla se marcará únicamente con evidencia de aceptación. Preparar un cam
 
 Cada bloque tendrá un cambio acotado, pruebas pertinentes y evidencia en una carpeta nueva. Se registrará qué se corrigió, cómo se verificó y qué sigue pendiente. Las correcciones de datos y las migraciones se probarán primero fuera de la demostración; una restauración de prueba nunca sustituirá el origen.
 
-Las fases 0, 1 y 2 quedaron verificadas. Las fases 3–5 conservan los pendientes explícitos de H08, H13 y H15; sus demás hallazgos están cerrados. El siguiente bloque técnico corresponde a rendimiento con carga representativa (fase 6, H17). No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.
+Las fases 0, 1 y 2 quedaron verificadas. Las fases 3–6 conservan los pendientes explícitos de H08, H13 y H15; sus demás hallazgos están cerrados. El siguiente bloque técnico es la fase 7, recuperación coordinada y entrega académica vigente. No se estiman fechas sin conocer la fecha de entrega ni el entorno de instalación adicional disponible.

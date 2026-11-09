@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "Seis escenarios reales publicados y detalle por volumen/usuarios",
+    "Tabla accesible y selectores utilizables en escritorio/móvil",
+    "Un fallo de actualización conserva los resultados y permite reintentar",
+    "Una calibración no se presenta como carga sostenida completada",
+    "Los datos históricos mantienen su alcance"
+  ],
+  "scans": [
+    {
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "violations": []
+    }
+  ],
+  "pageErrors": [],
+  "status": "APROBADO"
+}
