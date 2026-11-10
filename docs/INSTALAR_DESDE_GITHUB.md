@@ -78,7 +78,7 @@ Deberías ver:
 ```powershell
 mkdir C:\Proyectos -Force
 cd C:\Proyectos
-git clone https://github.com/USUARIO/telecom-bd2.git
+git clone https://github.com/Jesussv2/telecom-bd2.git
 cd telecom-bd2
 ```
 

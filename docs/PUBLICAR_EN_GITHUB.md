@@ -22,10 +22,10 @@ El modo `--local-secrets` usa claves de perfiles/configuración ya disponibles e
 
 En GitHub, crear `telecom-bd2` como **Private**, sin README, licencia ni `.gitignore` iniciales, porque el proyecto ya los administra localmente. El equipo todavía no ha elegido una licencia de redistribución.
 
-Copiar la URL HTTPS que GitHub muestra. En PowerShell, dentro del proyecto, sustituir `TU_USUARIO` por el propietario real:
+Copiar la URL HTTPS que GitHub muestra. En PowerShell, dentro del proyecto:
 
 ```powershell
-git remote add origin https://github.com/TU_USUARIO/telecom-bd2.git
+git remote add origin https://github.com/Jesussv2/telecom-bd2.git
 git push -u origin master
 ```
 
