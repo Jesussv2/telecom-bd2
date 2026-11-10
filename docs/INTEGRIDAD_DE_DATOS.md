@@ -16,11 +16,11 @@ El contrato de actualización es explícito:
 - Los objetos JSON libres, como `contexto` y `detalle`, se reemplazan por el valor enviado: el usuario puede quitar propiedades al editar ese objeto completo.
 - Los campos adicionales ajenos al formulario no se editan ni se eliminan por enviar parámetros desconocidos al formulario.
 
-MongoDB conserva escritura y auditoría dentro de la misma transacción de la web. Un fallo al guardar la auditoría revierte la edición. El servicio de escritorio reutiliza la composición de documentos y ahora opera sobre una copia independiente de comparación, solución aplicada a H06. La auditoría personal de la aplicación principal corresponde a la web.
+MongoDB conserva escritura y auditoría dentro de la misma transacción de la web. Un fallo al guardar la auditoría revierte la edición. La auditoría personal corresponde a la web.
 
 ## Reglas de contratos y líneas
 
-Las validaciones compartidas por web y escritorio aplican estas reglas:
+Las validaciones del servicio compartido aplican estas reglas:
 
 1. Un contrato activo debe tener una línea asociada. El alta conjunta permite crear ambos en una sola transacción.
 2. Una línea solo puede estar activa cuando su contrato está activo.
@@ -43,7 +43,7 @@ Las precondiciones de versión de la web se mantienen. Las operaciones rechazada
 
 ## Comprobación
 
-Las regresiones de `tests_web/test_data_integrity.py` cubren conservación en web y escritorio, reparación de referencias, eliminación opcional, reemplazo de listas/JSON, rollback de auditoría, altas, cambios de estado, reasignación, borrado y concurrencia. La limpieza de las pruebas también respeta las transiciones y no desactiva las validaciones.
+Las regresiones de `tests_web/test_data_integrity.py` cubren conservación en la web y en el servicio base, reparación de referencias, eliminación opcional, reemplazo de listas/JSON, rollback de auditoría, altas, cambios de estado, reasignación, borrado y concurrencia. La limpieza de las pruebas también respeta las transiciones y no desactiva las validaciones.
 
 La verificación completa se ejecuta con:
 
@@ -51,4 +51,4 @@ La verificación completa se ejecuta con:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1
 ```
 
-El resultado de H01/H02 se registra en `evidencias/correcciones_integridad/resumen.json`. H14 y H06 se cerraron después, con su verificación en `evidencias/correcciones_decimal_escritorio/resumen.json`; sus detalles están en `NUMEROS_EXACTOS.md` y `COMPARACION_ESCRITORIO.md`.
+El resultado de H01/H02 se registra en `evidencias/correcciones_integridad/resumen.json`. H14 y H06 se cerraron después, con su verificación en `evidencias/correcciones_decimal_escritorio/resumen.json`; sus detalles están en `NUMEROS_EXACTOS.md`.

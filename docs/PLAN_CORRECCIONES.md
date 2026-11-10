@@ -1,5 +1,7 @@
 # Plan de correcciones de Telecom
 
+> Nota del 10 de noviembre de 2026: la versión de escritorio (Tkinter) y su copia de comparación se retiraron del proyecto; la web es la única interfaz. Las menciones al escritorio en este plan describen el estado de cada fase en su momento.
+
 Base: revisión integral del 7 de noviembre de 2026, con 21 hallazgos identificados como H01–H21.
 
 Estado actualizado al 10 de noviembre de 2026 (hora de Lima): fases 0–4 verificadas; correcciones técnicas de fases 5–6, recuperación coordinada y entrega sincronizada de fase 7 verificadas. Cerrados H01–H14 y H16–H21, dentro del alcance documentado de cada hallazgo. H08 incluye el cambio personal y retiro autorizado de accesos compartidos; H13 incluye la prueba auditiva con Narrador confirmada por el titular. H15 conserva el ensayo completo en un segundo equipo. Los datos académicos pendientes, el seguimiento real y la exposición corresponden al equipo y al docente.
@@ -51,7 +53,7 @@ Trabajo:
 
 **Hallazgos:** H01, H02, H06 y H14. **Dependencia:** fase 1.
 
-Fase cerrada: H01 y H02 conservaron documentos y protegieron transiciones. H14 añadió decimales exactos y H06 separó el escritorio sobre una copia de 900 registros con cuentas propias. La comprobación final aprobó 94 pruebas por muestra, con 30 y 60 registros por entidad, y seis recorridos de navegador en cada muestra; también se probaron ambos roles y los widgets del escritorio real. El origen permaneció sin cambios. Detalles: [INTEGRIDAD_DE_DATOS.md](INTEGRIDAD_DE_DATOS.md), [NUMEROS_EXACTOS.md](NUMEROS_EXACTOS.md) y [COMPARACION_ESCRITORIO.md](COMPARACION_ESCRITORIO.md). Evidencia del cierre: [resumen.json](../evidencias/correcciones_decimal_escritorio/resumen.json).
+Fase cerrada: H01 y H02 conservaron documentos y protegieron transiciones. H14 añadió decimales exactos y H06 separó el escritorio sobre una copia de 900 registros con cuentas propias. La comprobación final aprobó 94 pruebas por muestra, con 30 y 60 registros por entidad, y seis recorridos de navegador en cada muestra; también se probaron ambos roles y los widgets del escritorio real. El origen permaneció sin cambios. Detalles: [INTEGRIDAD_DE_DATOS.md](INTEGRIDAD_DE_DATOS.md), [NUMEROS_EXACTOS.md](NUMEROS_EXACTOS.md) y `COMPARACION_ESCRITORIO.md` (retirado). Evidencia del cierre: [resumen.json](../evidencias/correcciones_decimal_escritorio/resumen.json).
 
 Trabajo:
 

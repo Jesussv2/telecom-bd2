@@ -99,8 +99,8 @@ for(const [label,x,y] of groups)node(s,label,x,y,330,160,25);
 text(s,'6 colecciones de negocio con 60 documentos cada una',80,605,1110,48,28,true);
 
 s=slide('Arquitectura e interfaz actual',
-  `React y TypeScript con FastAPI, python-oracledb y PyMongo. Fuente de la captura: ${D.rehearsal_evidence}/02-resumen.png. Ensayo aislado con 60 por entidad. El escritorio activo utiliza bases independientes; el archivo original conserva sus 13 archivos y hashes. No afirmar que ambas interfaces escriben sobre la misma base.`);
-text(s,'React y TypeScript\nAPI con FastAPI\nOracle y MongoDB\n\nEscritorio de comparación\nPython y Tkinter\nBases independientes',70,195,340,400,28);
+  `React y TypeScript con FastAPI, python-oracledb y PyMongo. Fuente de la captura: ${D.rehearsal_evidence}/02-resumen.png. Ensayo aislado con 60 por entidad. La web es la única interfaz: sesión, roles y CRUD de los 15 módulos.`);
+text(s,'React y TypeScript\nAPI con FastAPI\nOracle y MongoDB\n\nSesión y roles\nCRUD de 15 módulos\nCuentas de base limitadas',70,195,340,400,28);
 await image(s,'02-resumen.png',430,165,785,480);
 
 s=slide('Fichas y formularios',
@@ -127,7 +127,7 @@ lines(s,['Filtros de periodo y ubicación · exportación CSV y PDF','Revisión 
 
 s=slide('Pruebas funcionales identificadas',
   `Las cohortes son ejecuciones históricas distintas; no sumar como casos únicos. Regresiones: evidencias/correcciones_rendimiento/verificacion/regresion_30 y regresion_60. Ensayo actual: ${D.rehearsal_evidence}. Recuperación: evidencias/correcciones_recuperacion/resultado.json. Una ejecución automatizada no acredita práctica oral del equipo ni clases.`);
-table(s,[['Verificación','Resultado aprobado'],['Regresión con 30 por entidad','121 web y 21 escritorio'],['Regresión con 60 por entidad','122 web y 21 escritorio'],['Ensayo actual de navegador','7 recorridos generales y 8 de demostración'],['Recuperación privada','27 peticiones API y 14 denegaciones'],['Protocolo de recuperación','15 pruebas y fallo controlado']], [425,715],175,430,25);
+table(s,[['Verificación','Resultado aprobado'],['Regresión con 30 por entidad','121 pruebas web'],['Regresión con 60 por entidad','122 pruebas web'],['Ensayo actual de navegador','7 recorridos generales y 8 de demostración'],['Recuperación privada','27 peticiones API y 14 denegaciones'],['Protocolo de recuperación','15 pruebas y fallo controlado']], [425,715],175,430,25);
 text(s,'Copias temporales eliminadas y origen conservado',80,630,1110,37,26,true,teal);
 
 s=slide('Rendimiento HTTP medido',

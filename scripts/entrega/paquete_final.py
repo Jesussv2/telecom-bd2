@@ -36,7 +36,6 @@ def copy(source, destination):
 
 def privacy_patterns(include_identities=True):
     """Obtiene valores privados en memoria; no escribe el inventario de secretos."""
-    from scripts.desktop_config import load_profile
     from scripts.private_crypto import load_key
     from app.runtime import runtime_root
     import oracledb
@@ -59,7 +58,6 @@ def privacy_patterns(include_identities=True):
             values.add(value)
     for name in ("WEB_DB_CONFIG", "WEB_LOGIN_CONFIG", "WEB_AUTH_CONFIG"):
         collect(json.loads(os.environ[name]))
-    collect(load_profile())
     if include_identities:
         with (
             oracledb.connect(**json.loads(os.environ["WEB_AUTH_CONFIG"])) as conn,
@@ -352,45 +350,9 @@ def main():
     for file in (ROOT / "web/dist").rglob("*"):
         if file.is_file():
             copy(file, source_base / file.relative_to(ROOT))
-    # Evidencias mínimas requeridas por las pantallas y por la comparación del escritorio.
-    for rel in (
-        "evidencias/correcciones_rendimiento/resultado.json",
-        "evidencias/correcciones_fase01/resumen.json",
-    ):
-        copy(ROOT / rel, source_base / rel)
-    point = json.loads(
-        (ROOT / "evidencias/correcciones_fase01/resumen.json").read_text(encoding="utf-8")
-    )
-    reference = ROOT / "referencias/escritorio_original"
-    portable = (reference / "SHA256.json").is_file()
-    baseline = json.loads(
-        (
-            reference / "SHA256.json" if portable else ROOT / "evidencias/desktop_antes_web.json"
-        ).read_text(encoding="utf-8-sig")
-    )
-    (source_base / "evidencias/desktop_antes_web.json").write_text(
-        json.dumps(baseline, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    original = ROOT / point["codigo_inicial"] / "codigo.zip"
-    comparison = source_base / point["codigo_inicial"] / "codigo.zip"
-    comparison.parent.mkdir(parents=True, exist_ok=True)
-    with (
-        zipfile.ZipFile(comparison, "w", compression=zipfile.ZIP_DEFLATED) as archive,
-    ):
-        old = None if portable else zipfile.ZipFile(original)
-        try:
-            for name, expected in baseline.items():
-                normalized = name.replace("\\", "/")
-                source = (reference / "codigo" / normalized).resolve()
-                if portable and not source.is_relative_to((reference / "codigo").resolve()):
-                    raise RuntimeError("Referencia fuera del escritorio original.")
-                data = source.read_bytes() if portable else old.read(normalized)
-                if sha(data) != expected:
-                    raise RuntimeError("La referencia de escritorio no coincide.")
-                archive.writestr(normalized, data)
-        finally:
-            if old:
-                old.close()
+    # Evidencia mínima que lee la pantalla de rendimiento.
+    rel = "evidencias/correcciones_rendimiento/resultado.json"
+    copy(ROOT / rel, source_base / rel)
     backup = (ROOT / model["backup_path"]).resolve()
     if not backup.is_relative_to(ROOT / "exportaciones"):
         raise RuntimeError("Exportación fuera del proyecto.")

@@ -25,9 +25,9 @@ Las peticiones `PUT` y `DELETE` requieren `If-Match` con esa versión. Sin ella 
 
 La precondición representa el contenido actual: una secuencia de cambios que restaure exactamente el mismo contenido puede producir la misma huella. Esto es control optimista por estado, no una numeración histórica de revisiones.
 
-## Relación con escritorio y alcance
+## Escrituras externas y alcance
 
-Los 13 archivos originales protegidos de escritorio permanecen sin cambios. Una modificación realizada desde escritorio invalida una edición web abierta si cambia su contenido. Sin embargo, **escritorio mantiene su comportamiento original**: sus escrituras no crean eventos web ni exigen la versión anterior. Por tanto, las garantías de auditoría y rechazo de ediciones obsoletas corresponden a las escrituras de la web, no a todos los posibles escritores de las bases.
+Una modificación hecha fuera de la web (por ejemplo, desde una consola de administración) invalida una edición web abierta si cambia su contenido. Sin embargo, esas escrituras no crean eventos web ni exigen la versión anterior. Por tanto, las garantías de auditoría y rechazo de ediciones obsoletas corresponden a las escrituras de la web, no a todos los posibles escritores de las bases.
 
 Oracle y MongoDB siguen siendo motores separados: las transacciones descritas protegen el cambio y su auditoría dentro de cada motor; no constituyen una transacción distribuida entre ambos. La versión 2 añade bloqueo coordinado de referencias durante las escrituras web, una revisión periódica y una corrección explícita con versión e historial; su alcance se describe en `OPERACION_WEB.md`.
 
@@ -41,7 +41,7 @@ Para preparar un entorno equivalente con el proyecto ya instalado, ejecutar `scr
 
 ## Verificación
 
-`scripts/Probar-Web.ps1` incluye `tests_web/test_changes.py`: versiones obligatorias, dos escritores simultáneos en ambos motores, ediciones desde el servicio de escritorio, borrados obsoletos, rollback por fallo de auditoría en altas/ediciones/bajas, persistencia con una nueva instancia API, permisos de historial, contrato/línea, UBIGEO, filtros y precisión temporal BSON.
+`scripts/Probar-Web.ps1` incluye `tests_web/test_changes.py`: versiones obligatorias, dos escritores simultáneos en ambos motores, ediciones externas a la web, borrados obsoletos, rollback por fallo de auditoría en altas/ediciones/bajas, persistencia con una nueva instancia API, permisos de historial, contrato/línea, UBIGEO, filtros y precisión temporal BSON.
 
 Con la web iniciada, `scripts/Probar-Auditoria-Web.ps1` verifica en Chrome dos pestañas, conservación y revisión del borrador, historial por registro, valores antes/después, eliminación, filtros, vista móvil y rol de consulta. Evidencias en `evidencias/auditoria/`. Las pruebas eliminan sus registros de negocio temporales; sus eventos permanecen como evidencia de auditoría.
 

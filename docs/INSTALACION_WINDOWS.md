@@ -6,7 +6,7 @@ Esta guía distingue la instalación de demostración existente de una instalaci
 
 ## Herramientas y ubicación
 
-Entorno comprobado: Windows, Python 3.13 con Tkinter, Node.js 22.14, npm, Docker Desktop con motor Linux/WSL2 y MongoDB Server 8.3.4. Python, Node, Docker y el servidor MongoDB deben estar instalados previamente. Se necesita Internet para descargar dependencias, la imagen de Oracle y Chromium de pruebas. El contenedor usa 2 CPU y 3 GB; reserva memoria adicional para Windows y MongoDB.
+Entorno comprobado: Windows, Python 3.13, Node.js 22.14, npm, Docker Desktop con motor Linux/WSL2 y MongoDB Server 8.3.4. Python, Node, Docker y el servidor MongoDB deben estar instalados previamente. Se necesita Internet para descargar dependencias, la imagen de Oracle y Chromium de pruebas. El contenedor usa 2 CPU y 3 GB; reserva memoria adicional para Windows y MongoDB.
 
 `scripts/Rutas.ps1` busca ejecutables en PATH y ubicaciones de instalación habituales. Los datos se guardan en `%USERPROFILE%\BD2-Tools` por defecto. `TELECOM_RUNTIME_ROOT` permite seleccionar otra carpeta. Se recomienda un disco local fuera de carpetas sincronizadas. El repositorio puede tener espacios en su ruta.
 
@@ -42,7 +42,7 @@ La instalación nueva contiene **30 registros por entidad**, datos de demostraci
 
 Si una etapa falla después de crear motores, la marca queda en `INICIALIZANDO`. No se reinicializa automáticamente: conservar el perfil y los registros para determinar qué etapa falta. No borrar volúmenes para reintentar.
 
-Para usar después una carpeta alternativa, establecer `TELECOM_RUNTIME_ROOT` antes de abrir los lanzadores. El perfil de escritorio se prepara por separado como copia independiente, siguiendo `COMPARACION_ESCRITORIO.md`.
+Para usar después una carpeta alternativa, establecer `TELECOM_RUNTIME_ROOT` antes de abrir los lanzadores.
 
 ## Comprobación y límites
 

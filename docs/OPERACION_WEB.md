@@ -2,7 +2,7 @@
 
 Actualización del 8 de noviembre: disponibilidad real, supervisor local, retención y controles de mantenimiento se detallan en [OPERACION_Y_MANTENIMIENTO.md](OPERACION_Y_MANTENIMIENTO.md). La preparación de otro equipo se documenta en [INSTALACION_WINDOWS.md](INSTALACION_WINDOWS.md).
 
-La aplicación principal continúa en `http://127.0.0.1:8770/`. Las correcciones actuales de acceso se detallan en [SEGURIDAD_DE_ACCESO.md](SEGURIDAD_DE_ACCESO.md). La versión de escritorio utiliza una copia persistente independiente y cuentas técnicas propias. Se conserva un archivo verificado del código anterior a la web para comparación histórica.
+La aplicación principal continúa en `http://127.0.0.1:8770/`. Las correcciones actuales de acceso se detallan en [SEGURIDAD_DE_ACCESO.md](SEGURIDAD_DE_ACCESO.md).
 
 ## Acceso individual
 
@@ -48,7 +48,7 @@ Procedimiento para un hallazgo:
 4. El cambio y sus valores anteriores/nuevos se auditan en la misma transacción MongoDB. La operación y el motivo quedan registrados en los eventos de seguridad Oracle. Son registros de motores separados; si la confirmación del segundo registro falla, comprobar primero el historial de negocio antes de reintentar.
 5. Ejecutar otra revisión y comprobar que desapareció el hallazgo. Si el destino correcto se desconoce, conservar el documento para investigación; no inventar un registro ni borrar evidencia para ocultar el problema.
 
-Los escritores web ahora bloquean las referencias Oracle en un orden estable y mantienen esos bloqueos hasta confirmar la escritura MongoDB. Así se coordina una alta o reasignación documental con una baja concurrente de su destino. Se probó que la baja espera y rechaza eliminar un recurso cuando la referencia documental ya se confirmó. Esta coordinación no impone una FK nativa entre motores ni cubre consolas o el escritorio original; la revisión periódica sigue siendo necesaria.
+Los escritores web ahora bloquean las referencias Oracle en un orden estable y mantienen esos bloqueos hasta confirmar la escritura MongoDB. Así se coordina una alta o reasignación documental con una baja concurrente de su destino. Se probó que la baja espera y rechaza eliminar un recurso cuando la referencia documental ya se confirmó. Esta coordinación no impone una FK nativa entre motores ni cubre escrituras hechas desde consolas; la revisión periódica sigue siendo necesaria.
 
 ## Medición de rendimiento
 

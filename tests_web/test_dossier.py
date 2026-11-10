@@ -5,7 +5,6 @@ from web_api.server import WebService,create_app
 from tests_web.test_api import ORIGIN
 
 from tests_support.safety import require_isolated
-from tests_support.data import fixture
 
 class DossierTests(unittest.TestCase):
  @classmethod

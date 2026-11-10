@@ -1,6 +1,6 @@
 # Validaciones y formularios de la versión web
 
-Esta mejora se aplica a la interfaz web y a su API. Se conserva intacta la aplicación de escritorio, sus accesos y su lógica original para poder compararlas. Ambas siguen utilizando las mismas bases de datos.
+Esta mejora se aplica a la interfaz web y a su API.
 
 ## Reglas de entrada
 
@@ -33,7 +33,7 @@ Actualiza la web con F5. Después del reinicio de la API necesitas iniciar sesi�
 
 Las pruebas de integración y formatos se ejecutan con `scripts/Probar-Web.ps1`. La revisión general de Chrome se ejecuta con `scripts/Probar-Navegador-Web.ps1` y los casos nuevos de formularios con `scripts/Probar-Formularios-Web.ps1`. Los casos de escritura crean registros temporales y los eliminan al terminar.
 
-Las capturas y el resultado específico de formularios están en `evidencias/formularios/`. `scripts/Verificar-Escritorio-Conservado.ps1` confirma que los 13 archivos protegidos de la versión original mantienen sus huellas SHA256.
+Las capturas y el resultado específico de formularios están en `evidencias/formularios/`.
 
 ## Referencias
 

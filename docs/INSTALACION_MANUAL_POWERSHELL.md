@@ -350,10 +350,6 @@ Fuera de la instalación nueva, cualquier recuperación debe hacerse primero en 
 
 El respaldo operativo con identidades es privado y requiere su propia clave transferible; sigue [RECUPERACION_OPERATIVA.md](RECUPERACION_OPERATIVA.md). Copiar un `credentials.xml` de otro usuario o equipo no sirve como recuperación.
 
-### Escritorio
-
-La versión de escritorio se prepara aparte, siguiendo [COMPARACION_ESCRITORIO.md](COMPARACION_ESCRITORIO.md). La referencia de sus trece archivos originales está en `referencias/escritorio_original/`.
-
 ### Registrar el ensayo H15
 
 Seguir esta guía no cierra H15 por sí solo: hay que ejecutar la instalación en la computadora real de Fabrizio y registrar el resultado. Guarda lo siguiente:

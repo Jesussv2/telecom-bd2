@@ -269,7 +269,7 @@ def main():
                 service.close()
             codes = []
             report['alcance']='OPERACION_UI' if args.operation_ui_only else 'NAVEGADOR' if args.browser_only else 'COMPLETO'
-            for name, directory in ([] if args.browser_only else [('web','tests_web'),('escritorio','tests')]):
+            for name, directory in ([] if args.browser_only else [('web','tests_web'),('servicio','tests')]):
                 with (folder / (name + '.log')).open('w', encoding='utf-8') as log:
                     code = subprocess.call([sys.executable,'-m','unittest','discover','-s',directory,'-v'], cwd=ROOT, env=child_environment(), stdout=log, stderr=subprocess.STDOUT)
                 report[name + '_exit'] = code

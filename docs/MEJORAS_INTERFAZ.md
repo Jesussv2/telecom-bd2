@@ -20,4 +20,4 @@ Se conserva la interfaz operativa de Telecom: navegación azul oscuro, acciones 
 
 Las mediciones se hicieron en Chrome headless con móvil emulado, a partir de colores CSS y fondos opacos. No constituyen certificación WCAG completa ni prueba en dispositivo físico o lector de pantalla. Se revisaron las capturas de escritorio y móvil. No se atribuye una nueva puntuación global a partir de estas comprobaciones parciales.
 
-Evidencias: `evidencias/mejoras_impeccable/`, `evidencias/expediente/` y `evidencias/selectores/`. No se guardaron cambios de negocio durante las pruebas. La versión de escritorio permanece conservada.
+Evidencias: `evidencias/mejoras_impeccable/`, `evidencias/expediente/` y `evidencias/selectores/`. No se guardaron cambios de negocio durante las pruebas.

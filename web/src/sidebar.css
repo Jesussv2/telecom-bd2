@@ -231,12 +231,6 @@
   flex-shrink: 0;
   color: var(--sidebar-muted);
 }
-.sidebar-project-note {
-  color: var(--sidebar-muted);
-  font-size: 12px;
-  line-height: 1.5;
-  padding: 10px 8px 0;
-}
 .sidebar button:focus-visible {
   outline: 2px solid #6ad4c2;
   outline-offset: -2px;
@@ -257,7 +251,6 @@
   .sidebar-is-collapsed .sidebar-section-title,
   .sidebar-is-collapsed .sidebar-account-details,
   .sidebar-is-collapsed .sidebar-account-arrow,
-  .sidebar-is-collapsed .sidebar-project-note,
   .sidebar-is-collapsed .sidebar-current-dot {
     display: none;
   }

@@ -545,7 +545,7 @@ def diagrams():
     q.text(
         65,
         1280,
-        "El escritorio de comparación utiliza bases independientes. No se incorpora una transacción distribuida.",
+        "La aplicación no incorpora una transacción distribuida entre Oracle y MongoDB.",
         25,
     )
     q.save()

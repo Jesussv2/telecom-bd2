@@ -4,12 +4,10 @@ import oracledb
 from datetime import timezone
 from decimal import Decimal
 from fastapi.testclient import TestClient
-from scripts.modelo_telecom import fixture
 from app.metadata import fields,LIMA
 from web_api.server import WebService,create_app
 from web_api.reports import month_range
 from web_api.report_export import csv_bytes
-from web_api.geography import catalog
 from web_api.changes import version
 from tests_web.test_api import form,ORIGIN
 

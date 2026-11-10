@@ -24,7 +24,6 @@ Las rutas escritas como comandos o código en estas guías parten de la raíz de
 - [Versión web](VERSION_WEB.md), [dashboard](DASHBOARD_WEB.md) y [formularios](FORMULARIOS_WEB.md).
 - [Formularios y consultas](FORMULARIOS_Y_CONSULTAS.md), [ubicaciones y reportes](UBICACIONES_Y_REPORTES.md).
 - [Datos peruanos](DATOS_PERU.md), [bases implementadas](BASES_IMPLEMENTADAS.md) y [números exactos](NUMEROS_EXACTOS.md).
-- [Aplicación de escritorio](APLICACION.md) y [comparación entre versiones](COMPARACION_ESCRITORIO.md).
 - [Pruebas aisladas](PRUEBAS_AISLADAS.md), [correcciones](PLAN_CORRECCIONES.md) y [cierre H08/H13](CIERRE_H08_H13.md).
 - [Sistema visual](../DESIGN.md).
 

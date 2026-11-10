@@ -2,7 +2,7 @@
 
 Plataforma académica de operaciones de telecomunicaciones para Base de Datos II. Integra clientes, contratos, pagos, atención e infraestructura en Oracle con consumo, señal, conexiones, eventos y reportes técnicos en MongoDB. Los datos de demostración son sintéticos y están adaptados al contexto peruano.
 
-La interfaz principal usa React y TypeScript, con una API FastAPI. La versión de escritorio con Python, Tkinter y ttk se conserva para comparación sobre bases independientes.
+La interfaz es una aplicación web en React y TypeScript, con una API FastAPI que se conecta a Oracle y MongoDB con cuentas de permisos limitados.
 
 ## Empezar en otra computadora
 
@@ -38,7 +38,6 @@ La instalación completa y recuperación en una segunda computadora siguen pendi
 - [Guía de instalación paso a paso (desde GitHub)](docs/INSTALAR_DESDE_GITHUB.md)
 - [Cómo publicar este proyecto en GitHub](docs/PUBLICAR_EN_GITHUB.md)
 - [Seguridad de acceso y cuentas](docs/SEGURIDAD_DE_ACCESO.md)
-- [Comparación con el escritorio](docs/COMPARACION_ESCRITORIO.md)
 - [Respaldos académicos](docs/RESPALDOS_Y_RESTAURACION.md) y [recuperación operativa privada](docs/RECUPERACION_OPERATIVA.md)
 - [Estado de correcciones](docs/PLAN_CORRECCIONES.md) y [entrega académica](docs/ENTREGA_ACADEMICA.md)
 - [Cómo colaborar](CONTRIBUTING.md)
@@ -52,12 +51,11 @@ No se suben `.env`, perfiles `credentials.xml`, claves DPAPI/AES, keyfiles, resp
 
 ## Organización del repositorio
 
-- `web/` y `web_api/`: interfaz web y API; `app/`: escritorio activo.
+- `web/` y `web_api/`: interfaz web y API; `app/`: servicios de negocio compartidos (metadatos, reglas y conexiones).
 - `oracle/`, `mongodb/` y `config/`: scripts de bases y configuración pública.
 - `scripts/`: instalación, operación, validaciones y generación de entregables.
 - `tests/`, `tests_web/` y `tests_support/`: pruebas y herramientas de apoyo.
 - `docs/`, `diagramas/` y `evidencias/`: guías, modelos y evidencias académicas públicas seleccionadas.
-- `referencias/escritorio_original/`: copia verificable del escritorio original.
 - `.github/`: validación automática del repositorio.
 
 Los accesos `.cmd` permanecen en la raíz para instalar, iniciar y administrar el proyecto. Las carpetas locales `output/`, `exportaciones/`, `tmp/`, `configuracion_privada/`, las dependencias y las cachés están excluidas de Git; pueden existir en este equipo sin formar parte del repositorio publicado. Compartir el código mediante Git, sin arrastrar toda la carpeta a la web de GitHub.
@@ -76,7 +74,7 @@ npm.cmd --prefix web test
 npm.cmd --prefix web run build
 ```
 
-GitHub Actions ejecuta estas comprobaciones y verifica la referencia original del escritorio. La batería integral con Oracle/MongoDB se ejecuta localmente con `scripts/Validar-Proyecto.ps1`, después de preparar las herramientas y credenciales propias; utiliza destinos aislados.
+GitHub Actions ejecuta estas comprobaciones. La batería integral con Oracle/MongoDB se ejecuta localmente con `scripts/Validar-Proyecto.ps1`, después de preparar las herramientas y credenciales propias; utiliza destinos aislados.
 
 ## Equipo
 

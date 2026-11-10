@@ -1,11 +1,10 @@
 """Cifrado autenticado de respaldos privados; clave protegida con DPAPI de Windows."""
 import base64
 import hashlib
-import json
 import os
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from scripts.desktop_config import powershell
+from scripts.powershell import powershell
 
 
 def protect_folder(path):

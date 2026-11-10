@@ -1,4 +1,4 @@
-"""API local autenticada. Reutiliza las reglas sin modificar la app de escritorio."""
+"""API local autenticada sobre los servicios de negocio compartidos de app/."""
 
 from app.database import BUSINESS_SCHEMA as SCHEMA
 import uuid
@@ -303,7 +303,7 @@ class WebService(Service):
         }
 
     def _query(self, name, query="", status=None):
-        # Alias web para la cola de atención; conserva las reglas del escritorio.
+        # Alias web para la cola de atención; conserva las reglas del servicio base.
         if name == "SOLICITUD_ATENCION" and status == ("estado", "PENDIENTE"):
             clause, binds = self._query(name, query, None)
             binds.update(pending_open="ABIERTA", pending_process="EN_PROCESO")

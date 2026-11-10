@@ -6,7 +6,6 @@ import json
 import os
 import unittest
 from datetime import datetime,timezone
-from decimal import Decimal
 from bson import ObjectId
 from bson.decimal128 import Decimal128
 from fastapi.testclient import TestClient

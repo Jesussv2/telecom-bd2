@@ -37,7 +37,7 @@ Para publicarlo desde GitHub Desktop, agregar el repositorio local existente y u
 
 Desde Settings → Collaborators → Add people, invitar su **usuario de GitHub** y esperar a que acepte. No confundirlo con `fabrizio.castillo` de Telecom. La cuenta del servicio de código no crea una cuenta en Oracle ni comparte una base en ejecución.
 
-Después de publicar, revisar Actions. Los controles comprueban código, pruebas aisladas y referencia del escritorio; no disponen de los motores ni credenciales locales y no acreditan la recuperación H15.
+Después de publicar, revisar Actions. Los controles comprueban código y pruebas aisladas; no disponen de los motores ni credenciales locales y no acreditan la recuperación H15.
 
 ## Trabajar en equipo
 

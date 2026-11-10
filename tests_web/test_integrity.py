@@ -4,7 +4,6 @@ from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 from bson import ObjectId
 from pymongo.collection import Collection
-from scripts.modelo_telecom import fixture
 from tests_web.test_api import form
 from web_api.server import WebService
 from web_api import integrity,changes

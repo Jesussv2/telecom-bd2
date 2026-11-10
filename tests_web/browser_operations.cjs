@@ -72,7 +72,7 @@ const accounts = JSON.parse(process.env.WEB_LOGIN_CONFIG),
       });
       assert.equal(scan.violations.length, 0);
     }
-    result.checks.push('Aviso identifica la dependencia y cabe en escritorio y móvil');
+    result.checks.push('Aviso identifica la dependencia y cabe en pantalla ancha y móvil');
     status = { ...status, status: 'ready', dependencies: { mongo_reader: { ok: true } } };
     await banner.getByRole('button', { name: 'Comprobar de nuevo' }).click();
     await banner.waitFor({ state: 'hidden' });
