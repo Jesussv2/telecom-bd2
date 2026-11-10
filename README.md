@@ -39,9 +39,8 @@ La instalación completa y recuperación en una segunda computadora siguen pendi
 - [Cómo publicar este proyecto en GitHub](docs/PUBLICAR_EN_GITHUB.md)
 - [Seguridad de acceso y cuentas](docs/SEGURIDAD_DE_ACCESO.md)
 - [Respaldos académicos](docs/RESPALDOS_Y_RESTAURACION.md) y [recuperación operativa privada](docs/RECUPERACION_OPERATIVA.md)
-- [Estado de correcciones](docs/PLAN_CORRECCIONES.md) y [entrega académica](docs/ENTREGA_ACADEMICA.md)
+- [Entrega académica](docs/ENTREGA_ACADEMICA.md) y [pruebas aisladas](docs/PRUEBAS_AISLADAS.md)
 - [Cómo colaborar](CONTRIBUTING.md)
-- [Resultado de la comprobación desde un clon limpio](docs/VALIDACION_GITHUB.md)
 
 ## Qué se comparte
 

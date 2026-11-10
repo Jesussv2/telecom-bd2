@@ -19,7 +19,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1 -Muestra 60 -SinNavegador
 ```
 
-Las entradas anteriores `Probar-Web`, `Probar-Aplicacion`, `Probar-Navegador-Web`, `Probar-Auditoria-Web`, `Probar-Formularios-Web` y `Probar-Reportes-Web` delegan en este comando. Ahora comprueban el conjunto completo con aislamiento.
+Las entradas `Probar-Web`, `Probar-Aplicacion`, `Probar-Navegador-Web`, `Probar-Auditoria-Web`, `Probar-Formularios-Web` y `Probar-Reportes-Web` delegan en este comando. Ahora comprueban el conjunto completo con aislamiento.
 
 ## Separación y permisos
 
@@ -40,7 +40,7 @@ La paginación recorre todas las páginas y comprueba ausencia de duplicados y o
 
 Los recorridos nuevos de navegador comprueban acceso, lectura de los 15 módulos, validación obligatoria y CRUD de un cliente desde la interfaz, reportes, adaptación de ancho y permisos de consulta. Se ejecutan en un proceso aparte en `127.0.0.1:5173`; un puerto ocupado produce un fallo y no provoca el cierre del proceso ajeno.
 
-La fase 4 añade `browser_forms_accessibility.cjs`: selección de referencias, fichas enlazadas, validación por elemento, conservación de borradores, conflicto real, eliminación y auditoría, descarga válida, cancelación, fallos y sesión vencida. También ejecuta axe-core, cuyo paquete está fijado en `web/package-lock.json`, y comprueba foco y geometría en escritorio/móvil. El alcance y las limitaciones del lector de pantalla se registran en el resultado.
+La fase 4 añade `browser_forms_accessibility.cjs`: selección de referencias, fichas enlazadas, validación por elemento, conservación de borradores, conflicto real, eliminación y auditoría, descarga válida, cancelación, fallos y sesión vencida. También ejecuta axe-core, cuyo paquete está fijado en `web/package-lock.json`, y comprueba foco y geometría en pantalla ancha y móvil. El alcance y las limitaciones del lector de pantalla se registran en el resultado.
 
 La fase 5 añade `browser_operations.cjs`: dependencia identificada, recuperación, diagnóstico no disponible, geometría de texto y comprobación axe del aviso en 1440/390 px. Las pruebas de operación completas interrumpen exclusivamente conexiones intermedias temporales y el proceso hijo del supervisor de prueba: confirman reinicio, sesión persistente y recuperación de ambos motores sin apagar los originales. También archivan eventos/informes sintéticos antiguos y comprueban que una clave alterada impide borrarlos.
 
@@ -64,11 +64,3 @@ Cada ejecución escribe una carpeta nueva en `evidencias/pruebas_aisladas/` con:
 La limpieza elimina exclusivamente los usuarios que ese objeto de ejecución creó y la base MongoDB derivada de su identificador. También elimina los usuarios y el rol MongoDB temporales. Un fallo de limpieza impide declarar la ejecución verificada.
 
 Si el proceso termina abruptamente por cierre del equipo, pueden quedar destinos temporales. Sus nombres constan en la evidencia cuando se alcanzó su escritura; no se deben reutilizar ni borrar destinos basándose solamente en una coincidencia parcial de nombre. Primero se revisan sus propietarios y la ejecución que los creó.
-
-## Punto previo de recuperación
-
-Antes de estas modificaciones se creó una copia del código y de la versión original de escritorio, además del corte Git `040dd30`. Se generó un respaldo nativo de los datos vigentes y se verificó su restauración en destinos separados:
-
-`exportaciones/entrega_20261108T000403Z_d95d79`
-
-Ese respaldo contiene los 900 registros de negocio del corte y su alcance auxiliar documentado. La fase 3 añadió respaldos nativos privados y cifrados de las siete tablas de identidad, con restauración aislada; véase `SEGURIDAD_DE_ACCESO.md`. H03 permanece abierto por el corte coordinado y la recuperación operativa completa. La protección DPAPI depende del usuario/equipo: no acredita recuperación en una máquina nueva ni una copia fuera de este equipo.
