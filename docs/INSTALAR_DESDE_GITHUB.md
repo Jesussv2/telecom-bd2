@@ -1,75 +1,121 @@
-# Instalar Telecom desde GitHub (forma recomendada)
+# Instalar Telecom
 
-Para una computadora que **todavía no tiene Telecom**, usa **`Instalar-Facil.cmd`**. El asistente reúne los pasos de preparación e instalación para que no tengas que copiar comandos de Python, Node, MongoDB ni del respaldo uno por uno.
+Esta guía instala Telecom en una computadora con Windows que todavía no lo tiene. Un asistente hace casi todo por ti: revisa los programas, instala los que faltan, crea las bases de datos, carga los datos y abre la aplicación.
 
-## 1. Descargar el proyecto
+**Tiempo aproximado:** entre 30 y 60 minutos la primera vez. Depende sobre todo de tu conexión a Internet.
 
-Acepta la invitación al [repositorio privado](https://github.com/Jesussv2/telecom-bd2) con tu cuenta de GitHub. Si ya tienes Git, abre PowerShell normal y ejecuta:
+## Antes de empezar
+
+Revisa esta lista. Si falta algo, el asistente se detendrá a mitad de camino.
+
+- [ ] **Windows 10 u 11 de 64 bits**, con permisos para instalar programas.
+- [ ] **8 GB de RAM** como mínimo y **20 GB libres** en el disco `C:`.
+- [ ] **Virtualización activada** en la BIOS (la necesita Docker). Si no sabes, sigue adelante: el asistente te avisará.
+- [ ] **Acceso al repositorio:** acepta la invitación a [`Jesussv2/telecom-bd2`](https://github.com/Jesussv2/telecom-bd2) con tu cuenta de GitHub.
+- [ ] **El respaldo de datos:** pídele a Jesús el archivo `Entrega_BD2_Telecom_20261110.zip` y guárdalo en Descargas. No lo descomprimas. No está en GitHub.
+- [ ] **Git instalado.** Para comprobarlo, abre PowerShell y escribe `git --version`. Si da error, instálalo:
+
+  ```powershell
+  winget install --id Git.Git --exact --source winget
+  ```
+
+  Después cierra PowerShell y ábrelo de nuevo.
+
+## Paso 1. Descargar el proyecto
+
+Abre **PowerShell** (no hace falta como administrador) y copia estos comandos uno por uno:
 
 ```powershell
 New-Item -ItemType Directory -Force -Path C:\Proyectos | Out-Null
 Set-Location C:\Proyectos
 git clone https://github.com/Jesussv2/telecom-bd2.git
+Set-Location telecom-bd2
 ```
 
-Git puede abrir el navegador para iniciar sesión. Si la descarga falla, resuelve el acceso antes de seguir. Cuando termine:
+Si Git abre el navegador, inicia sesión en GitHub. Usa una carpeta como `C:\Proyectos`: **no** la pongas dentro de OneDrive ni del Escritorio sincronizado.
+
+## Paso 2. Ejecutar el instalador
+
+En la misma ventana de PowerShell:
 
 ```powershell
-Set-Location C:\Proyectos\telecom-bd2
 .\Instalar-Facil.cmd
 ```
 
-También puedes abrir `Instalar-Facil.cmd` con doble clic desde la carpeta descargada.
+(También puedes abrir `Instalar-Facil.cmd` con doble clic desde la carpeta `C:\Proyectos\telecom-bd2`).
 
-**Si no tienes Git:** ejecuta `winget install --id Git.Git --exact --source winget`, completa su instalación y abre una nueva terminal antes de clonar. Si tampoco tienes WinGet, instala o actualiza **App Installer** desde Microsoft Store. Usa una carpeta local fuera de OneDrive.
+El asistente avanza en cinco etapas. **No cierres la ventana hasta que termine.**
 
-## 2. Completar el asistente
+| Etapa | Qué ves | Qué tienes que hacer |
+|---|---|---|
+| **1/5** Programas | Una lista con `[OK]` o `[FALTA]` para Python, Node.js, Docker, MongoDB y sus herramientas | Si algo falta, escribe `SI` (en mayúsculas) para que lo instale. Acepta los permisos que pida Windows |
+| **2/5** Respaldo | Una ventana para elegir un archivo | Elige `Entrega_BD2_Telecom_20261110.zip` |
+| — Tu cuenta | Te pide usuario y nombre | Escribe tu usuario (por ejemplo `fabrizio.castillo`) y tu nombre completo |
+| **3/5** Comprobación | Revisa los programas y que el respaldo sea el correcto | Esperar |
+| **4/5** Instalación | Descarga Oracle, prepara MongoDB, carga los 900 registros y compila la web | Esperar. Es la etapa más larga |
+| **5/5** Listo | Se abre el navegador en Telecom | Seguir con el paso 3 |
 
-1. **Requisitos:** verás qué programas están disponibles y cuáles faltan. Si faltan, escribe `SI` cuando el asistente ofrezca instalarlos con WinGet. Windows puede pedir permisos; revisa los acuerdos que muestre cada instalador.
-2. **Respaldo:** selecciona `Entrega_BD2_Telecom_20261110.zip`, recibido de Jesús por separado. No está en GitHub. Déjalo comprimido.
-3. **Cuenta personal:** escribe `fabrizio.castillo` y `Fabrizio Castillo Jorge`, o los datos de quien vaya a utilizar esa instalación.
-4. **Espera:** el asistente valida el respaldo, inicia Docker, comprueba conflictos e instala Telecom. Al terminar abre la web.
+**La primera vez que se inicia Docker Desktop** puede mostrar sus propias pantallas: acepta sus términos y, si pide iniciar sesión, puedes omitirlo. Si Windows pide **reiniciar** (por ejemplo, para instalar WSL), reinicia y vuelve a ejecutar `.\Instalar-Facil.cmd`: el asistente retoma desde la revisión de programas.
 
-La primera instalación descarga varios GB y puede tardar. No cierres la ventana mientras instala.
+## Paso 3. Entrar por primera vez
 
-El asistente detecta Python 3.13 de 64 bits, Node/npm, Docker Desktop, MongoDB Server 8 y Database Tools. Localiza `mongorestore` y prepara el PATH **solo para su proceso**, sin pedirte editar las variables de Windows. Si tiene que instalar MongoDB Server, solicita la versión **8.3.4** al catálogo de WinGet; si no está disponible, se detiene con el error para revisarlo, sin cambiar automáticamente a otra versión mayor.
+1. En la carpeta del proyecto, abre **`Ver-Accesos-Web.cmd`**. Muestra tu **clave inicial**. No la compartas.
+2. En el navegador, entra a **http://127.0.0.1:8770** con tu usuario y esa clave.
+3. Telecom te pedirá elegir una **contraseña nueva**. Desde ese momento la clave inicial deja de funcionar.
 
-**Lo que todavía necesita tu intervención:** aceptar la invitación de GitHub, permisos/acuerdos, recibir el ZIP y completar la configuración inicial de Docker. Si Windows necesita WSL, virtualización o un reinicio, sigue [la preparación de Windows](INSTALACION_MANUAL_POWERSHELL.md#preparar-windows-y-wsl) y vuelve a abrir el asistente. No reinicia el equipo por su cuenta.
+Tu cuenta es de administrador: desde **Usuarios y accesos** puedes crear las cuentas de otras personas.
 
-## 3. Entrar y usar Telecom
+## Uso diario
 
-Después de la instalación:
+No vuelvas a ejecutar el instalador. Para el día a día usa estos accesos de la carpeta del proyecto:
 
-1. Abre **`Ver-Accesos-Web.cmd`** para consultar tu clave inicial de forma privada.
-2. Ingresa en [Telecom local](http://127.0.0.1:8770/) con tu usuario y esa clave.
-3. Elige tu nueva contraseña directamente en Telecom.
+| Para… | Abre |
+|---|---|
+| Encender las bases y abrir Telecom | `Abrir-Web.cmd` |
+| Saber si Telecom está funcionando | `Estado-Web.cmd` |
+| Apagar Telecom (las bases siguen encendidas) | `Detener-Web.cmd` |
+| Apagar todo al terminar el día | `Detener-Web.cmd` y después `Detener-Entorno.cmd` |
+| Ver las claves iniciales de la web | `Ver-Accesos-Web.cmd` |
 
-En los siguientes días basta con abrir **`Abrir-Web.cmd`**. Usa **`Estado-Web.cmd`** para comprobar el estado y **`Detener-Web.cmd`** para apagar la web. No vuelvas a ejecutar el instalador para abrir la aplicación.
+Para conectarte a Oracle o MongoDB con SQL Developer o Compass, sigue [CONEXION_BASES.md](CONEXION_BASES.md).
 
-## Si aparece un error
+## Si algo sale mal
 
-- **Instalación o datos previos:** el asistente se detiene para conservarlos. Si Telecom ya está instalado, usa `Abrir-Web.cmd`. Un fallo anterior requiere revisar su estado; no borres perfiles, contenedores ni volúmenes para repetirlo.
-- **Docker no está listo:** abre Docker Desktop, completa sus pantallas iniciales y revisa WSL/reinicios. Debe funcionar con contenedores Linux.
-- **Puerto o recurso ocupado:** identifica la instalación que utiliza 1521, 27018, 8770, `bd2-oracle` o `bd2-oracle-data`. El asistente no cierra ni reemplaza esos recursos.
-- **Respaldo rechazado:** verifica con Jesús que recibiste el ZIP aprobado completo. La instalación no cambia sus hashes para aceptarlo.
-- **Un programa no se instaló:** resuelve el mensaje de WinGet y vuelve a abrir el asistente. Puede necesitar cerrar la terminal o reiniciar Windows.
+El asistente **nunca borra datos** para reintentar: si encuentra algo que no esperaba, se detiene y explica por qué.
 
-Para revisar **solo los programas**, sin instalar, iniciar Docker ni crear perfiles:
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Falta WinGet" | Instala o actualiza **App Installer** desde Microsoft Store y vuelve a ejecutar el asistente. |
+| `[FALTA]` después de instalar programas | Cierra PowerShell, reinicia Windows si te lo pidió y vuelve a ejecutar `.\Instalar-Facil.cmd`. |
+| Docker no inicia o pide WSL / virtualización | Abre Docker Desktop y completa sus pantallas. Si menciona WSL o virtualización, sigue [Preparar Windows y WSL](INSTALACION_MANUAL_POWERSHELL.md#preparar-windows-y-wsl). |
+| Docker está en "modo Windows" | En Docker Desktop, cambia a **contenedores Linux**. |
+| "Puerto ocupado" (1521, 27018 u 8770) | Otro programa usa ese puerto. Ciérralo o reinicia Windows y vuelve a intentar. |
+| "Ya existe bd2-oracle" o "Hay una instalación previa" | Telecom ya está instalado en esta computadora. Usa `Abrir-Web.cmd`; no lo instales encima. |
+| "Respaldo rechazado" | El ZIP no es el aprobado o está incompleto. Pídele a Jesús que te lo envíe de nuevo. |
+| La instalación se cortó a la mitad | No borres nada. Copia el último mensaje y compártelo con el equipo. |
+
+## Opciones del instalador
+
+Revisar solo qué programas tienes, sin instalar nada:
 
 ```powershell
 .\Instalar-Facil.cmd -Comprobar
 ```
 
-Este diagnóstico no valida el ZIP ni acredita una instalación completa. Si no tienes respaldo y deseas empezar con **450 registros sintéticos**, elige explícitamente:
+Instalar **sin el respaldo**, con 450 registros de prueba (30 por tabla o colección) en lugar de los 900:
 
 ```powershell
 .\Instalar-Facil.cmd -SinRespaldo
 ```
 
-No uses la muestra de 450 como paso previo a la de 900: la importación del respaldo requiere una instalación nueva.
+No uses esta opción como paso previo: el respaldo de 900 registros solo se puede cargar en una instalación nueva.
 
-## Referencia y alcance
+## Más detalles
 
-La [guía manual de PowerShell](INSTALACION_MANUAL_POWERSHELL.md) conserva los comandos completos, rutas personalizadas y soluciones detalladas. El asistente utiliza el mismo `scripts/Instalar-Telecom.ps1`; conserva sus comprobaciones y no importa las cuentas del equipo de origen.
+- [Instalación manual con PowerShell](INSTALACION_MANUAL_POWERSHELL.md): los mismos pasos uno por uno, para cuando el asistente falla, y qué hace el instalador por dentro.
+- [Conectarse a Oracle y MongoDB](CONEXION_BASES.md).
+- [Índice de toda la documentación](README.md).
 
-La automatización se comprueba con pruebas aisladas y diagnóstico de herramientas. La instalación completa en la computadora de Fabrizio **sigue pendiente como H15**; no se considera aprobada por disponer del asistente. Para desarrollo y operación consulta [el índice de documentación](README.md).
+Las claves que crea el asistente quedan cifradas para tu usuario de Windows en `%USERPROFILE%\BD2-Tools`. No copies las de otra computadora: cada instalación tiene las suyas.
+
+La instalación completa todavía no se ha probado en una segunda computadora. Si encuentras un paso confuso o un error, anótalo para corregir esta guía.
