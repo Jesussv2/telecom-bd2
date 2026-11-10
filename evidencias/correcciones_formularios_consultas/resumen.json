@@ -42,6 +42,6 @@
   "revision_visual": "Capturas de ficha y formularios en escritorio/mÃ³vil, selector y confirmaciÃ³n, inspeccionadas.",
   "consulta_origen": "consulta_origen.json",
   "detector": "detector.json",
-  "cobertura": "FORMULARIOS_Y_CONSULTAS.md",
+  "cobertura": "docs/FORMULARIOS_Y_CONSULTAS.md",
   "registros_origen": 900
 }

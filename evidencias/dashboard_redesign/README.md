@@ -25,4 +25,4 @@ La revisión independiente emitió un único hallazgo sobre cantidades partidas.
 
 ## Documento de operación
 
-Ver `DASHBOARD_WEB.md` en la raíz del proyecto para composición, rutas, filtros, permisos y alcance de la verificación. La aplicación queda iniciada en http://127.0.0.1:8770/ con Oracle y MongoDB disponibles.
+Ver [`docs/DASHBOARD_WEB.md`](../../docs/DASHBOARD_WEB.md) para composición, rutas, filtros, permisos y alcance de la verificación. La aplicación queda iniciada en http://127.0.0.1:8770/ con Oracle y MongoDB disponibles.

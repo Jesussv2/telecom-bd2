@@ -24,4 +24,4 @@ for ($i=0;$i -lt 15;$i++) {
     if ($LASTEXITCODE -eq 0) { Write-Output 'Oracle y MongoDB del proyecto disponibles.'; exit 0 }
     Start-Sleep -Seconds 1
 }
-throw 'No se pudieron verificar las bases locales. Revisa ENTORNO_INSTALADO.md.'
+throw 'No se pudieron verificar las bases locales. Revisa docs/ENTORNO_INSTALADO.md.'

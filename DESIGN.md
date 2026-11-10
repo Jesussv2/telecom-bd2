@@ -41,8 +41,8 @@ La compilación y nueve comprobaciones de navegador aprobaron. Se verificaron an
 
 ## Verificación
 
-Las correcciones de formularios y consultas de la fase 4 conservan este sistema visual. Los campos de cada intervención/evidencia se agrupan semánticamente, con IDs y errores propios; se reserva espacio de retroalimentación. Las fichas resuelven las referencias y dejan el ID como dato secundario. El fondo de los modales queda inerte y se restaura el foco al cerrar. El alcance verificable y los pendientes auditivos se detallan en `FORMULARIOS_Y_CONSULTAS.md`.
+Las correcciones de formularios y consultas de la fase 4 conservan este sistema visual. Los campos de cada intervención/evidencia se agrupan semánticamente, con IDs y errores propios; se reserva espacio de retroalimentación. Las fichas resuelven las referencias y dejan el ID como dato secundario. El fondo de los modales queda inerte y se restaura el foco al cerrar. El alcance verificable y los pendientes auditivos se detallan en [`docs/FORMULARIOS_Y_CONSULTAS.md`](docs/FORMULARIOS_Y_CONSULTAS.md).
 
 Comparar escritorio y móvil con contenido real. Medir el contraste desde colores calculados, comprobar foco y teclado y distinguir el desplazamiento de una tabla del desbordamiento de la página. Las pruebas emuladas no sustituyen un dispositivo físico o una auditoría completa con lector de pantalla.
 
-Las evidencias de esta mejora están en `evidencias/mejoras_impeccable/`. La revisión anterior en `REVISION_INTERFAZ_IMPECCABLE.md` se conserva como corte previo; no describe el estado posterior como si siguiera sin corregir.
+Las evidencias de esta mejora están en `evidencias/mejoras_impeccable/`. La revisión anterior en [`docs/REVISION_INTERFAZ_IMPECCABLE.md`](docs/REVISION_INTERFAZ_IMPECCABLE.md) se conserva como corte previo; no describe el estado posterior como si siguiera sin corregir.
