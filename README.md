@@ -6,16 +6,15 @@ La interfaz principal usa React y TypeScript, con una API FastAPI. La versión d
 
 ## Empezar en otra computadora
 
-1. Instalar Git, Python **3.13**, Node.js **22.14 o posterior** con npm, Docker Desktop con motor Linux/WSL2 y MongoDB Server. Son requisitos previos; el instalador del proyecto no instala esas herramientas.
-2. Clonar este repositorio y abrir PowerShell en su carpeta. Usar una carpeta local, por ejemplo `C:\Proyectos\telecom-bd2`.
-3. Seguir [la instalación desde GitHub](docs/INSTALAR_DESDE_GITHUB.md). El proceso crea claves propias del equipo; no copiar credenciales de otra persona.
+👉 **Sigue la [guía de instalación paso a paso](docs/INSTALAR_DESDE_GITHUB.md).** En resumen:
 
-Comprobar primero las herramientas, sin instalar ni modificar bases:
+1. Instalar Git, Python **3.13**, Node.js **22.14 o posterior**, Docker Desktop y MongoDB Server. Para los 900 registros, también MongoDB Database Tools.
+2. Clonar este repositorio en una carpeta local, por ejemplo `C:\Proyectos\telecom-bd2`, fuera de OneDrive.
+3. Abrir `Instalar-Telecom.cmd` para comprobar las herramientas. No modifica nada.
+4. Abrir `Instalar-Con-Respaldo.cmd` y seleccionar el ZIP académico recibido aparte.
+5. Ver la clave inicial con `Ver-Accesos-Web.cmd` y entrar en http://127.0.0.1:8770/.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Comprobar
-```
-
+El proceso crea claves propias del equipo; no copiar credenciales de otra persona.
 La instalación nueva crea **30 registros por cada una de 15 entidades de negocio**. La demostración del equipo original tiene **60 por entidad, 900 en total**; recuperar esa muestra requiere sus exportaciones nativas, entregadas aparte. Descargar el código no copia bases ni cuentas.
 
 Para instalar directamente los **900 registros del corte aprobado**, usar `Instalar-Con-Respaldo.cmd` desde este código actualizado y seleccionar el ZIP académico recibido aparte. Se requieren también MongoDB Database Tools (`mongorestore` en PATH). El instalador comprueba el respaldo antes de preparar el perfil, rechaza instalaciones existentes y crea claves y cuenta personal nuevas. El detalle está en [la guía de instalación desde GitHub](docs/INSTALAR_DESDE_GITHUB.md).
@@ -35,7 +34,7 @@ La instalación completa y recuperación en una segunda computadora siguen pendi
 
 - [Índice de todas las guías](docs/README.md)
 - [Instalación en Windows](docs/INSTALACION_WINDOWS.md)
-- [Instalación desde GitHub para Fabrizio](docs/INSTALAR_DESDE_GITHUB.md)
+- [Guía de instalación paso a paso (desde GitHub)](docs/INSTALAR_DESDE_GITHUB.md)
 - [Cómo publicar este proyecto en GitHub](docs/PUBLICAR_EN_GITHUB.md)
 - [Seguridad de acceso y cuentas](docs/SEGURIDAD_DE_ACCESO.md)
 - [Comparación con el escritorio](docs/COMPARACION_ESCRITORIO.md)
