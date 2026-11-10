@@ -498,7 +498,7 @@ def write(g):
         "El supervisor controla solo su árbol de procesos, limita reinicios y permite cierre cooperativo. La disponibilidad comprueba identidad y las conexiones Oracle y MongoDB de operador y lector. Los registros de operación contienen códigos y correlación, sin cuerpos de petición ni contraseñas. Un proceso periódico revisa referencias; la retención de eventos y ejecuciones es una operación administrativa explícita que archiva y verifica una copia cifrada antes de purgar."
     )
     p(
-        "INSTALACION_WINDOWS.md describe preparación, instalación y comprobación en un perfil nuevo. Se verificaron perfiles y claves independientes; todavía no se acredita una instalación completa y recuperación en un segundo equipo. La dependencia de drivers, motores y cuentas impide describir el paquete como ejecutable portátil sin preparación."
+        "INSTALAR_DESDE_GITHUB.md describe preparación, instalación y comprobación en un perfil nuevo. Se verificaron perfiles y claves independientes; todavía no se acredita una instalación completa y recuperación en un segundo equipo. La dependencia de drivers, motores y cuentas impide describir el paquete como ejecutable portátil sin preparación."
     )
 
     page("Pruebas funcionales y ensayo")

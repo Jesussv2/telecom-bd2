@@ -34,9 +34,8 @@ La instalación completa y recuperación en una segunda computadora siguen pendi
 ## Documentación
 
 - [Índice de todas las guías](docs/README.md)
-- [Instalación en Windows](docs/INSTALACION_WINDOWS.md)
+- [Conectarse a Oracle y MongoDB](docs/CONEXION_BASES.md)
 - [Guía de instalación paso a paso (desde GitHub)](docs/INSTALAR_DESDE_GITHUB.md)
-- [Cómo publicar este proyecto en GitHub](docs/PUBLICAR_EN_GITHUB.md)
 - [Seguridad de acceso y cuentas](docs/SEGURIDAD_DE_ACCESO.md)
 - [Respaldos académicos](docs/RESPALDOS_Y_RESTAURACION.md) y [recuperación operativa privada](docs/RECUPERACION_OPERATIVA.md)
 - [Entrega académica](docs/ENTREGA_ACADEMICA.md) y [pruebas aisladas](docs/PRUEBAS_AISLADAS.md)
@@ -46,7 +45,7 @@ La instalación completa y recuperación en una segunda computadora siguen pendi
 
 Se versionan fuentes, dependencias fijadas, scripts de creación y datos sintéticos, modelos, documentación y evidencias públicas seleccionadas. Las dependencias instaladas, compilaciones y documentos finales se regeneran o distribuyen aparte.
 
-No se suben `.env`, perfiles `credentials.xml`, claves DPAPI/AES, keyfiles, respaldos privados ni datos de los motores. `.gitignore` protege los archivos nuevos; no elimina información que ya hubiese entrado al historial. La revisión previa a publicar está descrita en [la guía de publicación](docs/PUBLICAR_EN_GITHUB.md).
+No se suben `.env`, perfiles `credentials.xml`, claves DPAPI/AES, keyfiles, respaldos privados ni datos de los motores. `.gitignore` protege los archivos nuevos; no elimina información que ya hubiese entrado al historial. La revisión previa a subir cambios está descrita en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Organización del repositorio
 

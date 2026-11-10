@@ -297,6 +297,7 @@ Esta sección no es necesaria para instalar. Explica qué hace el instalador por
 
 - **Código:** la carpeta clonada, por ejemplo `C:\Proyectos\telecom-bd2`.
 - **Datos privados, claves, entornos Python y registros:** `%USERPROFILE%\BD2-Tools`, fuera del repositorio. Las claves están cifradas con DPAPI para tu usuario de Windows y no sirven en otro equipo.
+- **Configuración no secreta:** `config/runtime.json` dentro de esa carpeta (rutas de Docker y MongoDB, puerto web, nombre del contenedor y navegador de pruebas). Las claves van aparte, cifradas en `config/credentials.xml`.
 - **Otra carpeta:** puedes elegirla con `-Directorio`. En ese caso, define `TELECOM_RUNTIME_ROOT` con la misma ruta antes de usar los lanzadores; si no, buscarán la carpeta predeterminada.
 - **Resultados de la instalación con respaldo:** `%USERPROFILE%\BD2-Tools\logs\installation\restauracion.json` y `verificacion.json`.
 
@@ -310,15 +311,19 @@ Esta sección no es necesaria para instalar. Explica qué hace el instalador por
 
 `Instalar-Con-Respaldo.cmd` equivale a `-Modo Instalar -PaqueteRespaldo …`. Pide el ZIP, el usuario y el nombre de forma interactiva.
 
+Si el instalador no encuentra Python o MongoDB, indícalos con `-PythonBase 'ruta\python.exe'` o `-MongoServidor 'ruta\mongod.exe'`.
+
 Durante la instalación, el instalador:
 
 1. Crea los entornos Python e instala las dependencias fijadas.
 2. Ejecuta `npm ci`, descarga Chromium de pruebas y compila React.
-3. Crea Oracle con la imagen `gvenzl/oracle-free` fijada por digest (2 CPU, 3 GB).
+3. Crea Oracle con la imagen `gvenzl/oracle-free@sha256:366fe85702d764d81a0272b72e94e629290c27aa72a47825fcc45701a0633dac` (2 CPU, 3 GB), según la [documentación del mantenedor](https://github.com/gvenzl/oci-oracle-free/blob/main/README.md).
 4. Inicia MongoDB autenticado como réplica `bd2rs` en el puerto 27018.
 5. Prepara esquemas, permisos e identidades, y arranca la web con su supervisor.
 
-Rechaza perfiles, contenedores, volúmenes o puertos ya en uso, para no sobrescribir datos.
+Rechaza perfiles, contenedores, volúmenes o puertos ya en uso, para no sobrescribir datos. Si una etapa falla después de crear los motores, la marca queda en `INICIALIZANDO` y no se reintenta sola: conserva el perfil y sus registros para ver qué etapa falta, sin borrar volúmenes.
+
+Los reportes PDF usan Arial de Windows y, si no está, las fuentes Vera incluidas en ReportLab.
 
 ### Verificación del respaldo de 900 registros
 
@@ -367,7 +372,7 @@ Para la batería completa de pruebas, desde la raíz del proyecto ejecuta:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1 -Muestra ambos
 ```
 
-La validación puede pausar y reabrir la web, y utiliza destinos de prueba aislados. Consulta [INSTALACION_WINDOWS.md](INSTALACION_WINDOWS.md). La fecha, el equipo y los fallos deben corresponder al ensayo que realmente se haga.
+La validación puede pausar y reabrir la web, y utiliza destinos de prueba aislados. Consulta [PRUEBAS_AISLADAS.md](PRUEBAS_AISLADAS.md). La fecha, el equipo y los fallos deben corresponder al ensayo que realmente se haga.
 
 ### Referencias de instalación por terminal
 
