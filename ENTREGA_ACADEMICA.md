@@ -2,6 +2,8 @@
 
 Edición del 9 de noviembre de 2026. Integrante confirmado: **Jesús Cordova Cornejo, 202212095**. El segundo integrante y su código, el docente y la sección siguen pendientes. Lucía Torres Vega [DEMO] es una cuenta ficticia de pruebas, no una integrante del trabajo.
 
+**Actualización del 10 de noviembre:** H08 y H13 se cerraron mediante cambio personal, retiro de accesos compartidos y prueba con Narrador confirmada por el titular. `CIERRE_H08_H13.md` y `evidencias/cierre_h08_h13/` complementan los documentos y el ZIP del día 9, que mantienen el estado histórico de su fecha.
+
 ## Productos
 
 La carpeta `output/entrega_20261109/` contiene el informe editable y PDF, los modelos en PDF A3, PNG y SVG, la presentación editable de 16 diapositivas, ejemplos BSON y fuentes. El ZIP final `output/Entrega_BD2_Telecom_20261109.zip` reúne la entrega organizada y su manifiesto de integridad.
@@ -38,7 +40,7 @@ El hash del ZIP permite detectar modificaciones; no es una firma digital. El man
 
 El guion está en `GUION_SUSTENTACION.md`. Propone 12 a 15 minutos para contexto, modelos, acceso individual, CRUD en ambos motores, consulta sin escritura, conflicto, auditoría, expediente, reportes, consistencia y evidencia de recuperación. El tiempo y el reparto deben ajustarse al docente y a los aportes reales de los integrantes.
 
-Antes de proyectar, completar el cambio de contraseña personal en privado, comprobar disponibilidad y usar una copia de ensayo para las escrituras. No es necesario repetir una importación larga en clase salvo que el docente la pida: mostrar el certificado y los archivos nativos permite explicar la recuperación.
+Antes de proyectar, ingresar con la cuenta personal, comprobar disponibilidad y usar una copia de ensayo para las escrituras. El cambio inicial de Jesús ya está completado y las cuentas compartidas están desactivadas. No es necesario repetir una importación larga en clase salvo que el docente la pida: mostrar el certificado y los archivos nativos permite explicar la recuperación.
 
 Falta confirmar la identificación de portada, registrar el seguimiento real de clases, practicar oralmente con el equipo y realizar la exposición de semana 15. La matriz distingue productos preparados de actividades que todavía no ocurrieron. No se inventan asistencia, aportes ni una calificación.
 
@@ -48,4 +50,4 @@ El aplicativo requiere motores y cuentas preparados; no incluye entornos virtual
 
 El escritorio activo utiliza bases independientes para comparar sin alterar la web. La referencia original de trece archivos se conserva en un archivo y se verifica por SHA256. La interfaz web concentra las garantías de identidad y operación descritas en el informe.
 
-Quedan pendientes H08, el cambio personal y retiro del uso cotidiano de cuentas compartidas; H13, la prueba auditiva con lector de pantalla; H15, el ensayo completo en otro equipo; y el traslado físico del respaldo y su clave a medios separados.
+Quedan pendientes H15, el ensayo completo en otro equipo, y el traslado físico del respaldo y su clave a medios separados. H08 y H13 tienen cierre documentado en el anexo del 10 de noviembre; los datos académicos y actividades reales siguen pendientes según se indica arriba.

@@ -4,13 +4,13 @@ La aplicación mantiene las cuentas, sesiones, límites y eventos en el esquema 
 
 ## Cuentas disponibles
 
-- `jesus.cordova`: Jesús Cordova Cornejo, operador con administración de accesos. El titular debe elegir su contraseña dentro de Telecom al entrar por primera vez. No se eligió una contraseña personal en su nombre.
+- `jesus.cordova`: Jesús Cordova Cornejo, operador con administración de accesos. El titular completó personalmente el cambio inicial y volvió a ingresar el 10 de noviembre de 2026. La nueva contraseña no fue elegida ni leída por el agente.
 - `lucia.demo`: Lucía Torres Vega **[DEMO]**, identidad ficticia solicitada para probar una segunda cuenta. Operadora, sin administración de accesos, con cambio inicial obligatorio. No acredita la identidad de un integrante del trabajo académico.
-- `operador` y `consulta`: cuentas compartidas conservadas para compatibilidad y demostración. Sus operaciones solo identifican a la cuenta compartida. No permiten atribuir una acción a una persona concreta.
+- `operador` y `consulta`: cuentas compartidas desactivadas el 10 de noviembre de 2026, por autorización expresa del titular. Sus sesiones fueron revocadas y el ingreso devuelve 401. Las cuentas y sus historiales se conservan; sus operaciones anteriores identifican únicamente a la cuenta compartida.
 
 Abre `Ver-Accesos-Web.cmd` en este equipo para consultar las claves iniciales localmente. Después de cambiar una clave, la inicial deja de servir; el archivo no contiene la contraseña nueva. El administrador puede restablecer una clave temporal desde **Usuarios y accesos**. Un cambio o restablecimiento revoca todas las sesiones de esa cuenta.
 
-Antes de desactivar accesos compartidos, Jesús debe completar su cambio inicial y confirmar acceso a **Usuarios y accesos**. Después se podrán desactivar ambas cuentas desde esa pantalla, o conservarlas para una demostración identificada como tal. No se desactivaron anticipadamente, para evitar dejar el proyecto sin una cuenta administrativa verificada por su titular. El uso cotidiano de cuentas personales queda pendiente de ese paso humano y de crear la cuenta del segundo integrante real cuando se conozca su identidad.
+Se verificaron el cambio personal y el acceso de Jesús a **Usuarios y accesos** antes de desactivar las cuentas compartidas. El administrador personal conserva la capacidad de gestionar accesos. No reactivar las compartidas para el trabajo habitual. La cuenta del segundo integrante real se creará cuando se conozca su identidad; la cuenta DEMO no la sustituye. El archivo de claves iniciales conserva valores históricos y no contiene la contraseña personal vigente.
 
 ## Límite de intentos y eventos
 
@@ -46,4 +46,4 @@ Cada paquete se restaura en un esquema nuevo, con otro usuario auxiliar; se comp
 
 Ejecuta `scripts/Validar-Proyecto.ps1` para probar ambas muestras (30 y 60 registros por entidad), las dos interfaces y el recorrido individual en el navegador, siempre sobre destinos efímeros. Las pruebas cubren límite persistente, accesos concurrentes, rotación de cuenta/origen, actualización compatible, revocación, permisos y rechazo de respaldos alterados. Se compara la huella del origen antes/después y se eliminan únicamente los destinos de esa ejecución.
 
-El cierre de H08 requiere el primer acceso personal de Jesús y la decisión de retirar los accesos compartidos del uso habitual. Una prueba con identidades sintéticas demuestra el comportamiento del sistema, pero no acredita que ese paso humano haya ocurrido.
+H08 quedó cerrado el 10 de noviembre: cambio realizado por el titular, ingreso posterior y administración comprobados, cuentas compartidas desactivadas y rechazo HTTP confirmado, sin sesiones compartidas restantes. Evidencia: `evidencias/cierre_h08_h13/h08.json` y `accesos_http.json`. El procedimiento de comprobación conserva los certificados anteriores y admite cuentas desactivadas; no prueba la clave inicial cuando la persona ya eligió su contraseña.

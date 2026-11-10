@@ -48,7 +48,7 @@ Si el tiempo disponible es doce minutos, reducir la navegación repetida entre m
 
 **Qué prueban los tiempos de respuesta.** Describen seis escenarios HTTP en este equipo, con calentamiento, cinco minutos de admisión y pausa entre acciones. Se informan muestras y percentiles por operación. No prueban saturación, disponibilidad continua ni un despliegue público.
 
-**Qué queda pendiente.** El titular debe cambiar su clave inicial; faltan la comprobación auditiva con lector, instalación y recuperación en otro equipo, copia externa separada de su clave, datos reales de portada y las actividades académicas del equipo.
+**Qué queda pendiente.** H08 y H13 se cerraron el 10 de noviembre: cambio personal, retiro de cuentas compartidas y prueba con Narrador confirmada por el titular. Faltan instalación y recuperación en otro equipo, copia externa separada de su clave, datos reales de portada y las actividades académicas del equipo. El anexo `CIERRE_H08_H13.md` actualiza los pendientes que aún aparecen en la presentación y el informe históricos del día 9.
 
 ## Registro real de seguimiento
 

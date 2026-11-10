@@ -1,0 +1,61 @@
+{
+  "hallazgo": "H13",
+  "status": "CERRADO_EN_ALCANCE_DOCUMENTADO",
+  "verified_utc": "2026-11-10T05:23:51.867733+00:00",
+  "assistive_technology": "Narrador de Windows; versión no registrada",
+  "browser": "Navegador integrado de Codex; versión no registrada",
+  "human_audio_confirmation": true,
+  "audio_recording_or_transcript": false,
+  "agent_directly_heard_audio": false,
+  "human_activation_confirmation": "Sí, ahora lo escucho",
+  "checks": [
+    {
+      "id": "ficha_cliente",
+      "user_confirmation": "Se anuncia claramente y el foco funciona",
+      "auditory_confirmed_by": "Jesús Cordova Cornejo",
+      "observed_by_agent": [
+        "Diálogo Ficha de cliente y secciones Identificación, Contacto y Registro presentes en el árbol accesible",
+        "Esc cierra la ficha y devuelve el foco a Ver 1"
+      ]
+    },
+    {
+      "id": "formulario_errores",
+      "user_confirmation": "Sí, anuncia los campos y sus errores",
+      "auditory_confirmed_by": "Jesús Cordova Cornejo",
+      "observed_by_agent": [
+        "Foco en Documento tras enviar vacío",
+        "aria-invalid=true",
+        "aria-describedby=field-numero_documento-hint field-numero_documento-error",
+        "Errores Este campo es obligatorio en Documento y Nombre",
+        "Formulario cancelado sin crear registro"
+      ]
+    },
+    {
+      "id": "selector_linea",
+      "user_confirmation": "Sí, identifica y permite seleccionar la línea",
+      "auditory_confirmed_by": "Jesús Cordova Cornejo",
+      "observed_by_agent": [
+        "Búsqueda 980000001 devuelve una línea y nombre de María Fernanda",
+        "Enter colapsa la lista y muestra la selección contextual",
+        "Tab mueve el foco a Consultar expediente habilitado"
+      ]
+    }
+  ],
+  "wcag_certification": false,
+  "other_screen_readers_tested": false,
+  "prior_automated_evidence": "evidencias/correcciones_formularios_consultas/muestra_60/formularios_accesibilidad.json",
+  "files": {
+    "cuentas.png": {
+      "bytes": 83891,
+      "sha256": "29d621623c7b64ca14ec7d98fdcec3a0dce412b65d1238f1b17b0b7c244b312d"
+    },
+    "formulario_obligatorio.png": {
+      "bytes": 76801,
+      "sha256": "1d83caacdd19cd9c22aa5f0987c29982ecaab78409a30a9d6a0530d6172b5328"
+    },
+    "selector_linea.png": {
+      "bytes": 71844,
+      "sha256": "89936030adcc7b75f10a7264ecd71bc6694ef019a376b885837f001246c975dd"
+    }
+  }
+}

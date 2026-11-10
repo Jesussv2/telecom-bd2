@@ -1,0 +1,92 @@
+{
+  "hallazgo": "H08",
+  "status": "CERRADO",
+  "verified_utc": "2026-11-10T05:21:34.214429+00:00",
+  "personal_password_chosen_by_owner": true,
+  "personal_password_read_or_changed_by_agent": false,
+  "personal_login_after_change_verified": true,
+  "personal_admin_session_verified": true,
+  "shared_accounts_disabled": [
+    "operador",
+    "consulta"
+  ],
+  "shared_logins_http": 401,
+  "shared_sessions_remaining": 0,
+  "users_public": [
+    {
+      "username": "consulta",
+      "display": "Consulta",
+      "role": "reader",
+      "admin": 0,
+      "active": 0,
+      "must_change": 0
+    },
+    {
+      "username": "jesus.cordova",
+      "display": "Jesús Cordova Cornejo",
+      "role": "operator",
+      "admin": 1,
+      "active": 1,
+      "must_change": 0
+    },
+    {
+      "username": "lucia.demo",
+      "display": "Lucía Torres Vega [DEMO]",
+      "role": "operator",
+      "admin": 0,
+      "active": 1,
+      "must_change": 1
+    },
+    {
+      "username": "operador",
+      "display": "Operador",
+      "role": "operator",
+      "admin": 0,
+      "active": 0,
+      "must_change": 0
+    }
+  ],
+  "identity_events_public": [
+    {
+      "occurred": "2026-11-10T05:13:42.601279+00:00",
+      "actor": "jesus.cordova",
+      "action": "ACTUALIZAR_USUARIO",
+      "target": "operador"
+    },
+    {
+      "occurred": "2026-11-10T05:13:17.454333+00:00",
+      "actor": "jesus.cordova",
+      "action": "ACTUALIZAR_USUARIO",
+      "target": "consulta"
+    },
+    {
+      "occurred": "2026-11-10T05:09:53.416839+00:00",
+      "actor": "jesus.cordova",
+      "action": "INICIAR_SESION",
+      "target": "jesus.cordova"
+    },
+    {
+      "occurred": "2026-11-10T05:09:25.586833+00:00",
+      "actor": "jesus.cordova",
+      "action": "CAMBIAR_CLAVE",
+      "target": "jesus.cordova"
+    },
+    {
+      "occurred": "2026-11-10T05:08:34.866644+00:00",
+      "actor": "jesus.cordova",
+      "action": "INICIAR_SESION",
+      "target": "jesus.cordova"
+    },
+    {
+      "occurred": "2026-11-08T01:52:32.646590+00:00",
+      "actor": "jesus.cordova",
+      "action": "INICIAR_SESION",
+      "target": "jesus.cordova"
+    }
+  ],
+  "business_and_permissions_unchanged_during_http_verification": true,
+  "demo_account_is_not_academic_teammate": true,
+  "human_authorization": "Sí, desactivar operador y consulta",
+  "test_file": "accesos_http.json",
+  "screenshot": "cuentas.png"
+}

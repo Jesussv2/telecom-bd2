@@ -1,0 +1,32 @@
+{
+  "status": "VERIFICADO",
+  "closed_utc": "2026-11-10T05:26:02.079714+00:00",
+  "hallazgos_cerrados": [
+    "H08",
+    "H13"
+  ],
+  "H13_scope": "Tres recorridos auditivos con Narrador confirmados por el titular; sin certificación WCAG",
+  "personal_password_selected_by_owner": true,
+  "shared_accounts_disabled": [
+    "operador",
+    "consulta"
+  ],
+  "shared_logins_http": 401,
+  "shared_sessions_remaining": 0,
+  "business_matches_academic_cut": "exportaciones/academico_20261109T154554Z_243f1d",
+  "oracle_business_records": 540,
+  "mongo_business_records": 360,
+  "identity_backup_verified": true,
+  "private_payload_included": false,
+  "application_ready": true,
+  "technical_pending": [
+    "H15 instalación y recuperación en otro equipo"
+  ],
+  "academic_pending": [
+    "segundo integrante/código",
+    "docente",
+    "sección",
+    "seguimiento y exposición reales"
+  ],
+  "physical_backup_pending": true
+}

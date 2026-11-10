@@ -1,0 +1,17 @@
+{
+  "status": "VERIFICADO",
+  "created_utc": "2026-11-10T05:23:24.516723+00:00",
+  "private_package": "exportaciones\\identidades_privadas\\auth_20261110T052206Z_4f8d0497435f",
+  "tables": 7,
+  "encryption": "AES-256-GCM; clave local protegida por Windows DPAPI",
+  "native_restore_verified": true,
+  "temporary_destinations_removed": true,
+  "source_unchanged": true,
+  "restored_session_invalidation_verified": true,
+  "synthetic_account_login_verified": true,
+  "prohibited_operations_rejected": 4,
+  "private_payload_or_key_included": false,
+  "application_restarted_ready": true,
+  "shared_accounts_remain_disabled_after_restart": true,
+  "personal_admin_remains_active_after_restart": true
+}
