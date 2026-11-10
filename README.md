@@ -20,7 +20,7 @@ Sigue la **[guía de instalación](docs/INSTALAR_DESDE_GITHUB.md)**. En resumen:
 2. Ejecuta **`Instalar-Facil.cmd`**. Instala lo que falte, crea las bases y carga los datos.
 3. Abre **`Ver-Accesos-Web.cmd`** para ver tu clave inicial y entra a **http://127.0.0.1:8770**.
 
-Necesitas Windows de 64 bits, 8 GB de RAM, 20 GB libres y el respaldo `Entrega_BD2_Telecom_20261110.zip`, que se comparte aparte (no está en GitHub).
+Necesitas Windows de 64 bits, 8 GB de RAM, 20 GB libres y el respaldo `Entrega_BD2_Telecom_20261110b.zip`, que se comparte aparte (no está en GitHub).
 
 ## Usar
 
