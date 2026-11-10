@@ -1,66 +1,82 @@
 # Telecom
 
-Plataforma académica de operaciones de telecomunicaciones para Base de Datos II. Integra clientes, contratos, pagos, atención e infraestructura en Oracle con consumo, señal, conexiones, eventos y reportes técnicos en MongoDB. Los datos de demostración son sintéticos y están adaptados al contexto peruano.
+Plataforma de operaciones de una empresa de telecomunicaciones, hecha para el proyecto de laboratorio de **Base de Datos II (2026-2)** de la Universidad Ricardo Palma (tema *e*).
 
-La interfaz es una aplicación web en React y TypeScript, con una API FastAPI que se conecta a Oracle y MongoDB con cuentas de permisos limitados.
+Combina dos bases de datos y una aplicación web para administrarlas:
 
-## Empezar en otra computadora
+| Parte | Qué guarda o hace | Por qué ahí |
+|---|---|---|
+| **Oracle** | Clientes, planes, contratos, líneas, pagos, solicitudes de atención, estaciones base, antenas y equipos (9 tablas) | Son datos de negocio relacionados entre sí, que necesitan llaves, restricciones y transacciones |
+| **MongoDB** | Consumos, mediciones de señal, conexiones, eventos de red, logs técnicos y reportes de incidencias (6 colecciones) | Son registros técnicos numerosos y de forma variable, que encajan mejor como documentos |
+| **Aplicación web** | Consultar, crear, editar y eliminar en las 15 entidades, con usuarios, permisos, reportes e historial de cambios | Es la interfaz que pide el punto 6 del enunciado |
 
-Sigue la [instalación asistida desde GitHub](docs/INSTALAR_DESDE_GITHUB.md):
+Los datos de demostración son ficticios y están ambientados en Perú.
 
-1. Clonar el repositorio en una carpeta local fuera de OneDrive.
-2. Abrir **`Instalar-Facil.cmd`**: detecta programas y ofrece instalar los que faltan.
-3. Seleccionar el ZIP académico recibido aparte y escribir el usuario y nombre personal.
-4. Al terminar, consultar la clave inicial con `Ver-Accesos-Web.cmd` e ingresar a Telecom.
+## Instalar
 
-Para los siguientes arranques, usar **`Abrir-Web.cmd`**. La [guía manual de PowerShell](docs/INSTALACION_MANUAL_POWERSHELL.md) queda como referencia para configuración y diagnóstico avanzados.
+Sigue la **[guía de instalación](docs/INSTALAR_DESDE_GITHUB.md)**. En resumen:
 
-El proceso crea claves propias del equipo; no copiar credenciales de otra persona.
-La instalación nueva crea **30 registros por cada una de 15 entidades de negocio**. La demostración del equipo original tiene **60 por entidad, 900 en total**; recuperar esa muestra requiere sus exportaciones nativas, entregadas aparte. Descargar el código no copia bases ni cuentas.
+1. Descarga el proyecto con `git clone https://github.com/Jesussv2/telecom-bd2.git` en una carpeta fuera de OneDrive.
+2. Ejecuta **`Instalar-Facil.cmd`**. Instala lo que falte, crea las bases y carga los datos.
+3. Abre **`Ver-Accesos-Web.cmd`** para ver tu clave inicial y entra a **http://127.0.0.1:8770**.
 
-Para instalar directamente los **900 registros del corte aprobado**, usar `Instalar-Facil.cmd` desde este código actualizado y seleccionar el ZIP académico recibido aparte. Se requieren también MongoDB Database Tools (`mongorestore` en PATH). El instalador comprueba el respaldo antes de preparar el perfil, rechaza instalaciones existentes y crea claves y cuenta personal nuevas. El detalle está en [la guía de instalación desde GitHub](docs/INSTALAR_DESDE_GITHUB.md).
+Necesitas Windows de 64 bits, 8 GB de RAM, 20 GB libres y el respaldo `Entrega_BD2_Telecom_20261110.zip`, que se comparte aparte (no está en GitHub).
 
-La instalación completa y recuperación en una segunda computadora siguen pendientes de ensayo **H15**. Una comprobación del código o de GitHub Actions no acredita ese resultado.
+## Usar
 
-## Funciones principales
+Todos los accesos están en la carpeta principal del proyecto:
 
-- CRUD, búsqueda y filtros sobre Oracle y MongoDB.
-- Expediente que relaciona datos comerciales e historial técnico.
-- Reportes con exportación CSV/PDF.
-- Usuarios individuales, permisos, sesiones persistentes y auditoría.
-- Control de ediciones concurrentes y comprobación de referencias entre motores.
-- Supervisión, disponibilidad, mediciones y respaldo/restauración documentados.
+| Para… | Abre |
+|---|---|
+| Encender las bases y abrir Telecom | `Abrir-Web.cmd` |
+| Saber si Telecom está funcionando | `Estado-Web.cmd` |
+| Apagar Telecom | `Detener-Web.cmd` |
+| Apagar las bases | `Detener-Entorno.cmd` |
+| Ver las claves iniciales de la web | `Ver-Accesos-Web.cmd` |
+| Ver las claves de Oracle y MongoDB | `Ver-Accesos.cmd` |
+| Abrir una consola con SQL*Plus y mongosh | `Terminal-Proyecto.cmd` |
+| Hacer un respaldo y comprobar que se restaura | `Respaldar-Y-Probar.cmd` |
+
+Para conectarte a las bases con SQL Developer o MongoDB Compass, sigue [Conectarse a Oracle y MongoDB](docs/CONEXION_BASES.md).
+
+## Dónde está cada entregable
+
+| Entregable del enunciado | Dónde |
+|---|---|
+| Diagrama entidad-relación y modelo de documentos | `diagramas/` y `mongodb/modelo.json` |
+| Scripts de creación, seguridad, datos y CRUD de Oracle | `oracle/` (en orden: `01_esquema.sql`, `02_seguridad.sql`, `03_datos.sql`…) |
+| Scripts de colecciones, índices, datos y CRUD de MongoDB | `mongodb/` (en orden: `01_colecciones.js`, `02_indices.js`, `04_datos.js`…) |
+| Exportación de las bases | Dentro del ZIP de entrega, que se comparte aparte |
+| Aplicación de interfaz | `web/` (pantallas) y `web_api/` (servidor que se conecta a las bases) |
+| Informe y presentación | Se generan con los scripts de `scripts/entrega/` |
 
 ## Documentación
 
-- [Índice de todas las guías](docs/README.md)
+- [Guía de instalación](docs/INSTALAR_DESDE_GITHUB.md) e [instalación manual](docs/INSTALACION_MANUAL_POWERSHELL.md)
 - [Conectarse a Oracle y MongoDB](docs/CONEXION_BASES.md)
-- [Guía de instalación paso a paso (desde GitHub)](docs/INSTALAR_DESDE_GITHUB.md)
-- [Seguridad de acceso y cuentas](docs/SEGURIDAD_DE_ACCESO.md)
-- [Respaldos académicos](docs/RESPALDOS_Y_RESTAURACION.md) y [recuperación operativa privada](docs/RECUPERACION_OPERATIVA.md)
-- [Entrega académica](docs/ENTREGA_ACADEMICA.md) y [pruebas aisladas](docs/PRUEBAS_AISLADAS.md)
-- [Cómo colaborar](CONTRIBUTING.md)
+- [Usar la aplicación web](docs/VERSION_WEB.md)
+- [Cuentas y seguridad](docs/SEGURIDAD_DE_ACCESO.md)
+- [Respaldos y restauración](docs/RESPALDOS_Y_RESTAURACION.md)
+- [Contenido de la entrega](docs/ENTREGA_ACADEMICA.md) y [guion de sustentación](docs/GUION_SUSTENTACION.md)
+- [Índice completo](docs/README.md)
 
-## Qué se comparte
+## Organización del código
 
-Se versionan fuentes, dependencias fijadas, scripts de creación y datos sintéticos, modelos, documentación y evidencias públicas seleccionadas. Las dependencias instaladas, compilaciones y documentos finales se regeneran o distribuyen aparte.
+| Carpeta | Contenido |
+|---|---|
+| `oracle/`, `mongodb/` | Scripts de las bases de datos |
+| `web/` | Interfaz web (React y TypeScript) |
+| `web_api/` | API (Python, FastAPI) que conecta la web con las bases |
+| `app/` | Reglas de negocio que usa la API |
+| `scripts/` | Instalación, operación, respaldos y generación de la entrega |
+| `tests/`, `tests_web/`, `tests_support/` | Pruebas automáticas |
+| `docs/`, `diagramas/`, `evidencias/` | Guías, diagramas y resultados de pruebas |
 
-No se suben `.env`, perfiles `credentials.xml`, claves DPAPI/AES, keyfiles, respaldos privados ni datos de los motores. `.gitignore` protege los archivos nuevos; no elimina información que ya hubiese entrado al historial. La revisión previa a subir cambios está descrita en [CONTRIBUTING.md](CONTRIBUTING.md).
+No se suben al repositorio claves, respaldos ni datos de las bases. Cada instalación crea sus propias claves.
 
-## Organización del repositorio
+## Para desarrollar
 
-- `web/` y `web_api/`: interfaz web y API; `app/`: servicios de negocio compartidos (metadatos, reglas y conexiones).
-- `oracle/`, `mongodb/` y `config/`: scripts de bases y configuración pública.
-- `scripts/`: instalación, operación, validaciones y generación de entregables.
-- `tests/`, `tests_web/` y `tests_support/`: pruebas y herramientas de apoyo.
-- `docs/`, `diagramas/` y `evidencias/`: guías, modelos y evidencias académicas públicas seleccionadas.
-- `.github/`: validación automática del repositorio.
-
-Los accesos `.cmd` permanecen en la raíz para instalar, iniciar y administrar el proyecto. Las carpetas locales `output/`, `exportaciones/`, `tmp/`, `configuracion_privada/`, las dependencias y las cachés están excluidas de Git; pueden existir en este equipo sin formar parte del repositorio publicado. Compartir el código mediante Git, sin arrastrar toda la carpeta a la web de GitHub.
-
-## Comprobaciones
-
-Las comprobaciones básicas de código no necesitan bases de datos:
+Antes de proponer un cambio, lee [CONTRIBUTING.md](CONTRIBUTING.md). Estas comprobaciones no necesitan las bases y son las mismas que corre GitHub Actions:
 
 ```powershell
 python -m pip install -r requirements-dev.txt
@@ -72,11 +88,11 @@ npm.cmd --prefix web test
 npm.cmd --prefix web run build
 ```
 
-GitHub Actions ejecuta estas comprobaciones. La batería integral con Oracle/MongoDB se ejecuta localmente con `scripts/Validar-Proyecto.ps1`, después de preparar las herramientas y credenciales propias; utiliza destinos aislados.
+La prueba completa, con Oracle y MongoDB, se corre con `scripts/Validar-Proyecto.ps1`. Usa copias temporales y no toca los datos de demostración. Ver [Pruebas aisladas](docs/PRUEBAS_AISLADAS.md).
 
 ## Equipo
 
-- Jesús Cordova Cornejo — 202212095.
-- Fabrizio Castillo Jorge — 202311375.
+- Jesús Cordova Cornejo — 202212095
+- Fabrizio Castillo Jorge — 202311375
 
-Proyecto académico. Docente y sección pendientes de confirmar. No se han establecido permisos de redistribución mediante una licencia de software; mantener el repositorio privado mientras el equipo decide su publicación.
+Proyecto académico. Docente y sección por confirmar. Repositorio privado y sin licencia de redistribución.
