@@ -52,7 +52,7 @@ if(Test-Path -LiteralPath $credentialsPath){
     Set-Acl -LiteralPath $RuntimeRoot -AclObject $acl
     $credentials=[pscustomobject]@{}
     foreach($name in @('OracleAdmin','OracleOwner','OracleApp','OracleReader','OracleAuth','MongoAdmin','MongoApp','MongoReader','WebOperator','WebReader','WebInitial')){
-        $value='Tc9'+[Guid]::NewGuid().ToString('N')
+        $value='Tc9'+[Guid]::NewGuid().ToString('N').Substring(0,25)
         $credentials | Add-Member -NotePropertyName $name -NotePropertyValue (ConvertTo-SecureString $value -AsPlainText -Force)
     }
     $credentials | Export-Clixml -LiteralPath $credentialsPath
