@@ -17,7 +17,7 @@ Los lanzadores están en esta misma carpeta. Configuran las herramientas para es
 
 ## Herramientas preparadas
 
-- Python 3.13.3 y Tkinter 8.6, disponibles previamente en el equipo.
+- Python 3.13.3, disponible previamente en el equipo.
 - Entorno virtual propio en `C:\Users\Jesus\BD2-Tools\.venv`.
 - python-oracledb 26.1.0, PyMongo 4.19.0 y python-dotenv 1.2.4; versiones fijadas en `requirements.txt`.
 - Oracle AI Database Free 26ai, versión de servidor 23.26.3.0.0, imagen comunitaria `gvenzl/oracle-free:23.26.3-slim` en Docker, fijada por digest SHA256.

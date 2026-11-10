@@ -44,7 +44,7 @@ def main():
         for file in [
             "resultado.json",
             "web.log",
-            "escritorio.log",
+            "servicio.log",
             "navegador.json",
             "formularios_accesibilidad.json",
             "navegador_operacion.json",

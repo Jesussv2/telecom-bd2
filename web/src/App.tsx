@@ -10,7 +10,6 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpDown,
-  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -18,7 +17,6 @@ import {
   ClipboardList,
   Code2,
   CreditCard,
-  Database,
   Ellipsis,
   Eye,
   EyeOff,
@@ -28,7 +26,6 @@ import {
   LoaderCircle,
   LogOut,
   Menu,
-  Monitor,
   Network,
   Plus,
   Radio,
@@ -43,7 +40,6 @@ import {
   Trash2,
   AlertCircle,
   LockKeyhole,
-  Globe,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -874,76 +870,6 @@ function Records({
   );
 }
 
-function Compare() {
-  return (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">DOS INTERFACES, UN PROYECTO</span>
-          <h1>Comparar versiones</h1>
-          <p>Conservamos la aplicación de escritorio y añadimos esta versión web.</p>
-        </div>
-      </div>
-      <div className="compare-grid">
-        {[
-          {
-            title: 'Versión de escritorio',
-            icon: Monitor,
-            stack: 'Python · Tkinter · ttk',
-            launcher: 'Abrir-Aplicacion.cmd',
-            features: [
-              'Ventanas y controles nativos de Windows',
-              'Acceso directo a las bases locales',
-              'Interfaz de operador y consulta',
-              'CRUD de 9 tablas y 6 colecciones',
-            ],
-          },
-          {
-            title: 'Versión web',
-            icon: Globe,
-            stack: 'React · TypeScript · Tailwind · FastAPI',
-            launcher: 'Abrir-Web.cmd',
-            features: [
-              'Interfaz adaptable en el navegador',
-              'API con sesión y roles',
-              'Componentes de shadcn/ui',
-              'Las mismas reglas y consultas de negocio',
-            ],
-          },
-        ].map((v) => (
-          <section className="panel compare-card" key={v.title}>
-            <v.icon size={29} />
-            <h2>{v.title}</h2>
-            <p>{v.stack}</p>
-            <ul>
-              {v.features.map((f) => (
-                <li key={f}>
-                  <Check size={15} />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <div className="launcher-label">
-              Abrir desde la carpeta del proyecto<code>{v.launcher}</code>
-            </div>
-          </section>
-        ))}
-      </div>
-      <div className="shared-data">
-        <Database size={23} />
-        <div>
-          <h3>Misma muestra, entornos separados</h3>
-          <p>
-            La web usa los datos operativos y el escritorio trabaja sobre una copia independiente.
-            Los cambios del escritorio permanecen en esa copia. Puedes comparar ambas interfaces sin
-            modificar la información de la web.
-          </p>
-        </div>
-      </div>
-    </>
-  );
-}
-
 export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
@@ -1147,13 +1073,11 @@ export default function App() {
               ? meta.entities[name]?.label
               : path === '/dossier'
                 ? 'Expediente de línea'
-                : path === '/compare'
-                  ? 'Comparar versiones'
-                  : path === '/reports'
-                    ? 'Reportes'
-                    : path.startsWith('/audit')
-                      ? 'Historial de cambios'
-                      : 'Resumen general';
+                : path === '/reports'
+                  ? 'Reportes'
+                  : path.startsWith('/audit')
+                    ? 'Historial de cambios'
+                    : 'Resumen general';
   function go(p: string) {
     navigate(p);
     setMenu(false);
@@ -1252,8 +1176,6 @@ export default function App() {
               <Audit key={path} meta={meta} />
             ) : path === '/reports' ? (
               <Reports />
-            ) : path === '/compare' ? (
-              <Compare />
             ) : (
               <DashboardView go={go} />
             )}

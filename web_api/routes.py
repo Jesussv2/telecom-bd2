@@ -1,4 +1,4 @@
-"""API local autenticada. Reutiliza las reglas sin modificar la app de escritorio."""
+"""API local autenticada sobre los servicios de negocio compartidos de app/."""
 
 import json
 from pathlib import Path

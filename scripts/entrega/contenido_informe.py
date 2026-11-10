@@ -97,7 +97,7 @@ def write(g):
             [
                 "Interfaz 2 puntos",
                 "Aplicativo de uso con operaciones CRUD",
-                "Web actual y escritorio de comparación aislado",
+                "Aplicación web con sesión, roles y CRUD de los 15 módulos",
             ],
             [
                 "Seguimiento 2 puntos",
@@ -493,12 +493,9 @@ def write(g):
     p(
         "Los reportes incluyen pagos, consumos, solicitudes y eventos. El mes se interpreta con límites de Lima; los pagos anulados no se cuentan como ingresos y los consumos se separan por servicio y unidad. Se exporta CSV y PDF, hasta 5000 filas por consulta. La consulta de expediente no es un JOIN distribuido ni cambia los datos originales."
     )
-    page("Operación y versión de escritorio")
+    page("Operación e instalación")
     p(
         "El supervisor controla solo su árbol de procesos, limita reinicios y permite cierre cooperativo. La disponibilidad comprueba identidad y las conexiones Oracle y MongoDB de operador y lector. Los registros de operación contienen códigos y correlación, sin cuerpos de petición ni contraseñas. Un proceso periódico revisa referencias; la retención de eventos y ejecuciones es una operación administrativa explícita que archiva y verifica una copia cifrada antes de purgar."
-    )
-    p(
-        "El escritorio con Python, Tkinter y ttk se conserva para comparar. La versión activa comparte servicios de negocio corregidos, pero utiliza un esquema y una base independientes de la web. Un archivo con los trece archivos originales y sus hashes conserva la referencia inicial. No se afirma que ambas interfaces escriban actualmente sobre la misma base ni que todas las garantías de sesión de la web correspondan al escritorio."
     )
     p(
         "INSTALACION_WINDOWS.md describe preparación, instalación y comprobación en un perfil nuevo. Se verificaron perfiles y claves independientes; todavía no se acredita una instalación completa y recuperación en un segundo equipo. La dependencia de drivers, motores y cuentas impide describir el paquete como ejecutable portátil sin preparación."
@@ -513,12 +510,12 @@ def write(g):
         [
             [
                 "Regresión aislada con 30 por entidad",
-                "121 web y 21 escritorio aprobadas",
+                "121 pruebas web aprobadas",
                 "06_Evidencias/correcciones_rendimiento/verificacion/regresion_30",
             ],
             [
                 "Regresión aislada con 60 por entidad",
-                "122 web y 21 escritorio aprobadas",
+                "122 pruebas web aprobadas",
                 "06_Evidencias/correcciones_rendimiento/verificacion/regresion_60",
             ],
             [

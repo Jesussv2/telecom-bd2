@@ -64,7 +64,7 @@ def main():
               'total_negocio': sum(counts.values()), 'contenido_igual_al_respaldo_previo': True,
               'sha256_respaldo_verificados': len(manifest['sha256']), 'replica_set': 'bd2rs',
               'nodos': 1, 'eventos_oracle': oracle_events, 'eventos_mongo': mongo_events,
-              'historial_persistente_api_reiniciada': True, 'web_pruebas': 32, 'escritorio_pruebas': 11,
+              'historial_persistente_api_reiniciada': True,
               'navegador_auditoria': json.loads((ROOT / 'evidencias/auditoria/resultado-navegador.json').read_text(encoding='utf-8'))}
     target = ROOT / 'evidencias/auditoria/verificacion_final.json'
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')

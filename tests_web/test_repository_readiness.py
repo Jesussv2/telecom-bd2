@@ -1,9 +1,7 @@
 """El repositorio conserva fuentes verificables y bloquea material privado reconocible."""
 
-import hashlib
 import json
 import unittest
-from pathlib import Path
 
 from scripts.revisar_repositorio import content_findings, forbidden_path
 
@@ -36,16 +34,6 @@ class RepositoryReadiness(unittest.TestCase):
         self.assertEqual(
             content_findings(b"ORACLE_PASSWORD=\nMONGO_HOST=127.0.0.1\nMONGO_PASSWORD=\n"), []
         )
-
-    def test_original_desktop_is_available_without_private_exports(self):
-        root = Path(__file__).resolve().parents[1] / "referencias/escritorio_original"
-        expected = json.loads((root / "SHA256.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(expected), 13)
-        for name, digest in expected.items():
-            with self.subTest(name=name):
-                file = root / "codigo" / name
-                self.assertTrue(file.resolve().is_relative_to((root / "codigo").resolve()))
-                self.assertEqual(hashlib.sha256(file.read_bytes()).hexdigest(), digest)
 
 
 if __name__ == "__main__":

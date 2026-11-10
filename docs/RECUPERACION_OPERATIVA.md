@@ -1,6 +1,6 @@
 # Respaldo coordinado y recuperación de Telecom
 
-Alcance: puntos 1 y 2 de la fase 7. Respalda la versión web y comprueba su recuperación en destinos nuevos; conserva los respaldos históricos. La base independiente de comparación de escritorio no forma parte de este corte.
+Alcance: puntos 1 y 2 de la fase 7. Respalda la versión web y comprueba su recuperación en destinos nuevos; conserva los respaldos históricos.
 
 ## Uso
 
@@ -12,7 +12,7 @@ Desde la carpeta del proyecto, ejecutar `Respaldar-Recuperar.cmd`. También se p
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Recuperacion-Operativa.ps1
 ```
 
-Requiere Oracle y MongoDB disponibles, el perfil local de administración, el entorno Python web y las herramientas nativas de MongoDB. La web se pausa y se reinicia si estaba activa. No detiene los motores ni la versión de escritorio; `fsync` bloquea temporalmente todas las escrituras de esa instancia MongoDB, incluidas otras bases locales. Evitar otros trabajos durante la operación.
+Requiere Oracle y MongoDB disponibles, el perfil local de administración, el entorno Python web y las herramientas nativas de MongoDB. La web se pausa y se reinicia si estaba activa. No detiene los motores; `fsync` bloquea temporalmente todas las escrituras de esa instancia MongoDB, incluidas otras bases locales. Evitar otros trabajos durante la operación.
 
 El resultado público aparece en `evidencias/correcciones_recuperacion/<ejecución>`. Solo se acepta `VERIFICADO`, con origen intacto, liberación de bloqueos y eliminación de destinos temporales. Un archivo cifrado existente o una exportación terminada no constituyen por sí solos una certificación de recuperación.
 

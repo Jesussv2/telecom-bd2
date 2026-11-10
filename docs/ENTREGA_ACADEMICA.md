@@ -13,7 +13,7 @@ Al descomprimir el ZIP, abrir `01_Informe_y_presentacion` para el informe y la p
 1. Informe completo y presentación con notas y fuentes.
 2. Modelos relacional y documental, geografía, auditoría, identidades y arquitectura.
 3. Scripts Oracle y MongoDB de creación, configuración, consultas y CRUD.
-4. Aplicación web compilada y fuentes de web y escritorio, con dependencias declaradas.
+4. Aplicación web compilada y sus fuentes, con dependencias declaradas.
 5. Exportaciones académicas nativas de Oracle y MongoDB con restauración real comprobada.
 6. Evidencias identificadas de pruebas, seguridad, rendimiento y recuperación.
 7. Guías, matriz del PDF y guion de sustentación con preguntas de preparación.
@@ -48,6 +48,6 @@ Falta confirmar docente y sección, completar el primer ingreso de Fabrizio, reg
 
 El aplicativo requiere motores y cuentas preparados; no incluye entornos virtuales ni node_modules. `INSTALACION_WINDOWS.md` explica la instalación. Todavía no se acredita una instalación completa y recuperación en otro equipo. El paquete no es un ejecutable portátil ni una operadora real.
 
-El escritorio activo utiliza bases independientes para comparar sin alterar la web. La referencia original de trece archivos se conserva en un archivo y se verifica por SHA256. La interfaz web concentra las garantías de identidad y operación descritas en el informe.
+La interfaz web es la única interfaz del proyecto y concentra las garantías de identidad y operación descritas en el informe.
 
 Quedan pendientes H15, el ensayo completo en otro equipo, y el traslado físico del respaldo y su clave a medios separados. H08 y H13 tienen cierre documentado en el anexo del 10 de noviembre; los datos académicos y actividades reales siguen pendientes según se indica arriba.

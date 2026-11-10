@@ -16,7 +16,6 @@ from pymongo.errors import OperationFailure
 
 from app.metadata import fields
 from app.service import Service
-from scripts.modelo_telecom import fixture
 from tests_web.test_api import form, ORIGIN
 from web_api import changes
 from web_api.server import WebService, create_app
@@ -152,11 +151,11 @@ class ChangesTests(unittest.TestCase):
                 for client in clients:
                     client.close()
 
-    def test_external_desktop_style_writes_invalidate_web_version(self):
+    def test_external_writes_invalidate_web_version(self):
         for name, field in [('CLIENTE', 'nombre'), ('logs_tecnicos', 'mensaje')]:
             key, old = self.create(name)
             values = form(name, old)
-            values[field] = 'Cambio desde escritorio'
+            values[field] = 'Cambio externo'
             # Simula una escritura externa sobre el entorno aislado de esta prueba.
             Service.save(self.svc, name, values, key)
             response = self.client.put(f'/api/entities/{name}/{key}', headers=self.headers(old), json={'values': form(name, old)})

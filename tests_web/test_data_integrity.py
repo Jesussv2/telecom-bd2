@@ -78,7 +78,7 @@ class DataIntegrityTests(unittest.TestCase):
     def update(self, name, key, writer='web', **values):
         before = self.svc.get(name, str(key))
         payload = dict(form(name, before), **values)
-        if writer == 'desktop':
+        if writer == 'servicio':
             return Service.save(self.svc, name, payload, key)
         return self.svc.save(name, payload, key, changes.version(before), 'prueba:regresion')
 
@@ -90,7 +90,7 @@ class DataIntegrityTests(unittest.TestCase):
             self.assertEqual(cur.fetchone()[0], 0)
 
     def test_edit_preserves_unknown_root_and_structured_fields_and_audits_them(self):
-        for writer in ['web', 'desktop']:
+        for writer in ['web', 'servicio']:
             with self.subTest(writer=writer):
                 key = self.document('mediciones_senal', external_metadata={'sensor':'RG','nested':[1,2]})
                 self.svc.db.mediciones_senal.update_one({'_id':key}, {'$set':{'metricas.calibracion':{'fuente':'laboratorio'}}})
@@ -139,7 +139,7 @@ class DataIntegrityTests(unittest.TestCase):
         self.assertEqual(after['id_solicitud'], 1)
 
     def test_form_edit_preserves_optional_group_with_only_unknown_fields(self):
-        for writer in ['web','desktop']:
+        for writer in ['web','servicio']:
             with self.subTest(writer=writer):
                 key = self.document('reportes_incidencia', recursos={'origen':{'sistema':'importación'}})
                 self.update('reportes_incidencia', key, writer, diagnostico='Diagnóstico actualizado')
@@ -161,7 +161,7 @@ class DataIntegrityTests(unittest.TestCase):
         self.assertEqual(self.svc.db.mediciones_senal.find_one({'_id':key}), before)
 
     def test_contract_state_changes_reject_active_lines_in_both_interfaces(self):
-        for writer in ['web','desktop']:
+        for writer in ['web','servicio']:
             for state in ['SUSPENDIDO','CANCELADO']:
                 with self.subTest(writer=writer, state=state):
                     cid, lid = self.pair()
@@ -172,12 +172,12 @@ class DataIntegrityTests(unittest.TestCase):
         self.assert_consistent()
 
     def test_active_contract_cannot_lose_or_reassign_its_only_line(self):
-        for writer in ['web','desktop']:
+        for writer in ['web','servicio']:
             with self.subTest(writer=writer):
                 cid, lid = self.pair()
                 target = self.contract()
                 with self.assertRaises(BusinessError):
-                    if writer == 'desktop':
+                    if writer == 'servicio':
                         Service.delete(self.svc, 'LINEA', lid)
                     else:
                         self.svc.delete('LINEA', str(lid), changes.version(self.svc.get('LINEA', str(lid))))
@@ -187,7 +187,7 @@ class DataIntegrityTests(unittest.TestCase):
         self.assert_consistent()
 
     def test_inactive_contract_rejects_line_activation_including_joint_creation(self):
-        for writer in ['web','desktop']:
+        for writer in ['web','servicio']:
             with self.subTest(writer=writer):
                 cid, lid = self.pair('SUSPENDIDO')
                 with self.assertRaises(BusinessError):
@@ -199,7 +199,7 @@ class DataIntegrityTests(unittest.TestCase):
                 line.update(numero=str(940000000 + uuid.uuid4().int % 10000000), iccid='RG-' + uuid.uuid4().hex[:18])
                 before = self.svc.overview()
                 try:
-                    result = Service.new_contract(self.svc, c, line) if writer == 'desktop' else self.svc.new_contract(c, line)
+                    result = Service.new_contract(self.svc, c, line) if writer == 'servicio' else self.svc.new_contract(c, line)
                 except BusinessError:
                     pass
                 else:
@@ -209,7 +209,7 @@ class DataIntegrityTests(unittest.TestCase):
         self.assert_consistent()
 
     def test_valid_transitions_reassignment_and_delete_are_supported(self):
-        for writer in ['web','desktop']:
+        for writer in ['web','servicio']:
             with self.subTest(writer=writer):
                 cid, lid = self.pair()
                 self.update('LINEA', lid, writer, estado='SUSPENDIDA')
@@ -226,14 +226,14 @@ class DataIntegrityTests(unittest.TestCase):
         self.assert_consistent()
 
     def test_standalone_line_creation_requires_an_active_parent_for_active_state(self):
-        for writer in ['web','desktop']:
+        for writer in ['web','servicio']:
             with self.subTest(writer=writer):
                 cid = self.contract()
                 rows,_ = fixture()
                 values = form('LINEA', dict(zip(fields('LINEA'), rows['LINEA'][0])))
                 values.update(id_contrato=cid, numero=str(950000000 + uuid.uuid4().int % 10000000), iccid='RG-' + uuid.uuid4().hex[:18])
                 try:
-                    key = Service.save(self.svc, 'LINEA', values) if writer == 'desktop' else self.svc.save('LINEA', values)
+                    key = Service.save(self.svc, 'LINEA', values) if writer == 'servicio' else self.svc.save('LINEA', values)
                 except BusinessError:
                     pass
                 else:

@@ -5,7 +5,7 @@ import unittest
 import uuid
 from fastapi.testclient import TestClient
 from app.metadata import fields
-from scripts.modelo_telecom import TABLES,COLLECTIONS,fixture
+from scripts.modelo_telecom import TABLES,COLLECTIONS
 from web_api.server import create_app,safe,WebService
 from web_api.changes import version
 

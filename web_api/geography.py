@@ -1,4 +1,4 @@
-"""Catálogo INEI 2026 y ubicación auxiliar; conserva el esquema de escritorio."""
+"""Catálogo INEI 2026 y ubicación auxiliar."""
 
 from app.database import BUSINESS_SCHEMA as SCHEMA
 import json

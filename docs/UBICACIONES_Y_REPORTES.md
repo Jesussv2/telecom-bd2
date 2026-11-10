@@ -1,6 +1,6 @@
 # Ubicaciones y reportes de la versión web
 
-Los puntos 3 y 4 están implementados en la web. La aplicación de escritorio y sus accesos originales se conservan para comparar. Los 450 registros de negocio se mantienen; se añadieron un catálogo geográfico y las asociaciones de estaciones con ese catálogo.
+Los puntos 3 y 4 están implementados en la web. Los 450 registros de negocio se mantienen; se añadieron un catálogo geográfico y las asociaciones de estaciones con ese catálogo.
 
 ## Ubicaciones
 
@@ -12,7 +12,7 @@ Las 30 estaciones de muestra se clasificaron según sus ubicaciones peruanas ya 
 
 Los listados de estaciones, antenas, equipos, mediciones, conexiones, eventos, logs e informes técnicos permiten filtrar por departamento, provincia o distrito. En los informes técnicos el filtro comprueba sus recursos relacionados. Los registros comerciales de una línea móvil no se asignan a una zona fija de antena.
 
-Las tablas auxiliares son `UBIGEO_PERU` y `ESTACION_UBIGEO`. La segunda relaciona la estación con un distrito del catálogo y se elimina en cascada al eliminar esa estación. El catálogo es de solo lectura para las cuentas de la aplicación. Las nueve tablas de negocio originales siguen definidas sin cambios para el escritorio; su editor conserva el campo libre de distrito, mientras la clasificación estructurada se mantiene desde la web.
+Las tablas auxiliares son `UBIGEO_PERU` y `ESTACION_UBIGEO`. La segunda relaciona la estación con un distrito del catálogo y se elimina en cascada al eliminar esa estación. El catálogo es de solo lectura para las cuentas de la aplicación. Las nueve tablas de negocio originales siguen definidas sin cambios; el campo libre de distrito se conserva y la clasificación estructurada se mantiene desde la web.
 
 ## Reportes
 
@@ -41,7 +41,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Preparar-Ubicaciones
 
 El preparador crea únicamente los objetos auxiliares ausentes, carga códigos ausentes y clasifica muestras reconocidas que todavía no tengan asociación. Si un código existente tiene nombres diferentes a los del catálogo, se detiene para revisión. No borra ni recarga datos de negocio.
 
-La generación PDF utiliza ReportLab, instalado exclusivamente en el entorno `web-venv`. La versión fijada y sus dependencias están en `web_api/requirements.txt`; se utiliza Arial de Windows para las tildes y caracteres de los reportes. El entorno de escritorio permanece independiente.
+La generación PDF utiliza ReportLab, instalado exclusivamente en el entorno `web-venv`. La versión fijada y sus dependencias están en `web_api/requirements.txt`; se utiliza Arial de Windows para las tildes y caracteres de los reportes.
 
 Pruebas de API, geografía, formatos y exportación:
 

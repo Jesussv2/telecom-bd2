@@ -4,7 +4,7 @@ Usar una rama por cambio y una pull request para revisarlo antes de incorporarlo
 
 Mantener Python 3.13 y las dependencias fijadas. Para la interfaz, usar `npm ci` y conservar `package-lock.json`; actualizar versiones solo como un cambio deliberado. Las comprobaciones básicas están en README y GitHub Actions. Las pruebas integradas requieren el entorno local y siempre destinos aislados.
 
-Los archivos de `referencias/escritorio_original/codigo/` son una referencia histórica con SHA256: no formatearlos ni modificarlos. Los cambios del escritorio activo se hacen en `app/`. Las interfaces usan bases separadas.
+Las reglas de negocio compartidas están en `app/`; la API (`web_api/`) y las pruebas las reutilizan.
 
 No versionar credenciales, tokens, claves, respaldos operativos, perfiles Windows ni datos de motores. Los resultados nuevos de pruebas se guardan localmente; revisar su contenido antes de agregar expresamente evidencia pública. Una contraseña personal se configura en Telecom, no en el chat ni en un commit.
 

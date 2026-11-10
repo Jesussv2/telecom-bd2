@@ -1,6 +1,6 @@
 # Datos de demostración en el contexto peruano
 
-El proyecto utiliza ahora el escenario ficticio **Telecom Académica Perú**. Se adaptaron las 270 filas de Oracle y los 180 documentos de MongoDB conservando sus claves, ObjectId y relaciones. El cambio se refleja en la interfaz web y en la de escritorio al actualizar sus consultas.
+El proyecto utiliza ahora el escenario ficticio **Telecom Académica Perú**. Se adaptaron las 270 filas de Oracle y los 180 documentos de MongoDB conservando sus claves, ObjectId y relaciones. El cambio se refleja en la interfaz web al actualizar sus consultas.
 
 ## Escenario
 

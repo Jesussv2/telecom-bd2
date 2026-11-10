@@ -9,7 +9,7 @@ from decimal import Decimal
 from bson import ObjectId
 import oracledb
 from pymongo import MongoClient
-from app.metadata import fields, mongo_schema, LIMA
+from app.metadata import fields, LIMA
 from scripts.modelo_telecom import TABLES, COLLECTIONS
 from app.errors import BusinessError
 from app.documents import updated_document

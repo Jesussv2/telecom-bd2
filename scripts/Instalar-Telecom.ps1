@@ -83,9 +83,9 @@ foreach($port in @(1521,27018,8770)){
     try{$listener.Start()}finally{$listener.Stop()}
 }
 Set-Location -LiteralPath $root
-& $python -m venv (Join-Path $RuntimeRoot '.venv');if($LASTEXITCODE -ne 0){throw 'No se creo el entorno de escritorio.'}
+& $python -m venv (Join-Path $RuntimeRoot '.venv');if($LASTEXITCODE -ne 0){throw 'No se creo el entorno Python del proyecto.'}
 & $python -m venv (Join-Path $RuntimeRoot 'web-venv');if($LASTEXITCODE -ne 0){throw 'No se creo el entorno web.'}
-& $PythonProject -m pip install -r requirements.txt;if($LASTEXITCODE -ne 0){throw 'No se instalaron las dependencias de escritorio.'}
+& $PythonProject -m pip install -r requirements.txt;if($LASTEXITCODE -ne 0){throw 'No se instalaron las dependencias del proyecto.'}
 & $WebPython -m pip install -r requirements-dev.txt;if($LASTEXITCODE -ne 0){throw 'No se instalaron las dependencias web y de validacion.'}
 & npm.cmd --prefix web ci --ignore-scripts;if($LASTEXITCODE -ne 0){throw 'No se instalaron las dependencias fijadas de interfaz.'}
 & node (Join-Path $root 'web\node_modules\playwright\cli.js') install chromium;if($LASTEXITCODE -ne 0){throw 'No se instalo el navegador de pruebas.'}

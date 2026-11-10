@@ -25,7 +25,7 @@ En cada tarea se debe leer el SKILL.md instalado y seguir el flujo correspondien
 
 ## Fuentes locales para preparar el contexto
 
-- `VERSION_WEB.md`: interfaz web, comparación con escritorio y componentes existentes.
+- `VERSION_WEB.md`: interfaz web y componentes existentes.
 - `OPERACION_WEB.md`: identidades, permisos, sesiones, consistencia y alcance de las mediciones.
 - `DATOS_PERU.md`: carga sintética, contexto peruano y ampliación de registros.
 - `web/src/App.tsx`: navegación y estructura del producto.

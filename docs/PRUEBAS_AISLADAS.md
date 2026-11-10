@@ -10,7 +10,7 @@ Desde la raíz del proyecto, con los motores iniciados y el entorno local prepar
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1
 ```
 
-El comando comprueba Ruff, formato Python, TypeScript, Prettier y pruebas de reglas de formulario; compila la web, comprueba dependencias Python, ejecuta las pruebas web y de escritorio con muestras controladas de 30 y 60 registros por entidad y realiza recorridos en Chrome. Playwright está fijado como dependencia local de `web`, sin depender de las herramientas de Codex. `BD2_PLAYWRIGHT` permite indicar otra instalación; `BD2_BROWSER_CHANNEL=bundled` utiliza el Chromium descargado con Playwright en una instalación nueva.
+El comando comprueba Ruff, formato Python, TypeScript, Prettier y pruebas de reglas de formulario; compila la web, comprueba dependencias Python, ejecuta las pruebas web y del servicio compartido (`tests/`) con muestras controladas de 30 y 60 registros por entidad y realiza recorridos en Chrome. Playwright está fijado como dependencia local de `web`, sin depender de las herramientas de Codex. `BD2_PLAYWRIGHT` permite indicar otra instalación; `BD2_BROWSER_CHANNEL=bundled` utiliza el Chromium descargado con Playwright en una instalación nueva.
 
 Opciones para comprobar un cambio acotado:
 
@@ -57,7 +57,7 @@ Los recorridos visuales anteriores se conservan y exigen el mismo entorno aislad
 Cada ejecución escribe una carpeta nueva en `evidencias/pruebas_aisladas/` con:
 
 - Resultado general, nombres de destinos y códigos de salida.
-- Logs de las suites web y escritorio y del servidor de navegador cuando se utiliza.
+- Logs de las suites web y de servicio y del servidor de navegador cuando se utiliza.
 - Instantáneas del origen antes y después: conteos y hashes de tablas, auditorías, identidades, sesiones, permisos y secuencias; no contienen sus valores originales.
 - Resultado y capturas del recorrido de navegador.
 

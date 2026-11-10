@@ -13,7 +13,7 @@ import oracledb
 
 from app.runtime import runtime_root
 from scripts import respaldos as native
-from scripts.desktop_config import powershell
+from scripts.powershell import powershell
 from scripts.fingerprints import source_snapshot
 from scripts.private_crypto import protect_folder
 from scripts.recovery_crypto import pack, seal, canonical

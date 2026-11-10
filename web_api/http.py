@@ -1,8 +1,9 @@
-"""API local autenticada. Reutiliza las reglas sin modificar la app de escritorio."""
+"""API local autenticada sobre los servicios de negocio compartidos de app/."""
 
 import os
 import uuid
 import oracledb
+from bson.errors import InvalidId
 from fastapi.responses import JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from app.service import BusinessError, user_message
@@ -56,6 +57,9 @@ def configure_http(app, operations):
     @app.exception_handler(Exception)
     async def failure(request, exc):
         # Se evita devolver trazas, SQL o detalles de credenciales al navegador.
+        if isinstance(exc, InvalidId):
+            # Un identificador de MongoDB mal formado no puede existir: es un 404, no una caída.
+            return JSONResponse({"detail": "El registro no existe."}, status_code=404)
         if isinstance(exc, oracledb.Error) and getattr(exc.args[0], "code", None) in (
             54,
             60,

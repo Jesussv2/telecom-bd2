@@ -96,7 +96,7 @@ const accounts = JSON.parse(process.env.WEB_LOGIN_CONFIG),
       });
       assert.equal(scan.violations.length, 0);
     }
-    result.checks.push('Tabla accesible y selectores utilizables en escritorio/móvil');
+    result.checks.push('Tabla accesible y selectores utilizables en pantalla ancha y móvil');
     await page.route('**/api/performance', (route) =>
       route.fulfill({ status: 503, json: { detail: 'No se pudo consultar la medición.' } }),
     );

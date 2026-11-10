@@ -85,7 +85,6 @@ fs.mkdirSync(folder, { recursive: true });
   checks.push('Crear, editar y eliminar cliente desde la interfaz, con limpieza');
   await goto('/dossier');await page.getByRole('combobox',{name:'Buscar línea de servicio'}).fill('980000001');await page.getByRole('option').first().click();await page.getByRole('button',{name:'Consultar expediente',exact:true}).click();
   await page.locator('.dossier-hero').waitFor();await shot('06-expediente');await page.getByRole('tab',{name:'Conexiones',exact:true}).click();await page.getByRole('tab',{name:'Atención',exact:true}).click();checks.push('Expediente integrado y sus cuatro secciones');
-  await goto('/compare'); await page.getByRole('heading',{name:'Versión de escritorio',exact:true}).waitFor(); await shot('07-comparacion');
   if(await page.getByRole('button',{name:'Cerrar aviso',exact:true}).count())await page.getByRole('button',{name:'Cerrar aviso',exact:true}).click();
   await page.setViewportSize({width:390,height:844}); await goto('/dashboard'); await page.locator('.dash-attention').first().waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)); await shot('08-movil');

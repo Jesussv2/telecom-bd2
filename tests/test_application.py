@@ -7,9 +7,8 @@ from unittest.mock import patch
 import oracledb
 from app.service import Service, BusinessError
 from app.metadata import fields
-from app.ui import nested, json_default
+from app.formatting import nested, json_default
 from app.numbers import decimal_value
-from scripts.modelo_telecom import TABLES, COLLECTIONS, fixture
 
 def form(name,record):
     result={}

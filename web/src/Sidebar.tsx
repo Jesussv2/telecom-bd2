@@ -8,7 +8,6 @@ import {
   Database,
   FolderOpen,
   LayoutDashboard,
-  Monitor,
   PanelLeftClose,
   PanelLeftOpen,
   Radio,
@@ -159,10 +158,6 @@ export default function Sidebar({ meta, user, path, go, collapsed, onToggleColla
           {link('/integrity', 'Consistencia de datos', Database)}
           {link('/performance', 'Rendimiento', Activity)}
           {user.admin && link('/users', 'Usuarios y accesos', Users)}
-        </section>
-        <section className="sidebar-section sidebar-project" aria-label="Proyecto">
-          <h2 className="sidebar-section-title">Proyecto</h2>
-          {link('/compare', 'Comparar versiones', Monitor)}
         </section>
       </nav>
       <footer className="sidebar-footer">

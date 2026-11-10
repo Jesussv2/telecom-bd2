@@ -149,9 +149,9 @@ class RecoveryProtocol(unittest.TestCase):
             self.assertTrue(self.bundle.exists())
 
     def test_windows_powershell_environment_separated(self):
-        from scripts.desktop_config import powershell
+        from scripts.powershell import powershell
 
-        with patch("scripts.desktop_config.subprocess.run") as process:
+        with patch("scripts.powershell.subprocess.run") as process:
             process.return_value.returncode = 0
             process.return_value.stdout = "ok"
             self.assertEqual(powershell("test", dict(os.environ, PSModulePath="module-v7")), "ok")

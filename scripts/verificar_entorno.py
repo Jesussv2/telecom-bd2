@@ -2,11 +2,10 @@
 import json
 import os
 import sys
-import tkinter
 import oracledb
 import pymongo
 
-results = {'python': sys.version.split()[0], 'tkinter': tkinter.TkVersion,
+results = {'python': sys.version.split()[0],
            'oracledb': oracledb.__version__, 'pymongo': pymongo.version}
 failed = False
 try:

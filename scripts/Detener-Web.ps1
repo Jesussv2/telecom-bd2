@@ -42,4 +42,4 @@ if ($launcher) {
     if ($launcher -and $launcher.CommandLine.Contains($script)) { Stop-Process -Id $serverId -Force }
 }
 Remove-Item -LiteralPath $pidFile
-Write-Output 'Servidor web detenido. Las bases y la aplicacion de escritorio siguen disponibles.'
+Write-Output 'Servidor web detenido. Las bases siguen disponibles.'
