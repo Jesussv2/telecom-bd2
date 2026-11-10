@@ -1,0 +1,65 @@
+{
+  "estado": "VERIFICADO",
+  "accesos": [
+    {
+      "username": "consulta",
+      "display": "Consulta",
+      "role": "reader",
+      "admin": false,
+      "active": false,
+      "must_change": false,
+      "estado": "DESACTIVADA_SIN_ACCESO",
+      "login": 401,
+      "sesion": 401
+    },
+    {
+      "username": "fabrizio.castillo",
+      "display": "Fabrizio Castillo Jorge",
+      "role": "operator",
+      "admin": false,
+      "active": true,
+      "must_change": true,
+      "estado": "CLAVE_GESTIONADA_POR_TITULAR_NO_SE_PRUEBA"
+    },
+    {
+      "username": "jesus.cordova",
+      "estado": "CLAVE_PERSONAL_YA_ELEGIDA_NO_SE_PRUEBA_LA_INICIAL"
+    },
+    {
+      "username": "lucia.demo",
+      "display": "Lucía Torres Vega [DEMO]",
+      "role": "operator",
+      "admin": false,
+      "active": true,
+      "must_change": true,
+      "login": 200,
+      "meta": 403,
+      "sesion_revocada_al_salir": true
+    },
+    {
+      "username": "operador",
+      "display": "Operador",
+      "role": "operator",
+      "admin": false,
+      "active": false,
+      "must_change": false,
+      "estado": "DESACTIVADA_SIN_ACCESO",
+      "login": 401,
+      "sesion": 401
+    }
+  ],
+  "perfiles": [
+    {
+      "algoritmo": "scrypt",
+      "parametros": {
+        "dklen": 64,
+        "n": 16384,
+        "p": 5,
+        "r": 8
+      },
+      "cuentas": 5
+    }
+  ],
+  "negocio_y_permisos_sin_cambios": true,
+  "contrasenas_personales_elegidas_por_el_agente": false
+}

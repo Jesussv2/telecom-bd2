@@ -1,12 +1,12 @@
 # Entrega académica de Telecom
 
-Edición del 9 de noviembre de 2026. Integrante confirmado: **Jesús Cordova Cornejo, 202212095**. El segundo integrante y su código, el docente y la sección siguen pendientes. Lucía Torres Vega [DEMO] es una cuenta ficticia de pruebas, no una integrante del trabajo.
+Edición actualizada del 10 de noviembre de 2026. Integrantes confirmados: **Jesús Cordova Cornejo, 202212095**, y **Fabrizio Castillo Jorge, 202311375**. El docente y la sección siguen pendientes. Lucía Torres Vega [DEMO] es una cuenta ficticia de pruebas, no una integrante del trabajo.
 
-**Actualización del 10 de noviembre:** H08 y H13 se cerraron mediante cambio personal, retiro de accesos compartidos y prueba con Narrador confirmada por el titular. `CIERRE_H08_H13.md` y `evidencias/cierre_h08_h13/` complementan los documentos y el ZIP del día 9, que mantienen el estado histórico de su fecha.
+**Actualización del 10 de noviembre:** H08 y H13 se cerraron mediante cambio personal de Jesús, retiro de accesos compartidos y prueba con Narrador confirmada por el titular. Después se confirmó al segundo integrante y se creó `fabrizio.castillo`, operador sin administración, con cambio inicial obligatorio todavía pendiente. Los certificados conservan la fecha y el alcance de cada paso.
 
 ## Productos
 
-La carpeta `output/entrega_20261109/` contiene el informe editable y PDF, los modelos en PDF A3, PNG y SVG, la presentación editable de 16 diapositivas, ejemplos BSON y fuentes. El ZIP final `output/Entrega_BD2_Telecom_20261109.zip` reúne la entrega organizada y su manifiesto de integridad.
+La carpeta `output/entrega_20261110/` contiene el informe editable y PDF con ambos integrantes, los modelos en PDF A3, PNG y SVG, la presentación editable de 16 diapositivas, ejemplos BSON y fuentes. El ZIP actualizado `output/Entrega_BD2_Telecom_20261110.zip` reúne la entrega organizada y su manifiesto de integridad. La carpeta y el ZIP del día 9 se conservan como edición histórica.
 
 Al descomprimir el ZIP, abrir `01_Informe_y_presentacion` para el informe y la presentación; `02_Modelos` para los diagramas; `05_Exportaciones` para los archivos nativos; y `07_Guias` para instalación, guion y matriz de requisitos. El código y la interfaz compilada están en `04_Aplicacion`: esa carpeta es la raíz desde la que se siguen los pasos de instalación. No es necesario copiar las evidencias de revisión a la base ni ejecutar migraciones sobre el equipo de origen para leer la entrega.
 
@@ -42,7 +42,7 @@ El guion está en `GUION_SUSTENTACION.md`. Propone 12 a 15 minutos para contexto
 
 Antes de proyectar, ingresar con la cuenta personal, comprobar disponibilidad y usar una copia de ensayo para las escrituras. El cambio inicial de Jesús ya está completado y las cuentas compartidas están desactivadas. No es necesario repetir una importación larga en clase salvo que el docente la pida: mostrar el certificado y los archivos nativos permite explicar la recuperación.
 
-Falta confirmar la identificación de portada, registrar el seguimiento real de clases, practicar oralmente con el equipo y realizar la exposición de semana 15. La matriz distingue productos preparados de actividades que todavía no ocurrieron. No se inventan asistencia, aportes ni una calificación.
+Falta confirmar docente y sección, completar el primer ingreso de Fabrizio, registrar el seguimiento real de clases, practicar oralmente con el equipo y realizar la exposición de semana 15. La matriz distingue productos preparados de actividades que todavía no ocurrieron. No se inventan asistencia, aportes ni una calificación.
 
 ## Límites de uso
 

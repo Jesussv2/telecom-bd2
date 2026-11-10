@@ -1,6 +1,6 @@
 # Guion de sustentación de Telecom
 
-Guion propuesto para 12 a 15 minutos. Ajustar al tiempo que indique el docente. Integrante confirmado: Jesús Cordova Cornejo, 202212095. Completar con datos reales el segundo integrante, docente y sección. El reparto descrito debe acordarse; no acredita aportes individuales ni una práctica oral ya realizada.
+Guion propuesto para 12 a 15 minutos. Ajustar al tiempo que indique el docente. Integrantes confirmados: Jesús Cordova Cornejo, 202212095, y Fabrizio Castillo Jorge, 202311375. Completar docente y sección. El reparto descrito debe acordarse; no acredita aportes individuales ni una práctica oral ya realizada.
 
 ## Preparación
 
@@ -22,7 +22,7 @@ El ensayo automatizado de la entrega usa bases y cuentas efímeras y se ejecuta 
 
 **Minutos 11 a 13 Reportes y resultados.** Filtrar un reporte por mes, mostrar sus unidades y descargar PDF o CSV. Presentar la matriz de rendimiento: seis escenarios, 99 885 peticiones y cero errores inesperados. Distinguir conflictos 409 previstos y explicar que la carga cerrada local no representa capacidad máxima de producción.
 
-**Minutos 13 a 15 Recuperación y límites.** Mostrar los archivos Data Pump y mongodump, el manifiesto y el certificado. Explicar el corte estable, el remapeo a destinos nuevos, la comparación completa y la conservación del origen. Diferenciar la exportación académica sin verificadores del respaldo privado cifrado. Cerrar indicando lo pendiente: cuenta personal, lector de pantalla, otro equipo, copia externa, identificación y seguimiento reales.
+**Minutos 13 a 15 Recuperación y límites.** Mostrar los archivos Data Pump y mongodump, el manifiesto y el certificado. Explicar el corte estable, el remapeo a destinos nuevos, la comparación completa y la conservación del origen. Diferenciar la exportación académica sin verificadores del respaldo privado cifrado. Señalar los cierres H08/H13 y los pendientes actuales: primer ingreso de Fabrizio, otro equipo, copia externa, docente, sección y seguimiento real.
 
 Si el tiempo disponible es doce minutos, reducir la navegación repetida entre módulos y mostrar una captura del conflicto y el certificado de recuperación. No omitir la explicación de los dos motores ni presentar actividades académicas pendientes como realizadas.
 
@@ -44,11 +44,11 @@ Si el tiempo disponible es doce minutos, reducir la navegación repetida entre m
 
 **Cómo se verificó una restauración.** Se importó en nombres nuevos, se compararon todas las filas y documentos por huella, y se verificaron columnas, restricciones, FK, índices, validadores, CRUD y permisos. La recuperación privada también probó la aplicación desde el código extraído. Los destinos temporales se retiraron y el origen quedó intacto.
 
-**Por qué algunas tablas tienen menos de treinta filas.** Cada una de las quince entidades de negocio tiene sesenta. Los auxiliares responden a su función: cuatro cuentas confirmadas o de demostración, un mutex de coordinación y eventos reales. No se inventaron treinta personas ni actividad ficticia para inflar esos objetos. Explicar al docente esta interpretación del mínimo y el propósito de cada tabla.
+**Por qué algunas tablas tienen menos de treinta filas.** Cada una de las quince entidades de negocio tiene sesenta. Los auxiliares responden a su función: cinco cuentas actuales, incluidas dos compartidas desactivadas y una DEMO, un mutex y eventos reales. El corte histórico del día 9 tenía cuatro cuentas. No se inventaron treinta personas ni actividad ficticia para inflar esos objetos. Explicar al docente esta interpretación del mínimo y el propósito de cada tabla.
 
 **Qué prueban los tiempos de respuesta.** Describen seis escenarios HTTP en este equipo, con calentamiento, cinco minutos de admisión y pausa entre acciones. Se informan muestras y percentiles por operación. No prueban saturación, disponibilidad continua ni un despliegue público.
 
-**Qué queda pendiente.** H08 y H13 se cerraron el 10 de noviembre: cambio personal, retiro de cuentas compartidas y prueba con Narrador confirmada por el titular. Faltan instalación y recuperación en otro equipo, copia externa separada de su clave, datos reales de portada y las actividades académicas del equipo. El anexo `CIERRE_H08_H13.md` actualiza los pendientes que aún aparecen en la presentación y el informe históricos del día 9.
+**Qué queda pendiente.** H08 y H13 se cerraron el 10 de noviembre: cambio personal, retiro de cuentas compartidas y prueba con Narrador confirmada por el titular. Faltan instalación y recuperación en otro equipo, copia externa separada de su clave, datos reales de portada y las actividades académicas del equipo. La edición del día 10 incorpora ambos integrantes y los cierres H08/H13; la versión del día 9 se conserva como histórica. Fabrizio todavía debe completar el primer cambio de su cuenta.
 
 ## Registro real de seguimiento
 

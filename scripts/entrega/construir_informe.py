@@ -17,7 +17,10 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A3, landscape
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(os.environ.get("TELECOM_DELIVERY_DIR", str(ROOT / "output/entrega_20261109"))).resolve()
+TEAM = json.loads(Path(__file__).with_name("equipo.json").read_text(encoding="utf-8"))
+OUT = Path(
+    os.environ.get("TELECOM_DELIVERY_DIR", str(ROOT / "output" / ("entrega_" + TEAM["edition"])))
+).resolve()
 if not OUT.is_relative_to(ROOT / "output"):
     raise ValueError("La entrega debe quedar dentro de output.")
 FIG = OUT / "diagramas"

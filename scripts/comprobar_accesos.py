@@ -42,8 +42,11 @@ def main():
     origin = {"origin": "http://127.0.0.1:8770"}
     with native.oracle(admin=True) as admin, native.mongo() as mongo:
         before = business(source_snapshot(admin, mongo))
-        for name in ("operador", "consulta", "jesus.cordova", "lucia.demo"):
+        for name in sorted(accounts):
             user = accounts[name]
+            if name not in config:
+                rows.append({**user, "estado": "CLAVE_GESTIONADA_POR_TITULAR_NO_SE_PRUEBA"})
+                continue
             if (
                 user["active"]
                 and name in ("jesus.cordova", "lucia.demo")

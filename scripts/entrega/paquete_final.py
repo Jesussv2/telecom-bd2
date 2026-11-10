@@ -17,8 +17,10 @@ from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output"
-DOCUMENTS = OUT / "entrega_20261109"
-BUNDLE = OUT / "paquete_academico_20261109"
+TEAM = json.loads(Path(__file__).with_name("equipo.json").read_text(encoding="utf-8"))
+EDITION = TEAM["edition"]
+DOCUMENTS = OUT / ("entrega_" + EDITION)
+BUNDLE = OUT / ("paquete_academico_" + EDITION)
 CURRENT_GUIDES = {
     "ENTREGA_ACADEMICA.md",
     "GUION_SUSTENTACION.md",
@@ -39,6 +41,7 @@ CURRENT_GUIDES = {
     "RESPALDOS_Y_RESTAURACION.md",
     "VERSION_WEB.md",
     "DESIGN.md",
+    "CIERRE_H08_H13.md",
 }
 
 
@@ -298,7 +301,7 @@ def requirements(model):
         "nota_obtenida": None,
         "seguimiento_acreditado": False,
         "exposicion_acreditada": False,
-        "portada_pendiente": ["segundo integrante y código", "docente", "sección"],
+        "portada_pendiente": TEAM["pending"],
     }
 
 
@@ -440,7 +443,7 @@ def main():
         bundle / "06_Evidencias/corte_academico.json",
     )
     copy(
-        ROOT / "evidencias/entrega_final/documentos.json",
+        ROOT / "evidencias/incorporacion_fabrizio/documentos.json",
         bundle / "06_Evidencias/documentos.json",
     )
     if not args.preflight:
@@ -448,6 +451,14 @@ def main():
             ROOT / "evidencias/entrega_final/comprobacion_preflight.json",
             bundle / "06_Evidencias/comprobacion_preflight.json",
         )
+    for evidence_folder in ("cierre_h08_h13", "incorporacion_fabrizio"):
+        for file in (ROOT / "evidencias" / evidence_folder).iterdir():
+            if (
+                file.is_file()
+                and file.suffix in (".json", ".png")
+                and file.name not in ("paquete.json",)
+            ):
+                copy(file, bundle / "06_Evidencias" / evidence_folder / file.name)
     for name in CURRENT_GUIDES:
         copy(ROOT / name, bundle / "07_Guias" / name)
     copy(ROOT / "ENTREGA_ACADEMICA.md", bundle / "LEEME.md")
@@ -507,7 +518,7 @@ def main():
         files[rel] = {"bytes": len(data), "sha256": sha(data)}
     release = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
-        "edition": "2026-11-09",
+        "edition": EDITION,
         "git_base": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT)
         .decode()
         .strip(),
@@ -517,8 +528,7 @@ def main():
             if (source_base / name).is_file()
         },
         "academic_identity": {
-            "name": "Jesús Cordova Cornejo",
-            "code": "202212095",
+            "members": TEAM["members"],
             "pending": matrix["portada_pendiente"],
         },
         "report_pages": len(reader.pages),
@@ -535,7 +545,7 @@ def main():
         json.dumps(release, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     archive = OUT / (
-        "Entrega_BD2_Telecom_20261109" + ("_preflight" if args.preflight else "") + ".zip"
+        "Entrega_BD2_Telecom_" + EDITION + ("_preflight" if args.preflight else "") + ".zip"
     )
     if archive.exists():
         raise RuntimeError("El ZIP de esta edición ya existe; conservar la revisión anterior.")
@@ -567,9 +577,9 @@ def main():
     (
         ROOT
         / (
-            "evidencias/entrega_final/paquete_preflight.json"
+            "evidencias/incorporacion_fabrizio/paquete_preflight.json"
             if args.preflight
-            else "evidencias/entrega_final/paquete.json"
+            else "evidencias/incorporacion_fabrizio/paquete.json"
         )
     ).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False))

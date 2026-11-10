@@ -8,7 +8,7 @@ Jesús completó personalmente el cambio inicial de `jesus.cordova` e ingresó d
 
 Con autorización expresa del titular, se desactivaron `operador` y `consulta` desde Usuarios y accesos. Se verificó que ambas rechazan el ingreso HTTP con 401 y que sus sesiones están revocadas. Sus cuentas e historiales se conservan; una persona administradora puede reactivarlas deliberadamente si se requiere una demostración. Reiniciar la aplicación no debe restablecer su estado activo.
 
-`lucia.demo` conserva su carácter ficticio, sin administración y con cambio inicial obligatorio; no representa al segundo integrante. Cuando se confirme otra persona real se le creará su propia cuenta. Los usuarios técnicos de Oracle y MongoDB siguen separados de estas cuentas de la interfaz.
+`lucia.demo` conserva su carácter ficticio, sin administración y con cambio inicial obligatorio; no representa al segundo integrante. Después de este cierre se confirmó a Fabrizio Castillo Jorge (202311375) y se creó `fabrizio.castillo`, operador sin administración y con primer cambio todavía pendiente. Sus evidencias y respaldo se registran aparte en `evidencias/incorporacion_fabrizio/`. Los usuarios técnicos de Oracle y MongoDB siguen separados de estas cuentas de la interfaz.
 
 Las verificaciones públicas están en `evidencias/cierre_h08_h13/h08.json` y `accesos_http.json`. Los datos comerciales y sus permisos permanecieron iguales durante esa comprobación. La recuperación del nuevo estado de identidad se documenta mediante un certificado público; el respaldo cifrado y su clave DPAPI son privados y no se adjuntan al curso.
 

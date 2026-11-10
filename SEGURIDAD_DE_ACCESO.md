@@ -4,13 +4,15 @@ La aplicación mantiene las cuentas, sesiones, límites y eventos en el esquema 
 
 ## Cuentas disponibles
 
+- `fabrizio.castillo`: Fabrizio Castillo Jorge, código académico 202311375. Cuenta creada por el administrador el 10 de noviembre de 2026, con rol de operador, sin administración y con cambio inicial obligatorio pendiente. La clave inicial se introdujo directamente en Telecom y no se guardó en el proyecto ni se comunicó al agente.
+
 - `jesus.cordova`: Jesús Cordova Cornejo, operador con administración de accesos. El titular completó personalmente el cambio inicial y volvió a ingresar el 10 de noviembre de 2026. La nueva contraseña no fue elegida ni leída por el agente.
 - `lucia.demo`: Lucía Torres Vega **[DEMO]**, identidad ficticia solicitada para probar una segunda cuenta. Operadora, sin administración de accesos, con cambio inicial obligatorio. No acredita la identidad de un integrante del trabajo académico.
 - `operador` y `consulta`: cuentas compartidas desactivadas el 10 de noviembre de 2026, por autorización expresa del titular. Sus sesiones fueron revocadas y el ingreso devuelve 401. Las cuentas y sus historiales se conservan; sus operaciones anteriores identifican únicamente a la cuenta compartida.
 
 Abre `Ver-Accesos-Web.cmd` en este equipo para consultar las claves iniciales localmente. Después de cambiar una clave, la inicial deja de servir; el archivo no contiene la contraseña nueva. El administrador puede restablecer una clave temporal desde **Usuarios y accesos**. Un cambio o restablecimiento revoca todas las sesiones de esa cuenta.
 
-Se verificaron el cambio personal y el acceso de Jesús a **Usuarios y accesos** antes de desactivar las cuentas compartidas. El administrador personal conserva la capacidad de gestionar accesos. No reactivar las compartidas para el trabajo habitual. La cuenta del segundo integrante real se creará cuando se conozca su identidad; la cuenta DEMO no la sustituye. El archivo de claves iniciales conserva valores históricos y no contiene la contraseña personal vigente.
+Se verificaron el cambio personal y el acceso de Jesús a **Usuarios y accesos** antes de desactivar las cuentas compartidas. El administrador personal conserva la capacidad de gestionar accesos. No reactivar las compartidas para el trabajo habitual. El segundo integrante confirmado es Fabrizio; su cuenta individual ya existe y debe completar el primer cambio antes de acceder a los datos. La cuenta DEMO no la sustituye. El archivo de claves iniciales conserva valores históricos y no contiene la contraseña personal de Jesús ni la clave inicial de Fabrizio.
 
 ## Límite de intentos y eventos
 

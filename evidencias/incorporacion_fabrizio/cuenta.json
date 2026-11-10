@@ -1,0 +1,40 @@
+{
+  "status": "VERIFICADO",
+  "verified_utc": "2026-11-10T15:21:14.539934+00:00",
+  "member": {
+    "name": "Fabrizio Castillo Jorge",
+    "code": "202311375",
+    "username": "fabrizio.castillo"
+  },
+  "account_public": {
+    "username": "fabrizio.castillo",
+    "display": "Fabrizio Castillo Jorge",
+    "role": "operator",
+    "admin": false,
+    "active": true,
+    "must_change": true
+  },
+  "creation_event": {
+    "actor": "jesus.cordova",
+    "action": "CREAR_USUARIO",
+    "target": "fabrizio.castillo",
+    "occurred_utc": "2026-11-10T05:34:32.899549+00:00"
+  },
+  "initial_password_entered_by_user": true,
+  "initial_password_known_by_agent": false,
+  "personal_first_login_completed": false,
+  "private_identity_backup": {
+    "package": "exportaciones\\identidades_privadas\\auth_20261110T151544Z_46ec9651a09c",
+    "status": "RESTAURACION_VERIFICADA",
+    "tables": 7,
+    "users": 5,
+    "restored_and_compared": true,
+    "temporary_destinations_removed": true,
+    "source_unchanged": true,
+    "prohibited_operations_rejected": 4,
+    "encryption": "AES-256-GCM; clave Windows DPAPI",
+    "private_payload_or_key_in_public_evidence": false
+  },
+  "application_ready": true,
+  "shared_accounts_remain_disabled": true
+}

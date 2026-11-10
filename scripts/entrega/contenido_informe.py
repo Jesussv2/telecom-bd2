@@ -2,12 +2,14 @@
 
 import json
 import re
+from pathlib import Path
 
 from docx.shared import Pt
 
 
 def write(g):
     D, doc = g["D"], g["doc"]
+    team = json.loads(Path(__file__).with_name("equipo.json").read_text(encoding="utf-8"))
     p, heading, page, table, image, shot = (
         g[n] for n in ("p", "heading", "page", "table", "image", "shot")
     )
@@ -31,16 +33,13 @@ def write(g):
     p("")
     table(
         ["Integrante", "Código"],
-        [
-            ["Jesús Cordova Cornejo", "202212095"],
-            ["Segundo integrante pendiente de confirmar", "Pendiente"],
-        ],
+        [[member["name"], member["code"]] for member in team["members"]],
         [12, 5.2],
         10,
     )
     p("Docente pendiente de confirmar")
     p("Sección pendiente de confirmar")
-    p("Lima, 9 de noviembre de 2026")
+    p("Lima, " + team["updated_local_date"])
     p(
         "Empresa ficticia y datos sintéticos. Completar los datos académicos pendientes con información real antes de presentar."
     )
@@ -114,7 +113,7 @@ def write(g):
         [4.0, 8.2, 5.0],
     )
     p(
-        "El mínimo de 30 se cumple con 60 registros por cada entidad de negocio. Los objetos auxiliares no se rellenan artificialmente: el catálogo tiene 1893 códigos, la clasificación vigente tiene 60 estaciones y los historiales contienen los eventos que realmente se generaron. El esquema de identidades tiene cuatro cuentas, no treinta personas inventadas. Esta distinción se explica al docente junto con la función de cada objeto."
+        "El mínimo de 30 se cumple con 60 registros por cada entidad de negocio. Los objetos auxiliares no se rellenan artificialmente: el catálogo tiene 1893 códigos, la clasificación vigente tiene 60 estaciones y los historiales contienen los eventos que realmente se generaron. El esquema de identidades tiene cinco cuentas, no treinta personas inventadas. Esta distinción se explica al docente junto con la función de cada objeto."
     )
     p(
         "Las ponderaciones del enunciado suman 20 puntos, pero el informe no asigna una calificación. La evaluación, el seguimiento y la participación corresponden al equipo y al docente."
@@ -422,7 +421,7 @@ def write(g):
         "Las contraseñas nuevas usan scrypt con N=16384, r=8, p=5, dklen=64 y sal aleatoria individual. Los metadatos permiten verificar perfiles anteriores y actualizar al autenticar. Las sesiones se conservan en Oracle, usan un hash del token y pueden revocarse al cambiar contraseña, deshabilitar una cuenta o cambiar su rol. Los intentos de acceso se limitan con estado persistente por cuenta y origen."
     )
     p(
-        "Existen cuatro cuentas en el corte: operador y consulta compartidas, la cuenta individual de Jesús pendiente de su cambio personal inicial, y una cuenta ficticia marcada DEMO. La infraestructura permite atribución por persona; H08 sigue pendiente mientras el titular no cambie su clave y se retire el uso cotidiano de las cuentas compartidas. El equipo académico sigue teniendo un solo integrante confirmado."
+        "El corte del 9 de noviembre tenía cuatro cuentas. El día 10, Jesús completó su cambio y se desactivaron operador y consulta (401, sin sesiones). Se creó fabrizio.castillo para Fabrizio Castillo Jorge (202311375), operador sin administración, con cambio inicial pendiente. La cuenta DEMO es ficticia; no identifica a un integrante."
     )
 
     page("Seguridad y concurrencia")
@@ -552,7 +551,7 @@ def write(g):
         8.8,
     )
     p(
-        "Los conteos de regresión no se suman como casos únicos: pertenecen a cohortes y versiones de la suite distintas. El ensayo crea, modifica y elimina registros solo en la copia; comprueba el historial después de la baja y el rechazo de escrituras del lector. El navegador no registró errores de página en los recorridos aprobados. La comprobación auditiva con un lector de pantalla permanece pendiente en H13."
+        "Los conteos de regresión no se suman como casos únicos: corresponden a cohortes distintas. El ensayo realiza CRUD solo en la copia y no registró errores de página. H13 se cerró el 10 de noviembre con tres recorridos de Narrador confirmados auditivamente por Jesús: ficha, errores obligatorios y selección de línea; el agente contrastó etiquetas, asociaciones y foco. No se grabó audio ni se acredita certificación WCAG. Evidencia: 06_Evidencias/cierre_h08_h13/h13.json."
     )
 
     page("Resultados de rendimiento")
@@ -656,12 +655,8 @@ def write(g):
         ["Pendiente real", "Condición para cerrarlo"],
         [
             [
-                "Cuenta personal H08",
-                "El titular cambia su contraseña inicial; se deja de usar cuentas compartidas cotidianamente.",
-            ],
-            [
-                "Ayudas técnicas H13",
-                "Prueba auditiva con lector de pantalla, además de los análisis automáticos.",
+                "Primer ingreso de Fabrizio",
+                "Fabrizio cambia su contraseña inicial en privado y comprueba el ingreso con su cuenta individual.",
             ],
             [
                 "Segundo equipo H15",
@@ -672,8 +667,8 @@ def write(g):
                 "Trasladar físicamente respaldo y clave a medios separados y protegidos.",
             ],
             [
-                "Identificación y seguimiento",
-                "Completar datos reales de portada y registro de clases; no inventar aportes o asistencia.",
+                "Docente sección y seguimiento",
+                "Completar docente y sección y registrar las clases reales; no inventar aportes o asistencia.",
             ],
             [
                 "Sustentación",

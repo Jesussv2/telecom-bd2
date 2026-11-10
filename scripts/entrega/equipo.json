@@ -1,0 +1,11 @@
+{
+  "edition": "20261110",
+  "updated_local_date": "10 de noviembre de 2026",
+  "members": [
+    {"name": "Jesús Cordova Cornejo", "code": "202212095", "username": "jesus.cordova"},
+    {"name": "Fabrizio Castillo Jorge", "code": "202311375", "username": "fabrizio.castillo"}
+  ],
+  "pending": ["docente", "sección"],
+  "fabrizio_account": {"created": true, "role": "operator", "admin": false, "must_change": true},
+  "h08_h13_evidence": "evidencias/cierre_h08_h13"
+}

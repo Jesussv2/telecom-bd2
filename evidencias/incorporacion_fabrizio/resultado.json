@@ -1,0 +1,32 @@
+{
+  "status": "VERIFICADO",
+  "created_utc": "2026-11-10T15:27:41.014670+00:00",
+  "archive": "output\\Entrega_BD2_Telecom_20261110.zip",
+  "sha256": "0558c50b7d098fa35cd7c31c3318758de5df88ea7a8cb4bd6f149f2fe72fa72c",
+  "files_checked": 545,
+  "source_files_checked": 300,
+  "report_pages": 39,
+  "slides": 16,
+  "members": [
+    {
+      "name": "Jesús Cordova Cornejo",
+      "code": "202212095",
+      "username": "jesus.cordova"
+    },
+    {
+      "name": "Fabrizio Castillo Jorge",
+      "code": "202311375",
+      "username": "fabrizio.castillo"
+    }
+  ],
+  "cover_pending": [
+    "docente",
+    "sección"
+  ],
+  "requirements_resolve": 17,
+  "fabrizio_account_created": true,
+  "fabrizio_initial_change_pending": true,
+  "identity_backup_restored_with_five_accounts": true,
+  "previous_edition_preserved": true,
+  "private_material_matches": 0
+}

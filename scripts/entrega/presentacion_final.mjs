@@ -3,8 +3,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const out=path.resolve(process.env.TELECOM_DELIVERY_DIR||path.join(root,'output/entrega_20261109'));
-const tmp=path.join(root,'tmp/entrega_final/slides');
+const team=JSON.parse(await fs.readFile(path.join(root,'scripts/entrega/equipo.json'),'utf8'));
+const out=path.resolve(process.env.TELECOM_DELIVERY_DIR||path.join(root,`output/entrega_${team.edition}`));
+const tmp=path.join(root,`tmp/entrega_${team.edition}/slides`);
 const modules=process.env.RUNTIME_NODE_MODULES;
 const skill=process.env.TELECOM_PRESENTATION_SKILL;
 const python=process.env.RUNTIME_PYTHON;
@@ -49,11 +50,12 @@ function table(s,values,cols,y=190,height=405,size=23){
 }
 
 let s=slide('Plataforma de operaciones\nde telecomunicaciones',
-  'Universidad Ricardo Palma. Base de Datos II 2026-2. Tema e. Integrante confirmado: Jesús Cordova Cornejo 202212095. Segundo integrante y código, docente y sección pendientes de confirmar; no usar la cuenta Lucía DEMO como identificación del equipo.');
+  'Universidad Ricardo Palma. Base de Datos II 2026-2. Tema e. Integrantes confirmados: Jesús Cordova Cornejo 202212095 y Fabrizio Castillo Jorge 202311375. Docente y sección pendientes. Lucía DEMO no es una integrante. Actualización del 10 de noviembre de 2026.');
 text(s,'Oracle y MongoDB',70,288,1070,70,46,false,teal);
-text(s,'Jesús Cordova Cornejo\n202212095',72,420,1050,96,31);
+text(s,team.members[0].name+'\n'+team.members[0].code,72,420,530,96,29);
+text(s,team.members[1].name+'\n'+team.members[1].code,650,420,555,96,29);
 text(s,'Universidad Ricardo Palma · Base de Datos II · 2026-2',72,584,1110,40,24,false,gray);
-text(s,'Segundo integrante, docente y sección pendientes de confirmar',72,634,1110,32,20,false,gray);
+text(s,'Docente y sección pendientes de confirmar · Actualización del 10 de noviembre',72,634,1110,32,20,false,gray);
 
 s=slide('Contexto del servicio móvil en Perú',
   'Fuente: OSIPTEL, 27 de febrero de 2026. Cifras del cierre de 2025, no del prototipo ni del total actual. https://www.osiptel.gob.pe/portal-del-usuario/noticias/osiptel-cu%C3%A1ntas-l%C3%ADneas-m%C3%B3viles-hay-en-per%C3%BA-al-cierre-de-2025/ . Checa tu señal, https://checatusenal.osiptel.gob.pe/ , muestra cobertura declarada y distingue cobertura de desempeño.');
@@ -107,7 +109,7 @@ text(s,'Identificación y estado\nContacto agrupado\nReferencias legibles\nError
 await image(s,'04-ficha-cliente-detalle.png',460,165,750,480);
 
 s=slide('Seguridad e identidades',
-  'Fuente: oracle/10_identidades.sql, web_api/identity.py, SEGURIDAD_DE_ACCESO.md y prueba privada de recuperación. Hay cuatro cuentas; el cambio personal inicial y el retiro de cuentas compartidas siguen pendientes. Usuarios web y roles técnicos de bases son niveles distintos. El esquema de identidad permanece separado.');
+  'Fuente: oracle/10_identidades.sql, web_api/identity.py, SEGURIDAD_DE_ACCESO.md y evidencias/incorporacion_fabrizio. Hay cinco cuentas: Jesús, Fabrizio, una DEMO y dos compartidas desactivadas. Jesús completó su cambio personal; Fabrizio debe completar el suyo. Usuarios web y roles técnicos de bases son niveles distintos. El esquema de identidad permanece separado.');
 table(s,[['Capa','Operador','Consulta'],['Interfaz y API','CRUD autorizado','Lectura; escritura 403'],['Negocio en las bases','Cambios según objeto','Solo lectura'],['Auditoría','Agregar y consultar','Consultar']], [300,420,420],190,300,26);
 text(s,'Sesiones en Oracle, scrypt y revocación persistente',80,535,1120,50,30,true,teal);
 text(s,'Credenciales de las bases fuera del navegador y de la entrega',80,604,1110,45,25,false,gray);
@@ -142,8 +144,8 @@ const b1=node(s,'Corte estable',70,190,240,95),b2=node(s,'Dumps nativos',370,190
 lines(s,['900 registros de negocio más catálogos y auditoría','Igualdad de contenido, índices, reglas y validadores','Identidades y configuración solo en el respaldo cifrado','Sesiones anteriores invalidadas únicamente en la copia'],80,360,1120,29,70);
 
 s=slide('Pendientes antes de presentar',
-  'Fuente: PLAN_CORRECCIONES.md, H08 H13 H15 y datos académicos proporcionados. El segundo integrante no está confirmado. Lucía DEMO no es una integrante. La copia externa y su clave requieren medios separados. El ensayo automatizado no se presenta como exposición real ni seguimiento en clase.');
-lines(s,['Cambio personal de clave y uso de cuentas individuales','Comprobación auditiva con lector de pantalla','Instalación y recuperación en un segundo equipo','Copia externa con la clave guardada por separado','Datos de portada y registro real de seguimiento'],75,175,1130,29,86);
+  'Fuente: PLAN_CORRECCIONES.md y evidencias/cierre_h08_h13. H08 se cerró para Jesús y H13 mediante tres recorridos con Narrador confirmados auditivamente por el titular, sin certificación WCAG. Fabrizio Castillo Jorge 202311375 está confirmado y tiene cuenta de operador sin administración, con cambio inicial todavía pendiente. H15 y las actividades académicas siguen pendientes.');
+lines(s,['Primer ingreso de Fabrizio y cambio de clave inicial','Instalación y recuperación en un segundo equipo','Copia externa con la clave guardada por separado','Confirmar docente y sección','Ensayo oral y registro real de seguimiento'],75,175,1130,29,86);
 
 s=slide('Demostración de 12 a 15 minutos',
   'Guion propuesto, sujeto al tiempo que indique el docente. Completar el acceso personal en privado antes de proyectar. Usar una copia de ensayo; no revelar contraseñas ni claves. Mostrar el certificado de recuperación en lugar de repetir una importación larga, salvo solicitud del docente. Acordar el reparto entre integrantes sin inventar aportes.');
@@ -154,10 +156,10 @@ for(const [i,sl] of pres.slides.items.entries()){
   const png=await pres.export({slide:sl,format:'png',scale:1});
   await fs.writeFile(path.join(tmp,`slide-${String(i+1).padStart(2,'0')}.png`),new Uint8Array(await png.arrayBuffer()));
 }
-const candidate=path.join(tmp,'candidate_v2.pptx');
+const candidate=path.join(tmp,'candidate.pptx');
 await(await PresentationFile.exportPptx(pres)).save(candidate);
 const {finalizePresentation}=await import(pathToFileURL(path.join(skill,'container_tools/artifact_tool_utils.mjs')).href);
-const finalPath=path.join(out,'Presentacion_Telecom_20261109_v2.pptx');
+const finalPath=path.join(out,`Presentacion_Telecom_${team.edition}_v2.pptx`);
 const result=await finalizePresentation({workspaceDir:root,candidatePath:candidate,finalPath,
   pythonExecutable:python,integrityValidatorPath:path.join(skill,'container_tools/inspect_presentation_package_integrity.py'),
   layoutValidatorPath:path.join(skill,'container_tools/inspect_presentation_layout_geometry.py'),
