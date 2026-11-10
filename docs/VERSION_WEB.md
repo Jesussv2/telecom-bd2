@@ -4,7 +4,7 @@ Las referencias indicadas como «archivo local» son evidencias de ese equipo y 
 
 Estado vigente al 9 de noviembre de 2026: 900 registros de negocio, identidad y sesiones persistentes, reconciliación, supervisión y rendimiento medido. La entrega y las verificaciones vigentes están en `ENTREGA_ACADEMICA.md`; los resultados iniciales inferiores mantienen su alcance histórico.
 
-La pasada de mejoras con Impeccable unifica contraste y tipografía, completa el menú móvil, incorpora fichas operativas en pantallas pequeñas y centraliza los tokens de diseño. Ver `MEJORAS_INTERFAZ.md` y `DESIGN.md` para el resultado, los componentes y los límites de la verificación.
+La pasada de mejoras con Impeccable unifica contraste y tipografía, completa el menú móvil, incorpora fichas operativas en pantallas pequeñas y centraliza los tokens de diseño. Ver `DESIGN.md` para el resultado, los componentes y los límites de la verificación.
 
 Actualización del 4 de noviembre: la versión 2 incorpora cuentas individuales, administración de accesos, sesiones persistentes Oracle, revisión y reparación auditada de referencias y mediciones de rendimiento visibles en la web. La cuenta personal inicial es `jesus.cordova`; consultar `OPERACION_WEB.md` y `Ver-Accesos-Web.cmd` para el primer ingreso.
 

@@ -144,7 +144,7 @@ const b1=node(s,'Corte estable',70,190,240,95),b2=node(s,'Dumps nativos',370,190
 lines(s,['900 registros de negocio más catálogos y auditoría','Igualdad de contenido, índices, reglas y validadores','Identidades y configuración solo en el respaldo cifrado','Sesiones anteriores invalidadas únicamente en la copia'],80,360,1120,29,70);
 
 s=slide('Pendientes antes de presentar',
-  'Fuente: PLAN_CORRECCIONES.md y evidencias/cierre_h08_h13. H08 se cerró para Jesús y H13 mediante tres recorridos con Narrador confirmados auditivamente por el titular, sin certificación WCAG. Fabrizio Castillo Jorge 202311375 está confirmado y tiene cuenta de operador sin administración, con cambio inicial todavía pendiente. H15 y las actividades académicas siguen pendientes.');
+  'Fuente: evidencias/cierre_h08_h13. H08 se cerró para Jesús y H13 mediante tres recorridos con Narrador confirmados auditivamente por el titular, sin certificación WCAG. Fabrizio Castillo Jorge 202311375 está confirmado y tiene cuenta de operador sin administración, con cambio inicial todavía pendiente. H15 y las actividades académicas siguen pendientes.');
 lines(s,['Primer ingreso de Fabrizio y cambio de clave inicial','Instalación y recuperación en un segundo equipo','Copia externa con la clave guardada por separado','Confirmar docente y sección','Ensayo oral y registro real de seguimiento'],75,175,1130,29,86);
 
 s=slide('Demostración de 12 a 15 minutos',

@@ -45,4 +45,4 @@ Las correcciones de formularios y consultas de la fase 4 conservan este sistema 
 
 Comparar escritorio y móvil con contenido real. Medir el contraste desde colores calculados, comprobar foco y teclado y distinguir el desplazamiento de una tabla del desbordamiento de la página. Las pruebas emuladas no sustituyen un dispositivo físico o una auditoría completa con lector de pantalla.
 
-Las evidencias de esta mejora están en `evidencias/mejoras_impeccable/`. La revisión anterior en [`docs/REVISION_INTERFAZ_IMPECCABLE.md`](docs/REVISION_INTERFAZ_IMPECCABLE.md) se conserva como corte previo; no describe el estado posterior como si siguiera sin corregir.
+Las evidencias de esta mejora están en `evidencias/mejoras_impeccable/`.
