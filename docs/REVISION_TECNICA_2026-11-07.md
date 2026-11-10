@@ -1,5 +1,7 @@
 # Revisión integral de Telecom
 
+Las referencias indicadas como «archivo local» son evidencias de ese equipo y no se distribuyen en GitHub.
+
 Fecha de revisión: 7 de noviembre de 2026 · Entorno local Windows · Proyecto de Base de Datos II.
 
 ## Dictamen
@@ -38,7 +40,7 @@ Cada hallazgo distingue evidencia, consecuencia, corrección propuesta y criteri
 
 ### H01 · P1 · Editar un documento elimina campos adicionales válidos
 
-**Área:** Integridad. **Ubicación:** [web_api/changes.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web_api/changes.py:161>).
+**Área:** Integridad. **Ubicación:** [web_api/changes.py](../web_api/changes.py#L161).
 
 **Evidencia:** En un consumo temporal se agregó external_metadata, permitido por el esquema MongoDB. Al editar únicamente cantidad mediante el servicio web, external_metadata desapareció. La auditoría conserva el valor anterior, pero el documento operativo lo pierde. Reproducción: reglas.json.
 
@@ -53,7 +55,7 @@ La semántica de reemplazo completo está documentada por [MongoDB](https://www.
 
 ### H02 · P1 · El ciclo de contrato y línea permite estados contradictorios
 
-**Área:** Negocio. **Ubicación:** [app/service.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/app/service.py:160>).
+**Área:** Negocio. **Ubicación:** [app/service.py](../app/service.py#L160).
 
 **Evidencia:** Con un contrato y una línea temporales, cancelar el contrato dejó la línea ACTIVA. Después de reactivar el contrato, eliminar su única línea dejó el contrato ACTIVO sin línea. El código exige línea para activar un contrato, pero no protege la condición al borrar la línea. Reproducción: reglas.json. Los datos de muestra actuales no contienen estos casos.
 
@@ -66,7 +68,7 @@ La semántica de reemplazo completo está documentada por [MongoDB](https://www.
 
 ### H03 · P1 · El respaldo certificado no recupera la versión actual completa
 
-**Área:** Recuperación. **Ubicación:** [scripts/respaldos.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/scripts/respaldos.py:200>).
+**Área:** Recuperación. **Ubicación:** [scripts/respaldos.py](../scripts/respaldos.py#L200).
 
 **Evidencia:** El último respaldo certificado es del 4 de noviembre: 270 filas Oracle y 180 documentos MongoDB de negocio, frente a 900 registros actuales. Sus hashes siguen siendo válidos. El exportador fija TELECOM_OWNER y excluye TELECOM_AUTH_OWNER, donde residen cuentas, sesiones y eventos de seguridad.
 
@@ -79,7 +81,7 @@ La semántica de reemplazo completo está documentada por [MongoDB](https://www.
 
 ### H04 · P1 · El paquete académico y el informe describen otra versión
 
-**Área:** Entrega. **Ubicación:** [ENTREGA_ACADEMICA.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/ENTREGA_ACADEMICA.md:1>).
+**Área:** Entrega. **Ubicación:** [ENTREGA_ACADEMICA.md](ENTREGA_ACADEMICA.md#L1).
 
 **Evidencia:** En las carpetas de código comparadas, la copia de entrega tiene 17 archivos diferentes y carece de 35 archivos actuales. El informe de 33 páginas todavía habla de 450 registros, sesiones en memoria y reconciliación pendiente. Faltan el segundo integrante, su código, docente y sección.
 
@@ -92,7 +94,7 @@ La semántica de reemplazo completo está documentada por [MongoDB](https://www.
 
 ### H05 · P1 · La verificación completa está en rojo y depende de la muestra viva
 
-**Área:** Pruebas. **Ubicación:** [tests_web/test_reports.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/tests_web/test_reports.py:69>).
+**Área:** Pruebas. **Ubicación:** [tests_web/test_reports.py](../tests_web/test_reports.py#L69).
 
 **Evidencia:** Ejecución actual: 48/53 pruebas web aprobadas y 10/11 de escritorio. Fallan cinco aserciones web y una de escritorio por supuestos del conjunto de 30 registros y de solo dos páginas. La suite crea y limpia filas en las bases de demostración; quedan eventos de auditoría de las pruebas.
 
@@ -105,7 +107,7 @@ La semántica de reemplazo completo está documentada por [MongoDB](https://www.
 
 ### H06 · P1 · El escritorio escribe en las mismas bases sin las garantías web
 
-**Área:** Auditoría. **Ubicación:** [app/service.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/app/service.py:191>).
+**Área:** Auditoría. **Ubicación:** [app/service.py](../app/service.py#L191).
 
 **Evidencia:** Service.save y Service.delete realizan escrituras directas sin auditoría web, identidad personal ni precondición de versión. La web protege sus propias escrituras; los 13 archivos originales de escritorio siguen intactos. test_external_desktop_style_writes_invalidate_web_version verifica que una escritura externa invalida la versión web, pero no impide que el escritorio sobrescriba un cambio web.
 
@@ -118,7 +120,7 @@ La semántica de reemplazo completo está documentada por [MongoDB](https://www.
 
 ### H13 · P1 · El nombre accesible no coincide con el texto visible de varios controles
 
-**Área:** Accesibilidad. **Ubicación:** [web/src/Sidebar.tsx](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web/src/Sidebar.tsx:27>).
+**Área:** Accesibilidad. **Ubicación:** [web/src/Sidebar.tsx](../web/src/Sidebar.tsx#L27).
 
 **Evidencia:** axe-core 4.14 detectó label-content-name-mismatch en el botón de cuenta: se ve Operador y su nombre accesible es Mi cuenta. También marcó tres botones de inventario del dashboard con texto y orden distintos. Se revisaron ocho estados; los resultados incomplete se mantienen como pendientes, no como infracciones confirmadas.
 
@@ -133,7 +135,7 @@ Criterio aplicable: [W3C, WCAG 2.5.3 Label in Name, nivel A](https://www.w3.org/
 
 ### H07 · P2 · El límite de intentos puede reiniciarse y falta registrar los fallos
 
-**Área:** Seguridad. **Ubicación:** [web_api/identity.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web_api/identity.py:96>).
+**Área:** Seguridad. **Ubicación:** [web_api/identity.py](../web_api/identity.py#L96).
 
 **Evidencia:** El contador se identifica solo por host y cualquier acceso correcto lo elimina. En SQLite aislado se realizaron 12 accesos fallidos intercalados con accesos válidos de otra cuenta desde el mismo host: todos devolvieron 401, ninguno 429. Los fallos no generaron auth_events. En loopback todos los usuarios comparten además la misma IP.
 
@@ -148,7 +150,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H08 · P2 · La identidad personal existe, pero su adopción está pendiente
 
-**Área:** Seguridad. **Ubicación:** [OPERACION_WEB.md](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/OPERACION_WEB.md:5>).
+**Área:** Seguridad. **Ubicación:** [OPERACION_WEB.md](OPERACION_WEB.md#L5).
 
 **Evidencia:** Oracle contiene tres cuentas activas: operador, consulta y jesus.cordova. La cuenta personal todavía tiene must_change=true; las cuentas compartidas siguen habilitadas. No se cambió ninguna contraseña ni se desactivó una cuenta durante la revisión.
 
@@ -161,7 +163,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H09 · P2 · El selector de contratos oculta resultados válidos
 
-**Área:** UX. **Ubicación:** [web/src/ReferenceSelect.tsx](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web/src/ReferenceSelect.tsx:26>).
+**Área:** UX. **Ubicación:** [web/src/ReferenceSelect.tsx](../web/src/ReferenceSelect.tsx#L26).
 
 **Evidencia:** En Nuevo pago, buscar María devuelve cuatro contratos desde /api/choices/CONTRATO. La interfaz muestra No encontramos coincidencias porque vuelve a filtrar solo por código e ID, que no contienen el nombre del cliente. Confirmado en Chrome y en interfaz.json.
 
@@ -174,7 +176,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H10 · P2 · Las fichas pierden las etiquetas de los registros relacionados
 
-**Área:** UX. **Ubicación:** [web/src/App.tsx](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web/src/App.tsx:35>).
+**Área:** UX. **Ubicación:** [web/src/App.tsx](../web/src/App.tsx#L35).
 
 **Evidencia:** La ficha de contrato muestra Cliente: 1 y Plan: 1. El listado dispone de references para resolver nombres, pero RecordDetails no recibe ni consulta ese mapa. Captura ficha-contrato.png.
 
@@ -187,7 +189,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H11 · P2 · Los campos anidados no reciben la misma validación y asociación de errores
 
-**Área:** Formularios. **Ubicación:** [web/src/forms.tsx](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web/src/forms.tsx:41>).
+**Área:** Formularios. **Ubicación:** [web/src/forms.tsx](../web/src/forms.tsx#L41).
 
 **Evidencia:** ArrayEditor no recibe los IDs, aria-describedby ni los errores construidos por Fields. Se observaron cuatro label[for] sin destino en el formulario de incidencias. Los campos internos tienen required, pero el formulario usa noValidate y la función validate no recorre los objetos de los arrays.
 
@@ -200,7 +202,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H12 · P2 · Las descargas manejan de forma distinta una sesión vencida
 
-**Área:** UX. **Ubicación:** [web/src/Reports.tsx](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web/src/Reports.tsx:23>).
+**Área:** UX. **Ubicación:** [web/src/Reports.tsx](../web/src/Reports.tsx#L23).
 
 **Evidencia:** Al simular una respuesta 401 únicamente para Descargar CSV, la página permanece en reportes y ofrece Reintentar. La descarga usa fetch directo; api.ts sí emite telecom:expired para los demás endpoints. Reproducción aislada del navegador: interfaz.json.
 
@@ -213,7 +215,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H14 · P2 · El esquema admite Decimal128, pero la API no lo serializa
 
-**Área:** Integridad. **Ubicación:** [web_api/changes.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web_api/changes.py:46>).
+**Área:** Integridad. **Ubicación:** [web_api/changes.py](../web_api/changes.py#L46).
 
 **Evidencia:** El validador de consumo permite BSON decimal. Con un documento sintético en memoria que usa Decimal128('1.25'), version lanza TypeError y jsonable_encoder(safe(...)) lanza ValueError. No se insertó este caso en la base operativa. Evidencia: bson_decimal.json.
 
@@ -226,7 +228,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H15 · P2 · La instalación depende de un entorno externo ya preparado
 
-**Área:** Operación. **Ubicación:** [scripts/Entorno.ps1](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/scripts/Entorno.ps1:3>).
+**Área:** Operación. **Ubicación:** [scripts/Entorno.ps1](../scripts/Entorno.ps1#L3).
 
 **Evidencia:** Los lanzadores requieren BD2-Tools, credentials.xml y entornos virtuales fuera del proyecto. Iniciar-Entorno usa una ruta concreta de MongoDB 8.3; la exportación PDF usa fuentes C:/Windows/Fonts. Hay documentación de la instalación existente, pero no se acreditó una reconstrucción desde cero en otro equipo.
 
@@ -239,7 +241,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H16 · P2 · Faltan señales de disponibilidad y recuperación del proceso
 
-**Área:** Operación. **Ubicación:** [web_api/server.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web_api/server.py:306>).
+**Área:** Operación. **Ubicación:** [web_api/server.py](../web_api/server.py#L306).
 
 **Evidencia:** /api/health devuelve siempre running sin consultar motores ni identidades; Abrir-Web interpreta ese resultado como aplicación lista. El trabajo periódico descarta excepciones externas con except Exception: pass. Los lanzadores abren un proceso oculto, sin supervisor de reinicio. auth_runs y auth_events crecen sin política de depuración en el código revisado.
 
@@ -252,7 +254,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H17 · P2 · La medición existente no acredita la carga de trabajo completa
 
-**Área:** Rendimiento. **Ubicación:** [scripts/medir_rendimiento.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/scripts/medir_rendimiento.py:25>).
+**Área:** Rendimiento. **Ubicación:** [scripts/medir_rendimiento.py](../scripts/medir_rendimiento.py#L25).
 
 **Evidencia:** La medición del 4 de noviembre cubre dos consultas, 1/5/10 usuarios, con ráfagas de segundos. Los 10 000 registros se probaron con TestClient en proceso, no con HTTP real. No hay evidencia equivalente para escrituras, reportes, búsquedas de referencias o carga sostenida. Store.db serializa accesos con RLock y las escrituras usan una fila mutex global.
 
@@ -265,7 +267,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H18 · P2 · La estructura dificulta cambios y revisiones seguras
 
-**Área:** Mantenimiento. **Ubicación:** [web_api/server.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web_api/server.py:43>).
+**Área:** Mantenimiento. **Ubicación:** [web_api/server.py](../web_api/server.py#L43).
 
 **Evidencia:** server.py reúne servicio, consultas, modelos de entrada, identidad, middleware y rutas. App.tsx conserva listado, ficha, eliminación y estructura global. Muchos bloques completos están comprimidos en una sola línea; index.css mantiene reglas antiguas de sidebar además de las actuales. TypeScript strict está activado, pero package.json no define lint ni test.
 
@@ -278,7 +280,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H19 · P2 · Esta copia de trabajo no tiene historial Git
 
-**Área:** Mantenimiento. **Ubicación:** [.gitignore](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/.gitignore:1>).
+**Área:** Mantenimiento. **Ubicación:** [.gitignore](../.gitignore#L1).
 
 **Evidencia:** git status en la raíz devuelve que no es un repositorio; no existe .git en esta copia, aunque sí .gitignore. Las carpetas de copia y los hashes son útiles, pero no registran una secuencia de cambios de código. No se infiere si existen copias o repositorios en otros lugares.
 
@@ -291,7 +293,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H20 · P2 · La confirmación de eliminación promete una conservación más amplia que la real
 
-**Área:** UX. **Ubicación:** [web/src/App.tsx](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web/src/App.tsx:80>).
+**Área:** UX. **Ubicación:** [web/src/App.tsx](../web/src/App.tsx#L80).
 
 **Evidencia:** El modal dice que si hay historial asociado el sistema conservará el registro. La implementación bloquea dependencias concretas, pero permite borrar un registro que ya tiene eventos de auditoría; su historial de cambios permanece. La suite lo comprueba expresamente.
 
@@ -304,7 +306,7 @@ La recomendación de limitar intentos asociados a la cuenta se apoya en [OWASP A
 
 ### H21 · P2 · El coste del hash de contraseñas necesita actualización y versionado
 
-**Área:** Seguridad. **Ubicación:** [web_api/identity.py](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/web_api/identity.py:30>).
+**Área:** Seguridad. **Ubicación:** [web_api/identity.py](../web_api/identity.py#L30).
 
 **Evidencia:** digest usa scrypt N=16384, r=8, p=1. OWASP publica como alternativa con N=16384 y r=8 un p=5. auth_users almacena sal y hash, pero no un identificador del algoritmo ni sus parámetros por usuario.
 
@@ -371,21 +373,21 @@ Las pruebas de autenticación abusiva usaron SQLite aislado. La incompatibilidad
 No se modificó el código fuente de la aplicación para corregir hallazgos. Se reconstruyeron los archivos compilados del frontend y se añadieron los instrumentos, evidencias y este informe de revisión. La cuenta personal no se activó mediante un cambio de contraseña ni se deshabilitaron cuentas compartidas.
 
 ## Evidencia reproducible
-- Registro estructurado de los 21 hallazgos: [hallazgos.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/hallazgos.json>).
-- Ejecución de 53 pruebas web y los cinco fallos: [pruebas_web.log](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/pruebas_web.log>).
-- Ejecución de 11 pruebas de escritorio y el fallo de paginación: [pruebas_escritorio.log](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/pruebas_escritorio.log>).
-- Conteos, consistencia, usuarios, hashes, respaldo, divergencia de entrega y prueba de límite de acceso: [datos_revision.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/datos_revision.json>).
-- Reproducciones de contrato/línea y pérdida de campo adicional: [reglas.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/reglas.json>).
-- Incompatibilidad de Decimal128 en memoria: [bson_decimal.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/bson_decimal.json>).
-- Recorridos y reproducciones de búsqueda, ficha y descarga: [interfaz.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/interfaz.json>).
-- Resultados completos de axe, incluidos los incompletos: [accesibilidad.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/accesibilidad.json>).
-- Detector de patrones de implementación: [detector.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/detector.json>).
-- Resultado de dependencias JavaScript en la fecha de revisión: [npm_audit.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/npm_audit.json>).
-- Conteos y comparación final de hashes de negocio: [cierre.json](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/cierre.json>).
-- Texto del informe académico inspeccionado: [informe_extraido.txt](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/informe_extraido.txt>).
-- Captura de búsqueda válida que muestra cero resultados: [busqueda-contrato-sin-resultados.png](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/busqueda-contrato-sin-resultados.png>).
-- Captura de ficha con referencias numéricas: [ficha-contrato.png](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/ficha-contrato.png>).
-- Reportes en escritorio: [reportes-escritorio.png](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/reportes-escritorio.png>).
-- Reportes en ancho móvil emulado: [reportes-movil.png](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/revision_20261107/reportes-movil.png>).
+- Registro estructurado de los 21 hallazgos: hallazgos.json (archivo local: `evidencias/revision_20261107/hallazgos.json`).
+- Ejecución de 53 pruebas web y los cinco fallos: pruebas_web.log (archivo local: `evidencias/revision_20261107/pruebas_web.log`).
+- Ejecución de 11 pruebas de escritorio y el fallo de paginación: pruebas_escritorio.log (archivo local: `evidencias/revision_20261107/pruebas_escritorio.log`).
+- Conteos, consistencia, usuarios, hashes, respaldo, divergencia de entrega y prueba de límite de acceso: datos_revision.json (archivo local: `evidencias/revision_20261107/datos_revision.json`).
+- Reproducciones de contrato/línea y pérdida de campo adicional: reglas.json (archivo local: `evidencias/revision_20261107/reglas.json`).
+- Incompatibilidad de Decimal128 en memoria: bson_decimal.json (archivo local: `evidencias/revision_20261107/bson_decimal.json`).
+- Recorridos y reproducciones de búsqueda, ficha y descarga: interfaz.json (archivo local: `evidencias/revision_20261107/interfaz.json`).
+- Resultados completos de axe, incluidos los incompletos: accesibilidad.json (archivo local: `evidencias/revision_20261107/accesibilidad.json`).
+- Detector de patrones de implementación: detector.json (archivo local: `evidencias/revision_20261107/detector.json`).
+- Resultado de dependencias JavaScript en la fecha de revisión: npm_audit.json (archivo local: `evidencias/revision_20261107/npm_audit.json`).
+- Conteos y comparación final de hashes de negocio: cierre.json (archivo local: `evidencias/revision_20261107/cierre.json`).
+- Texto del informe académico inspeccionado: informe_extraido.txt (archivo local: `evidencias/revision_20261107/informe_extraido.txt`).
+- Captura de búsqueda válida que muestra cero resultados: busqueda-contrato-sin-resultados.png (archivo local: `evidencias/revision_20261107/busqueda-contrato-sin-resultados.png`).
+- Captura de ficha con referencias numéricas: ficha-contrato.png (archivo local: `evidencias/revision_20261107/ficha-contrato.png`).
+- Reportes en escritorio: reportes-escritorio.png (archivo local: `evidencias/revision_20261107/reportes-escritorio.png`).
+- Reportes en ancho móvil emulado: reportes-movil.png (archivo local: `evidencias/revision_20261107/reportes-movil.png`).
 
-Enunciado de referencia: [DB2_proyecto_enunciado 26-2.pdf](<C:/Users/Jesus/Downloads/DB2_proyecto_enunciado 26-2.pdf>).
+Enunciado de referencia: `DB2_proyecto_enunciado 26-2.pdf` (documento académico proporcionado por el equipo; no incluido en GitHub).

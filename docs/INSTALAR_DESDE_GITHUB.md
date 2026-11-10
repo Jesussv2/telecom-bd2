@@ -10,7 +10,7 @@ Copiar la dirección HTTPS desde el botón Code del repositorio y clonar con Git
 
 ## Preparar las herramientas
 
-Instalar Git, Python 3.13, Node.js 22.14 o posterior con npm, Docker Desktop con WSL2/motor Linux y MongoDB Server. Iniciar Docker Desktop. La guía [INSTALACION_WINDOWS.md](../INSTALACION_WINDOWS.md) conserva los requisitos comprobados y límites.
+Instalar Git, Python 3.13, Node.js 22.14 o posterior con npm, Docker Desktop con WSL2/motor Linux y MongoDB Server. Iniciar Docker Desktop. La guía [INSTALACION_WINDOWS.md](INSTALACION_WINDOWS.md) conserva los requisitos comprobados y límites.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Comprobar
@@ -64,12 +64,12 @@ Comprobaciones realizadas en el equipo del proyecto: [restauración real y lectu
 
 ### Recuperación administrativa y otros cortes
 
-Una instalación nueva tiene 30 registros por entidad; GitHub no copia los 60 por entidad ni las cuentas del equipo de origen. Para recuperar la muestra vigente se requieren las exportaciones académicas Oracle/MongoDB, las herramientas Data Pump y MongoDB Database Tools, y el procedimiento de [respaldos](../RESPALDOS_Y_RESTAURACION.md).
+Una instalación nueva tiene 30 registros por entidad; GitHub no copia los 60 por entidad ni las cuentas del equipo de origen. Para recuperar la muestra vigente se requieren las exportaciones académicas Oracle/MongoDB, las herramientas Data Pump y MongoDB Database Tools, y el procedimiento de [respaldos](RESPALDOS_Y_RESTAURACION.md).
 
-Fuera del flujo de instalación nueva anterior, la recuperación administrativa debe hacerse primero en destinos separados y compararse; no importar encima de una base nueva o existente sin planear su activación. El respaldo operativo con identidades es privado, requiere su clave transferible separada y sigue [RECUPERACION_OPERATIVA.md](../RECUPERACION_OPERATIVA.md). Un `credentials.xml` cifrado para otro usuario/equipo Windows no sustituye ese procedimiento.
+Fuera del flujo de instalación nueva anterior, la recuperación administrativa debe hacerse primero en destinos separados y compararse; no importar encima de una base nueva o existente sin planear su activación. El respaldo operativo con identidades es privado, requiere su clave transferible separada y sigue [RECUPERACION_OPERATIVA.md](RECUPERACION_OPERATIVA.md). Un `credentials.xml` cifrado para otro usuario/equipo Windows no sustituye ese procedimiento.
 
 ## Registrar H15
 
 Guardar versiones y resultados reales: instalación, disponibilidad de los cinco accesos técnicos, ingreso personal con cambio de clave, CRUD aislado, reportes, auditoría, reinicio y restauración comparada. Ejecutar la batería local indicada en `INSTALACION_WINDOWS.md`. La fecha, el equipo y los fallos deben corresponder al ensayo que realmente se haga.
 
-El escritorio activo se prepara aparte siguiendo [COMPARACION_ESCRITORIO.md](../COMPARACION_ESCRITORIO.md). La referencia de sus trece archivos originales está disponible en `referencias/escritorio_original/`, sin depender de respaldos privados.
+El escritorio activo se prepara aparte siguiendo [COMPARACION_ESCRITORIO.md](COMPARACION_ESCRITORIO.md). La referencia de sus trece archivos originales está disponible en `referencias/escritorio_original/`, sin depender de respaldos privados.

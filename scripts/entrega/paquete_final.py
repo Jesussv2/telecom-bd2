@@ -21,31 +21,6 @@ TEAM = json.loads(Path(__file__).with_name("equipo.json").read_text(encoding="ut
 EDITION = TEAM["edition"]
 DOCUMENTS = OUT / ("entrega_" + EDITION)
 BUNDLE = OUT / ("paquete_academico_" + EDITION)
-CURRENT_GUIDES = {
-    "README.md",
-    "CONTRIBUTING.md",
-    "SECURITY.md",
-    "ENTREGA_ACADEMICA.md",
-    "GUION_SUSTENTACION.md",
-    "PLAN_CORRECCIONES.md",
-    "SEGURIDAD_DE_ACCESO.md",
-    "COMPARACION_ESCRITORIO.md",
-    "INSTALACION_WINDOWS.md",
-    "PRUEBAS_AISLADAS.md",
-    "INTEGRIDAD_DE_DATOS.md",
-    "NUMEROS_EXACTOS.md",
-    "OPERACION_WEB.md",
-    "OPERACION_Y_MANTENIMIENTO.md",
-    "RECUPERACION_OPERATIVA.md",
-    "RENDIMIENTO_OPERACION.md",
-    "RENDIMIENTO_PROTOCOLO.md",
-    "RENDIMIENTO_RESULTADOS.md",
-    "DATOS_PERU.md",
-    "RESPALDOS_Y_RESTAURACION.md",
-    "VERSION_WEB.md",
-    "DESIGN.md",
-    "CIERRE_H08_H13.md",
-}
 
 
 def sha(data):
@@ -287,8 +262,8 @@ def requirements(model):
             recovery,
         ],
         "R13": ["04_Aplicacion/web/src/App.tsx", rehearsal + "/04-ficha-cliente-detalle.png"],
-        "R14": ["07_Guias/GUION_SUSTENTACION.md"],
-        "R15": ["01_Informe_y_presentacion/" + deck, "07_Guias/GUION_SUSTENTACION.md"],
+        "R14": ["07_Guias/docs/GUION_SUSTENTACION.md"],
+        "R15": ["01_Informe_y_presentacion/" + deck, "07_Guias/docs/GUION_SUSTENTACION.md"],
         "R16": [report, "01_Informe_y_presentacion/Informe_implementacion.docx"],
         "R17": ["01_Informe_y_presentacion/" + deck],
     }
@@ -372,9 +347,6 @@ def main():
             "output",
             "tmp",
         ):
-            continue
-        if name.endswith(".md") and len(parts) == 1 and name not in CURRENT_GUIDES:
-            copy(ROOT / name, bundle / "07_Guias/Historial_documental" / name)
             continue
         copy(ROOT / name, source_base / name)
     for file in (ROOT / "web/dist").rglob("*"):
@@ -477,9 +449,12 @@ def main():
                 and file.name not in ("paquete.json",)
             ):
                 copy(file, bundle / "06_Evidencias" / evidence_folder / file.name)
-    for name in CURRENT_GUIDES:
-        copy(ROOT / name, bundle / "07_Guias" / name)
-    copy(ROOT / "ENTREGA_ACADEMICA.md", bundle / "LEEME.md")
+    # Mantener las rutas del repositorio para conservar los enlaces entre guías.
+    for name in tracked:
+        parts = Path(name).parts
+        if (len(parts) == 1 and name.endswith(".md")) or parts[0] == "docs":
+            copy(ROOT / name, bundle / "07_Guias" / name)
+    copy(ROOT / "docs/ENTREGA_ACADEMICA.md", bundle / "LEEME.md")
     copy(DOCUMENTS / "fuentes.json", bundle / "07_Guias/fuentes.json")
     matrix = requirements(model)
     (bundle / "07_Guias/MATRIZ_REQUISITOS.json").write_text(
@@ -511,10 +486,6 @@ def main():
             ]
         )
     (bundle / "07_Guias/MATRIZ_REQUISITOS.md").write_text("\n".join(paragraphs), encoding="utf-8")
-    (bundle / "07_Guias/Historial_documental/LEEME.md").write_text(
-        "# Documentación histórica\n\nEstos archivos describen etapas previas y conservan sus fechas y resultados. Para el estado actual usar LEEME.md, el informe y las guías vigentes del nivel superior. Sus conteos y pendientes iniciales no describen la entrega actual.\n",
-        encoding="utf-8",
-    )
     for row in matrix["requisitos"]:
         for rel in row["archivos"]:
             resolved = (bundle / rel).resolve()

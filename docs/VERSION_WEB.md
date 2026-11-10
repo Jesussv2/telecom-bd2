@@ -1,5 +1,7 @@
 # Telecom: versión web y comparación con escritorio
 
+Las referencias indicadas como «archivo local» son evidencias de ese equipo y no se distribuyen en GitHub.
+
 Estado vigente al 9 de noviembre de 2026: 900 registros de negocio, identidad y sesiones persistentes, reconciliación, supervisión y rendimiento medido. La versión activa de escritorio utiliza bases independientes y comparte servicios corregidos. La entrega y las verificaciones vigentes están en `ENTREGA_ACADEMICA.md`; los resultados iniciales inferiores mantienen su alcance histórico.
 
 La pasada de mejoras con Impeccable unifica contraste y tipografía, completa el menú móvil, incorpora fichas operativas en pantallas pequeñas y centraliza los tokens de diseño. Ver `MEJORAS_INTERFAZ.md` y `DESIGN.md` para el resultado, los componentes y los límites de la verificación.
@@ -96,4 +98,4 @@ Las huellas SHA256 anteriores a este trabajo están en `evidencias/desktop_antes
 
 Las capturas y el resultado del navegador están en `evidencias/web/`. La prueba `tests_web/browser.cjs` usa Playwright del runtime local de Codex y Chrome instalado; no añade dependencias al entorno de escritorio. Puede indicarse otra instalación de Playwright mediante `BD2_PLAYWRIGHT`.
 
-![Resumen de operaciones web](<C:/Users/Jesus/OneDrive/Desktop/BD2 - PROJECT/evidencias/web/02-resumen.png>)
+Resumen de operaciones web (archivo local: `evidencias/web/02-resumen.png`)

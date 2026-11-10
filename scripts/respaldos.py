@@ -607,7 +607,7 @@ for (const user of security.usuarios) {
 }
 '''.replace('__SECURITY__', json.dumps(permissions['mongo'], ensure_ascii=False, indent=2))
     (path / 'mongodb/seguridad_sin_claves.js').write_text(js, encoding='utf-8')
-    shutil.copyfile(ROOT / 'RESPALDOS_Y_RESTAURACION.md', path / 'LEEME.md')
+    shutil.copyfile(ROOT / 'docs/RESPALDOS_Y_RESTAURACION.md', path / 'LEEME.md')
     write_json(path / 'manifiesto.json', manifest)
     # Comprobación final: ninguna clave activa debe terminar en el paquete.
     secret_values = [value for key, value in os.environ.items() if 'PASSWORD' in key and len(value) >= 8]

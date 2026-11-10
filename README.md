@@ -33,13 +33,14 @@ La instalación completa y recuperación en una segunda computadora siguen pendi
 
 ## Documentación
 
-- [Instalación en Windows](INSTALACION_WINDOWS.md)
+- [Índice de todas las guías](docs/README.md)
+- [Instalación en Windows](docs/INSTALACION_WINDOWS.md)
 - [Instalación desde GitHub para Fabrizio](docs/INSTALAR_DESDE_GITHUB.md)
 - [Cómo publicar este proyecto en GitHub](docs/PUBLICAR_EN_GITHUB.md)
-- [Seguridad de acceso y cuentas](SEGURIDAD_DE_ACCESO.md)
-- [Comparación con el escritorio](COMPARACION_ESCRITORIO.md)
-- [Respaldos académicos](RESPALDOS_Y_RESTAURACION.md) y [recuperación operativa privada](RECUPERACION_OPERATIVA.md)
-- [Estado de correcciones](PLAN_CORRECCIONES.md) y [entrega académica](ENTREGA_ACADEMICA.md)
+- [Seguridad de acceso y cuentas](docs/SEGURIDAD_DE_ACCESO.md)
+- [Comparación con el escritorio](docs/COMPARACION_ESCRITORIO.md)
+- [Respaldos académicos](docs/RESPALDOS_Y_RESTAURACION.md) y [recuperación operativa privada](docs/RECUPERACION_OPERATIVA.md)
+- [Estado de correcciones](docs/PLAN_CORRECCIONES.md) y [entrega académica](docs/ENTREGA_ACADEMICA.md)
 - [Cómo colaborar](CONTRIBUTING.md)
 - [Resultado de la comprobación desde un clon limpio](docs/VALIDACION_GITHUB.md)
 
@@ -48,6 +49,18 @@ La instalación completa y recuperación en una segunda computadora siguen pendi
 Se versionan fuentes, dependencias fijadas, scripts de creación y datos sintéticos, modelos, documentación y evidencias públicas seleccionadas. Las dependencias instaladas, compilaciones y documentos finales se regeneran o distribuyen aparte.
 
 No se suben `.env`, perfiles `credentials.xml`, claves DPAPI/AES, keyfiles, respaldos privados ni datos de los motores. `.gitignore` protege los archivos nuevos; no elimina información que ya hubiese entrado al historial. La revisión previa a publicar está descrita en [la guía de publicación](docs/PUBLICAR_EN_GITHUB.md).
+
+## Organización del repositorio
+
+- `web/` y `web_api/`: interfaz web y API; `app/`: escritorio activo.
+- `oracle/`, `mongodb/` y `config/`: scripts de bases y configuración pública.
+- `scripts/`: instalación, operación, validaciones y generación de entregables.
+- `tests/`, `tests_web/` y `tests_support/`: pruebas y herramientas de apoyo.
+- `docs/`, `diagramas/` y `evidencias/`: guías, modelos y evidencias académicas públicas seleccionadas.
+- `referencias/escritorio_original/`: copia verificable del escritorio original.
+- `.github/`: validación automática del repositorio.
+
+Los accesos `.cmd` permanecen en la raíz para instalar, iniciar y administrar el proyecto. Las carpetas locales `output/`, `exportaciones/`, `tmp/`, `configuracion_privada/`, las dependencias y las cachés están excluidas de Git; pueden existir en este equipo sin formar parte del repositorio publicado. Compartir el código mediante Git, sin arrastrar toda la carpeta a la web de GitHub.
 
 ## Comprobaciones
 

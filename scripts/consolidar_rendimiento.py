@@ -113,7 +113,7 @@ def main():
         "## Límites",
         "",
     ] + [f"- {value}" for value in summary["limits"]]
-    (ROOT / "RENDIMIENTO_RESULTADOS.md").write_text(
+    (ROOT / "docs/RENDIMIENTO_RESULTADOS.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
     )
     print(json.dumps(summary, ensure_ascii=False))
