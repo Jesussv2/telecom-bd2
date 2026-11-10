@@ -22,6 +22,9 @@ EDITION = TEAM["edition"]
 DOCUMENTS = OUT / ("entrega_" + EDITION)
 BUNDLE = OUT / ("paquete_academico_" + EDITION)
 CURRENT_GUIDES = {
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
     "ENTREGA_ACADEMICA.md",
     "GUION_SUSTENTACION.md",
     "PLAN_CORRECCIONES.md",
@@ -56,7 +59,7 @@ def copy(source, destination):
     shutil.copy2(source, destination)
 
 
-def privacy_patterns():
+def privacy_patterns(include_identities=True):
     """Obtiene valores privados en memoria; no escribe el inventario de secretos."""
     from scripts.desktop_config import load_profile
     from scripts.private_crypto import load_key
@@ -82,16 +85,17 @@ def privacy_patterns():
     for name in ("WEB_DB_CONFIG", "WEB_LOGIN_CONFIG", "WEB_AUTH_CONFIG"):
         collect(json.loads(os.environ[name]))
     collect(load_profile())
-    with (
-        oracledb.connect(**json.loads(os.environ["WEB_AUTH_CONFIG"])) as conn,
-        conn.cursor() as cur,
-    ):
-        cur.execute("SELECT salt,password_hash FROM TELECOM_AUTH_OWNER.AUTH_USERS")
-        for row in cur:
-            values.update(row)
-        cur.execute("SELECT token_hash,csrf FROM TELECOM_AUTH_OWNER.AUTH_SESSIONS")
-        for row in cur:
-            values.update(row)
+    if include_identities:
+        with (
+            oracledb.connect(**json.loads(os.environ["WEB_AUTH_CONFIG"])) as conn,
+            conn.cursor() as cur,
+        ):
+            cur.execute("SELECT salt,password_hash FROM TELECOM_AUTH_OWNER.AUTH_USERS")
+            for row in cur:
+                values.update(row)
+            cur.execute("SELECT token_hash,csrf FROM TELECOM_AUTH_OWNER.AUTH_SESSIONS")
+            for row in cur:
+                values.update(row)
     for file in (runtime_root() / "config/recovery-keys").glob("*.key"):
         values.add(file.read_text().strip())
     replica = runtime_root() / "config/mongodb-replica.key"
@@ -379,28 +383,42 @@ def main():
     # Evidencias mínimas requeridas por las pantallas y por la comparación del escritorio.
     for rel in (
         "evidencias/correcciones_rendimiento/resultado.json",
-        "evidencias/desktop_antes_web.json",
         "evidencias/correcciones_fase01/resumen.json",
     ):
         copy(ROOT / rel, source_base / rel)
     point = json.loads(
         (ROOT / "evidencias/correcciones_fase01/resumen.json").read_text(encoding="utf-8")
     )
+    reference = ROOT / "referencias/escritorio_original"
+    portable = (reference / "SHA256.json").is_file()
     baseline = json.loads(
-        (ROOT / "evidencias/desktop_antes_web.json").read_text(encoding="utf-8-sig")
+        (
+            reference / "SHA256.json" if portable else ROOT / "evidencias/desktop_antes_web.json"
+        ).read_text(encoding="utf-8-sig")
+    )
+    (source_base / "evidencias/desktop_antes_web.json").write_text(
+        json.dumps(baseline, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     original = ROOT / point["codigo_inicial"] / "codigo.zip"
     comparison = source_base / point["codigo_inicial"] / "codigo.zip"
     comparison.parent.mkdir(parents=True, exist_ok=True)
     with (
-        zipfile.ZipFile(original) as old,
         zipfile.ZipFile(comparison, "w", compression=zipfile.ZIP_DEFLATED) as archive,
     ):
-        for name, expected in baseline.items():
-            data = old.read(name.replace("\\", "/"))
-            if sha(data) != expected:
-                raise RuntimeError("La referencia de escritorio no coincide.")
-            archive.writestr(name.replace("\\", "/"), data)
+        old = None if portable else zipfile.ZipFile(original)
+        try:
+            for name, expected in baseline.items():
+                normalized = name.replace("\\", "/")
+                source = (reference / "codigo" / normalized).resolve()
+                if portable and not source.is_relative_to((reference / "codigo").resolve()):
+                    raise RuntimeError("Referencia fuera del escritorio original.")
+                data = source.read_bytes() if portable else old.read(normalized)
+                if sha(data) != expected:
+                    raise RuntimeError("La referencia de escritorio no coincide.")
+                archive.writestr(normalized, data)
+        finally:
+            if old:
+                old.close()
     backup = (ROOT / model["backup_path"]).resolve()
     if not backup.is_relative_to(ROOT / "exportaciones"):
         raise RuntimeError("Exportación fuera del proyecto.")

@@ -1,5 +1,7 @@
 # Instalación de Telecom en Windows
 
+Para obtener el código y preparar otra computadora, seguir [Instalar desde GitHub](docs/INSTALAR_DESDE_GITHUB.md). La publicación se describe en [Publicar en GitHub](docs/PUBLICAR_EN_GITHUB.md).
+
 Esta guía distingue la instalación de demostración existente de una instalación nueva. El instalador no sobrescribe perfiles, contenedores, volúmenes ni puertos ocupados. La preparación se comprobó con dos perfiles efímeros; la inicialización completa todavía requiere ensayo en otro equipo. H15 continúa abierto hasta ese ensayo.
 
 ## Herramientas y ubicación

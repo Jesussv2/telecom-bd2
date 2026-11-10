@@ -25,3 +25,32 @@ web/dist/
 web/.sites-runtime/
 output/
 .impeccable/
+
+# Herramientas y configuración privada del equipo
+/.agents/
+/.codex/
+/.aws/
+/.ssh/
+/.idea/
+*.dpapi.xml
+id_rsa
+id_ed25519
+*.log
+*.pid
+*.dmp
+*.dump
+*.archive
+*.archive.gz
+*.zip
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Las evidencias públicas ya versionadas permanecen; los resultados nuevos
+# se revisan antes de agregarlos expresamente.
+/evidencias/

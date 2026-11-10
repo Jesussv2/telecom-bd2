@@ -41,7 +41,7 @@ La protección DPAPI depende del usuario y equipo Windows. No convierte este arc
 
 ## Versión original y comprobaciones
 
-Los 13 archivos de la versión original siguen conservados en la copia de código previa a las correcciones, con sus hashes iniciales. `scripts/Verificar-Escritorio-Conservado.ps1` verifica ese archivo, no confunde la aplicación activa corregida con el código original archivado.
+Los 13 archivos de la versión original se incluyen en `referencias/escritorio_original/codigo`, con sus hashes iniciales en `SHA256.json`. Se conservan sus bytes originales, incluidos los saltos de línea. `scripts/Verificar-Escritorio-Conservado.ps1` verifica esa referencia también al clonar desde GitHub; admite el archivo previo como alternativa en entregas antiguas. La aplicación activa sigue siendo la versión corregida.
 
 La versión activa comparte las reglas contrato/línea y la conservación de documentos corregidas en H01/H02, y admite decimales exactos. Su escritura directa queda confinada a la comparación. La auditoría personal y las precondiciones de versión de la web mantienen su alcance sobre la aplicación principal.
 

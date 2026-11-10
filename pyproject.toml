@@ -1,7 +1,7 @@
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-include = ["web_api/**/*.py", "app/runtime.py", "scripts/supervisor.py", "scripts/web_process.py", "scripts/retencion_operacion.py", "scripts/bootstrap_nuevo.py", "tests_support/load_*.py", "scripts/medir_rendimiento.py", "scripts/consolidar_rendimiento.py", "tests_support/browser_case.py", "tests_web/test_load_protocol.py", "scripts/recovery_*.py", "scripts/recuperacion_operativa.py", "tests_web/test_recovery_protocol.py", "scripts/entrega/**/*.py", "tests_web/test_delivery_bundle.py"]
+include = ["web_api/**/*.py", "app/runtime.py", "scripts/supervisor.py", "scripts/web_process.py", "scripts/retencion_operacion.py", "scripts/bootstrap_nuevo.py", "tests_support/load_*.py", "scripts/medir_rendimiento.py", "scripts/consolidar_rendimiento.py", "tests_support/browser_case.py", "tests_web/test_load_protocol.py", "scripts/recovery_*.py", "scripts/recuperacion_operativa.py", "tests_web/test_recovery_protocol.py", "scripts/entrega/**/*.py", "tests_web/test_delivery_bundle.py", "scripts/revisar_repositorio.py", "tests_web/test_repository_readiness.py"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]

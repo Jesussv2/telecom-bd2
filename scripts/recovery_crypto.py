@@ -27,9 +27,7 @@ REQUIRED = {
 
 
 def canonical(value):
-    return json.dumps(
-        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-    ).encode()
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
 def unpack(data, required=None):
@@ -43,12 +41,7 @@ def unpack(data, required=None):
             raise ValueError("Archivo duplicado o expansión excesiva.")
         for name in names:
             parts = name.split("/")
-            if (
-                not name
-                or "\\" in name
-                or ":" in name
-                or any(p in ("", ".", "..") for p in parts)
-            ):
+            if not name or "\\" in name or ":" in name or any(p in ("", ".", "..") for p in parts):
                 raise ValueError("Ruta no permitida en el respaldo.")
         if len({name.casefold() for name in names}) != len(names):
             raise ValueError("Rutas equivalentes en Windows.")
@@ -124,9 +117,7 @@ def open_bundle(path, key_file=None):
     ):
         raise ValueError("Respaldo incompleto o alterado.")
     key = (
-        base64.b64decode(
-            Path(key_file).read_text(encoding="ascii").strip(), validate=True
-        )
+        base64.b64decode(Path(key_file).read_text(encoding="ascii").strip(), validate=True)
         if key_file
         else load_key(path / "clave.dpapi.xml")
     )

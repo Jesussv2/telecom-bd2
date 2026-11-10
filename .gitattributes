@@ -6,3 +6,5 @@
 *.zip binary
 *.dmp binary
 *.gz binary
+# Referencia histórica: conservar exactamente los bytes y sus SHA256.
+referencias/escritorio_original/codigo/** -text whitespace=cr-at-eol

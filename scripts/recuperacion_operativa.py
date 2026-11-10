@@ -25,9 +25,7 @@ def failure_check(folder, evidence):
         before = source_snapshot(admin, client)
         security = permissions(admin, client)
         try:
-            with patch(
-                "scripts.recovery_capture.native.datapump", side_effect=PlannedFailure
-            ):
+            with patch("scripts.recovery_capture.native.datapump", side_effect=PlannedFailure):
                 capture(folder, evidence)
         except PlannedFailure:
             pass
@@ -72,11 +70,7 @@ def main():
     args = parser.parse_args()
     if args.key_file and not args.restore:
         parser.error("--key-file requiere --restore")
-    stamp = (
-        datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        + "_"
-        + uuid.uuid4().hex[:6]
-    )
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + uuid.uuid4().hex[:6]
     evidence = native.ROOT / "evidencias/correcciones_recuperacion" / stamp
     evidence.mkdir(parents=True)
     folder = native.ROOT / "exportaciones/operativos_privados"
@@ -85,18 +79,12 @@ def main():
         if args.restore or args.key_file:
             raise ValueError("El ensayo de fallo no acepta un paquete existente.")
         failure_check(folder, evidence)
-        print(
-            json.dumps(
-                {"status": "FALLO_CONTROLADO_VERIFICADO", "evidencia": str(evidence)}
-            )
-        )
+        print(json.dumps({"status": "FALLO_CONTROLADO_VERIFICADO", "evidencia": str(evidence)}))
         return
     if args.restore:
         path = args.restore.resolve()
         if not path.is_relative_to(folder.resolve()) or path == folder.resolve():
-            raise ValueError(
-                "El respaldo debe estar en exportaciones/operativos_privados."
-            )
+            raise ValueError("El respaldo debe estar en exportaciones/operativos_privados.")
         key = args.key_file
     else:
         path, key = capture(folder, evidence)
