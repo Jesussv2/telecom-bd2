@@ -46,7 +46,7 @@ Falta confirmar docente y sección, completar el primer ingreso de Fabrizio, reg
 
 ## Límites de uso
 
-El aplicativo requiere motores y cuentas preparados; no incluye entornos virtuales ni node_modules. `INSTALACION_WINDOWS.md` explica la instalación. Todavía no se acredita una instalación completa y recuperación en otro equipo. El paquete no es un ejecutable portátil ni una operadora real.
+El aplicativo requiere motores y cuentas preparados; no incluye entornos virtuales ni node_modules. `INSTALAR_DESDE_GITHUB.md` explica la instalación. Todavía no se acredita una instalación completa y recuperación en otro equipo. El paquete no es un ejecutable portátil ni una operadora real.
 
 La interfaz web es la única interfaz del proyecto y concentra las garantías de identidad y operación descritas en el informe.
 

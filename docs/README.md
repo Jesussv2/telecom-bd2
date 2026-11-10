@@ -6,12 +6,11 @@ Las rutas escritas como comandos o código en estas guías parten de la raíz de
 
 - [Instalar desde GitHub y recuperar los 900 registros](INSTALAR_DESDE_GITHUB.md).
 - [Instalación manual por PowerShell (referencia avanzada)](INSTALACION_MANUAL_POWERSHELL.md).
-- [Requisitos y configuración de Windows](INSTALACION_WINDOWS.md) y [entorno instalado](ENTORNO_INSTALADO.md).
-- [Publicar el repositorio privado](PUBLICAR_EN_GITHUB.md).
 - [Trabajar en equipo](../CONTRIBUTING.md).
 
 ## Operación y seguridad
 
+- [Conectarse a Oracle y MongoDB](CONEXION_BASES.md) con SQL Developer, Compass o consola.
 - [Operación de la aplicación web](OPERACION_WEB.md) y [mantenimiento](OPERACION_Y_MANTENIMIENTO.md).
 - [Cuentas y permisos](SEGURIDAD_DE_ACCESO.md).
 - [Respaldos académicos](RESPALDOS_Y_RESTAURACION.md) y [recuperación operativa privada](RECUPERACION_OPERATIVA.md).

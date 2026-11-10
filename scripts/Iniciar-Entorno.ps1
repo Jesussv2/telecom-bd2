@@ -33,4 +33,4 @@ for ($i=0; $i -lt 60; $i++) {
     Start-Sleep -Seconds 2
 }
 $status
-throw 'Alguna base no termino de iniciar. Revisa los registros indicados en docs/ENTORNO_INSTALADO.md.'
+throw 'Alguna base no termino de iniciar. Revisa los registros indicados en docs/CONEXION_BASES.md.'

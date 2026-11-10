@@ -34,7 +34,7 @@ El resultado ejecutado se conserva en `evidencias/verificacion_modelo.json`.
 
 ## Uso y repetición
 
-Las bases ya están cargadas. Para abrirlas, usar `Iniciar-Entorno.cmd` y `Terminal-Proyecto.cmd`, como indica `ENTORNO_INSTALADO.md`.
+Las bases ya están cargadas. Para abrirlas, usar `Iniciar-Entorno.cmd` y `Terminal-Proyecto.cmd`, como indica `CONEXION_BASES.md`.
 
 Para verificar sin volver a cargar datos, ejecutar desde la carpeta del proyecto:
 
@@ -56,7 +56,7 @@ Las pruebas negativas Oracle intentan modificar filas de muestra y revierten sie
 
 Las comprobaciones de referencias cruzadas se ejecutan en el verificador y la aplicación valida referencias en sus escrituras. MongoDB no impone una FK hacia Oracle. La versión 2 añade una reconciliación periódica, reparación explícita auditada y bloqueo de destinos durante escrituras web; las transacciones de cada motor no constituyen una transacción distribuida. Usuarios y sesiones se conservan en un esquema auxiliar Oracle; consultar `OPERACION_WEB.md`.
 
-Las cuentas actuales Oracle y MongoDB se describen en `ENTORNO_INSTALADO.md` y `SEGURIDAD_DE_ACCESO.md`. TELECOM_OWNER es la cuenta de diseño; TELECOM_APP y TELECOM_LECTOR ya cuentan con permisos de operador y lectura sobre las tablas, respectivamente. La interfaz utiliza las cuentas de aplicación.
+Las cuentas actuales Oracle y MongoDB se describen en `CONEXION_BASES.md` y `SEGURIDAD_DE_ACCESO.md`. TELECOM_OWNER es la cuenta de diseño; TELECOM_APP y TELECOM_LECTOR ya cuentan con permisos de operador y lectura sobre las tablas, respectivamente. La interfaz utiliza las cuentas de aplicación.
 
 ## Trabajo siguiente
 
