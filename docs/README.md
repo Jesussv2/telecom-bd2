@@ -5,6 +5,7 @@ Las rutas escritas como comandos o código en estas guías parten de la raíz de
 ## Instalar y colaborar
 
 - [Instalar desde GitHub y recuperar los 900 registros](INSTALAR_DESDE_GITHUB.md).
+- [Instalación manual por PowerShell (referencia avanzada)](INSTALACION_MANUAL_POWERSHELL.md).
 - [Requisitos y configuración de Windows](INSTALACION_WINDOWS.md).
 - [Publicar el repositorio privado](PUBLICAR_EN_GITHUB.md).
 - [Trabajar en equipo](../CONTRIBUTING.md).

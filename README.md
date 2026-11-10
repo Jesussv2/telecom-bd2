@@ -6,18 +6,19 @@ La interfaz principal usa React y TypeScript, con una API FastAPI. La versión d
 
 ## Empezar en otra computadora
 
-Sigue la [guía de instalación desde PowerShell](docs/INSTALAR_DESDE_GITHUB.md): incluye instalación de programas con WinGet, clonación, comprobación del respaldo y arranque. También puedes usar los accesos de Windows. En resumen:
+Sigue la [instalación asistida desde GitHub](docs/INSTALAR_DESDE_GITHUB.md):
 
-1. Instalar Git, Python **3.13**, Node.js **22.14 o posterior**, Docker Desktop y MongoDB Server. Para los 900 registros, también MongoDB Database Tools.
-2. Clonar este repositorio en una carpeta local, por ejemplo `C:\Proyectos\telecom-bd2`, fuera de OneDrive.
-3. Abrir `Instalar-Telecom.cmd` para comprobar las herramientas. No modifica nada.
-4. Abrir `Instalar-Con-Respaldo.cmd` y seleccionar el ZIP académico recibido aparte.
-5. Ver la clave inicial con `Ver-Accesos-Web.cmd` y entrar en http://127.0.0.1:8770/.
+1. Clonar el repositorio en una carpeta local fuera de OneDrive.
+2. Abrir **`Instalar-Facil.cmd`**: detecta programas y ofrece instalar los que faltan.
+3. Seleccionar el ZIP académico recibido aparte y escribir el usuario y nombre personal.
+4. Al terminar, consultar la clave inicial con `Ver-Accesos-Web.cmd` e ingresar a Telecom.
+
+Para los siguientes arranques, usar **`Abrir-Web.cmd`**. La [guía manual de PowerShell](docs/INSTALACION_MANUAL_POWERSHELL.md) queda como referencia para configuración y diagnóstico avanzados.
 
 El proceso crea claves propias del equipo; no copiar credenciales de otra persona.
 La instalación nueva crea **30 registros por cada una de 15 entidades de negocio**. La demostración del equipo original tiene **60 por entidad, 900 en total**; recuperar esa muestra requiere sus exportaciones nativas, entregadas aparte. Descargar el código no copia bases ni cuentas.
 
-Para instalar directamente los **900 registros del corte aprobado**, usar `Instalar-Con-Respaldo.cmd` desde este código actualizado y seleccionar el ZIP académico recibido aparte. Se requieren también MongoDB Database Tools (`mongorestore` en PATH). El instalador comprueba el respaldo antes de preparar el perfil, rechaza instalaciones existentes y crea claves y cuenta personal nuevas. El detalle está en [la guía de instalación desde GitHub](docs/INSTALAR_DESDE_GITHUB.md).
+Para instalar directamente los **900 registros del corte aprobado**, usar `Instalar-Facil.cmd` desde este código actualizado y seleccionar el ZIP académico recibido aparte. Se requieren también MongoDB Database Tools (`mongorestore` en PATH). El instalador comprueba el respaldo antes de preparar el perfil, rechaza instalaciones existentes y crea claves y cuenta personal nuevas. El detalle está en [la guía de instalación desde GitHub](docs/INSTALAR_DESDE_GITHUB.md).
 
 La instalación completa y recuperación en una segunda computadora siguen pendientes de ensayo **H15**. Una comprobación del código o de GitHub Actions no acredita ese resultado.
 
