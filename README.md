@@ -18,6 +18,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom
 
 La instalación nueva crea **30 registros por cada una de 15 entidades de negocio**. La demostración del equipo original tiene **60 por entidad, 900 en total**; recuperar esa muestra requiere sus exportaciones nativas, entregadas aparte. Descargar el código no copia bases ni cuentas.
 
+Para instalar directamente los **900 registros del corte aprobado**, usar `Instalar-Con-Respaldo.cmd` desde este código actualizado y seleccionar el ZIP académico recibido aparte. Se requieren también MongoDB Database Tools (`mongorestore` en PATH). El instalador comprueba el respaldo antes de preparar el perfil, rechaza instalaciones existentes y crea claves y cuenta personal nuevas. El detalle está en [la guía de instalación desde GitHub](docs/INSTALAR_DESDE_GITHUB.md).
+
 La instalación completa y recuperación en una segunda computadora siguen pendientes de ensayo **H15**. Una comprobación del código o de GitHub Actions no acredita ese resultado.
 
 ## Funciones principales
@@ -55,7 +57,7 @@ Las comprobaciones básicas de código no necesitan bases de datos:
 python -m pip install -r requirements-dev.txt
 python -m ruff check
 python -m ruff format --check
-python -m unittest tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol
+python -m unittest tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol tests_web.test_install_backup
 npm.cmd --prefix web ci --ignore-scripts
 npm.cmd --prefix web test
 npm.cmd --prefix web run build

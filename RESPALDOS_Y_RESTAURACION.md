@@ -75,6 +75,8 @@ Los nombres internos generados de índices/constraints, los UUID nuevos de las c
 
 ## Recuperación real en otro equipo
 
+Para el corte académico aprobado de 900 registros hay una vía de **instalación nueva con respaldo**: `Instalar-Con-Respaldo.cmd`, documentada en [Instalar desde GitHub](docs/INSTALAR_DESDE_GITHUB.md). Crea motores y claves locales, importa directamente en destinos vacíos y verifica la muestra antes del arranque. La prueba `Probar-Restauracion.ps1` descrita antes sigue siendo una comprobación aislada y no activa sus destinos. El ensayo de toda la instalación en otra computadora sigue pendiente de H15.
+
 La restauración automática anterior es una verificación segura. Para recuperar la aplicación en un equipo nuevo se requiere preparar antes versiones compatibles de Oracle y MongoDB, el PDB, tablespace y directorio de Data Pump, usuarios con claves nuevas y las herramientas de importación. Los scripts del proyecto y `ENTORNO_INSTALADO.md` describen la instalación local. Esta entrega no acredita una instalación completa en otro equipo.
 
 Oracle requiere poner `telecom.dmp` en el directorio del servidor asociado a `BD2_EXPORT_DIR`. Con un esquema **nuevo y vacío**, Data Pump permite importar el esquema original o remapearlo. Por ejemplo, el comando siguiente solicita la contraseña y remapea al usuario de destino previamente creado:

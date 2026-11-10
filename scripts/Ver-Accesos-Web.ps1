@@ -1,8 +1,8 @@
 . (Join-Path $PSScriptRoot 'Entorno-Web.ps1')
 $config = $env:WEB_LOGIN_CONFIG | ConvertFrom-Json
 Write-Host ('Accesos de la aplicacion web local: http://127.0.0.1:'+$WebPort)
-Write-Host ('Operador: operador / Clave: ' + $config.operador.password)
-Write-Host ('Consulta: consulta / Clave: ' + $config.consulta.password)
+if($config.PSObject.Properties['operador']){Write-Host ('Operador: operador / Clave: ' + $config.operador.password)}
+if($config.PSObject.Properties['consulta']){Write-Host ('Consulta: consulta / Clave: ' + $config.consulta.password)}
 if ($config.PSObject.Properties['lucia.demo']) {
     Write-Host ('Cuenta ficticia de prueba: lucia.demo / Clave inicial: ' + $config.'lucia.demo'.password)
     Write-Host 'Lucia Torres Vega [DEMO] no representa al segundo integrante real. Debe cambiar su clave al ingresar.'

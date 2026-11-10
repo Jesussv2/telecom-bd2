@@ -18,6 +18,8 @@ Abrir `Instalar-Telecom.cmd`. Por defecto ejecuta únicamente la comprobación d
 
 ## Preparar una instalación nueva
 
+Si se desea empezar directamente con el corte aprobado de **900 registros**, usar `Instalar-Con-Respaldo.cmd` y seguir [la instalación con respaldo](docs/INSTALAR_DESDE_GITHUB.md). Requiere MongoDB Database Tools y recibir el ZIP académico aparte. No ejecutar primero la carga de 450 registros: se importa sobre destinos vacíos creados por el instalador.
+
 Desde PowerShell, en la carpeta del proyecto, utilizar una carpeta vacía y una cuenta personal real:
 
 ```powershell

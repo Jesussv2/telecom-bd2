@@ -2,6 +2,8 @@
 
 Se clonó localmente el commit `b6101058e1d6809977aaf47f433e773090129494` con `git clone --no-hardlinks`, sin copiar archivos ignorados, respaldos ni perfiles privados. No se creó un repositorio remoto ni se publicó código. Los cambios posteriores de esta preparación actualizan documentación, informes y la lista de pruebas del workflow; no cambian la aplicación.
 
+Este informe describe ese corte inicial de preparación. La opción **Instalar con respaldo**, incorporada posteriormente, cambia el instalador; sus resultados están en [la guía actualizada](INSTALAR_DESDE_GITHUB.md) y en [su comprobación real](validacion_instalar_respaldo.json). Las cifras de pruebas y archivos que siguen corresponden al clon inicial, no a todas las revisiones posteriores.
+
 ## Resultados
 
 - **29 pruebas Python correctas**: identidades, bloqueo de material privado en entregas, preparación del repositorio y protocolo de recuperación. Las pruebas de recuperación usan destinos y conexiones simulados; no restauraron motores reales.

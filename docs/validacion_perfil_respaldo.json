@@ -1,0 +1,11 @@
+﻿{
+    "status":  "VERIFICADO",
+    "profile_prepared":  "PREPARADO",
+    "business_records":  900,
+    "personal_account_only":  true,
+    "corrupt_package_rejected_before_profile":  true,
+    "source_credentials_unchanged":  true,
+    "source_package_unchanged":  true,
+    "engines_created":  false,
+    "second_machine_tested":  false
+}

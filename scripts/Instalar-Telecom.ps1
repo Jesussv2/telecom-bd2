@@ -4,11 +4,14 @@ param(
     [string]$PythonBase,
     [string]$MongoServidor,
     [string]$UsuarioInicial,
-    [string]$NombreInicial
+    [string]$NombreInicial,
+    [string]$PaqueteRespaldo
 )
 $ErrorActionPreference='Stop'
 if($Directorio){$env:TELECOM_RUNTIME_ROOT=[IO.Path]::GetFullPath($Directorio)}
 . (Join-Path $PSScriptRoot 'Rutas.ps1')
+$root=Split-Path $PSScriptRoot
+Set-Location -LiteralPath $root
 $python=Find-TelecomExecutable $PythonBase 'python.exe' @()
 if($MongoServidor){$MongoExe=Find-TelecomExecutable $MongoServidor 'mongod.exe' @()}
 $node=Get-Command node.exe -ErrorAction SilentlyContinue
@@ -19,11 +22,21 @@ if(-not $node -or -not $npm){$issues+='Node.js y npm no encontrados.'}
 elseif([version]((& $node.Source --version).TrimStart('v')) -lt [version]'22.14.0'){$issues+='Se requiere Node.js 22.14 o posterior.'}
 if(-not $DockerExe){$issues+='Docker Desktop CLI no encontrado.'}
 if(-not $MongoExe){$issues+='MongoDB Server no encontrado. Indica -MongoServidor.'}
-$report=[pscustomobject]@{modo=$Modo;runtime=$RuntimeRoot;python=$python;mongo=$MongoExe;docker=$DockerExe;problemas=$issues;configuracion_existente=(Test-Path -LiteralPath (Join-Path $RuntimeRoot 'config\credentials.xml'))}
+$restoreBins=@(Get-ChildItem -LiteralPath (Join-Path $RuntimeRoot 'tools') -Directory -Recurse -Filter bin -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName)
+$env:PATH=(@($restoreBins)+@($env:PATH)) -join ';'
+$backupReport=$null
+if($PaqueteRespaldo){
+    if(-not(Get-Command mongorestore.exe -ErrorAction SilentlyContinue)){$issues+='Falta MongoDB Database Tools: mongorestore debe estar en PATH.'}
+    if($python){
+        $backupJson=& $python -m scripts.install_bundle check --package $PaqueteRespaldo
+        if($LASTEXITCODE -ne 0){throw 'El respaldo no es el corte aprobado o esta incompleto/alterado. No se creo ningun perfil ni motor.'}
+        $backupReport=$backupJson | ConvertFrom-Json
+    }
+}
+$report=[pscustomobject]@{modo=$Modo;runtime=$RuntimeRoot;python=$python;mongo=$MongoExe;docker=$DockerExe;problemas=$issues;respaldo=$backupReport;configuracion_existente=(Test-Path -LiteralPath (Join-Path $RuntimeRoot 'config\credentials.xml'))}
 if($Modo -eq 'Comprobar'){$report | ConvertTo-Json -Depth 3;exit $(if($issues.Count){1}else{0})}
 if($issues.Count){throw ($issues -join ' ')}
 if($UsuarioInicial -notmatch '^[a-z][a-z0-9._-]{2,59}$' -or $NombreInicial.Length -lt 2 -or $NombreInicial.Length -gt 120){throw 'Indica -UsuarioInicial individual y -NombreInicial completo.'}
-$root=Split-Path $PSScriptRoot
 $marker=Join-Path $RuntimeRoot 'config\installation.json'
 $credentialsPath=Join-Path $RuntimeRoot 'config\credentials.xml'
 if(Test-Path -LiteralPath $credentialsPath){
@@ -54,8 +67,17 @@ if(Test-Path -LiteralPath $credentialsPath){
     $installation=[pscustomobject]@{id=[Guid]::NewGuid().ToString('N');stage='PREPARADO';created_utc=[DateTime]::UtcNow.ToString('o');initial_username=$UsuarioInicial}
     $installation | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8
 }
-if($Modo -eq 'Preparar'){Write-Host 'Perfil nuevo preparado, con claves propias cifradas. No se iniciaron motores ni se modifico otra instalacion.';exit 0}
 if($installation.stage -ne 'PREPARADO'){throw 'Instalacion iniciada previamente. Revisa su estado antes de continuar; no se reinicializan datos.'}
+if($installation.initial_username -ne $UsuarioInicial){throw 'El usuario inicial difiere del perfil preparado; no se modifica.'}
+$installLock=[IO.File]::Open((Join-Path $RuntimeRoot 'config\installation.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+try {
+if($PaqueteRespaldo){
+    & $python -m scripts.install_bundle stage --package $PaqueteRespaldo --installation-id $installation.id
+    if($LASTEXITCODE -ne 0){throw 'No se pudo preparar una copia verificada del respaldo; no se iniciaron motores.'}
+    $installation=Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
+}
+if($installation.PSObject.Properties['backup'] -and -not(Get-Command mongorestore.exe -ErrorAction SilentlyContinue)){throw 'La instalacion con respaldo requiere mongorestore en PATH.'}
+if($Modo -eq 'Preparar'){Write-Host 'Perfil nuevo preparado, con claves propias cifradas. No se iniciaron motores ni se modifico otra instalacion.';exit 0}
 foreach($port in @(1521,27018,8770)){
     $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,$port)
     try{$listener.Start()}finally{$listener.Stop()}
@@ -68,9 +90,19 @@ Set-Location -LiteralPath $root
 & npm.cmd --prefix web ci --ignore-scripts;if($LASTEXITCODE -ne 0){throw 'No se instalaron las dependencias fijadas de interfaz.'}
 & node (Join-Path $root 'web\node_modules\playwright\cli.js') install chromium;if($LASTEXITCODE -ne 0){throw 'No se instalo el navegador de pruebas.'}
 & npm.cmd --prefix web run build;if($LASTEXITCODE -ne 0){throw 'No se compilo la interfaz.'}
-& $DockerExe info *> $null;if($LASTEXITCODE -ne 0){throw 'Inicia Docker Desktop y vuelve a ejecutar el instalador.'}
-& $DockerExe container inspect bd2-oracle *> $null;if($LASTEXITCODE -eq 0){throw 'El contenedor bd2-oracle ya existe. No se reemplaza.'}
-& $DockerExe volume inspect bd2-oracle-data *> $null;if($LASTEXITCODE -eq 0){throw 'El volumen bd2-oracle-data ya existe. No se reutiliza para inicializar.'}
+$nativePreference=$ErrorActionPreference
+try {
+    # Windows PowerShell puede tratar stderr como error antes de leer el codigo nativo.
+    $ErrorActionPreference='Continue'
+    & $DockerExe info *> $null
+    if($LASTEXITCODE -ne 0){throw 'Inicia Docker Desktop y vuelve a ejecutar el instalador.'}
+    & $DockerExe container inspect bd2-oracle *> $null
+    $containerExists=$LASTEXITCODE -eq 0
+    & $DockerExe volume inspect bd2-oracle-data *> $null
+    $volumeExists=$LASTEXITCODE -eq 0
+} finally {$ErrorActionPreference=$nativePreference}
+if($containerExists){throw 'El contenedor bd2-oracle ya existe. No se reemplaza.'}
+if($volumeExists){throw 'El volumen bd2-oracle-data ya existe. No se reutiliza para inicializar.'}
 $installation.stage='INICIALIZANDO';$installation | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8
 $credentials=Import-Clixml -LiteralPath $credentialsPath
 $env:ORACLE_PASSWORD=[Net.NetworkCredential]::new('',$credentials.OracleAdmin).Password
@@ -84,6 +116,10 @@ Start-Process -FilePath $MongoExe -ArgumentList @('--config',('"'+(Join-Path $Ru
 $env:TELECOM_INSTALLATION_ID=$installation.id
 & $WebPython -m scripts.bootstrap_nuevo
 if($LASTEXITCODE -ne 0){throw 'La inicializacion no termino. Conserva los registros y el perfil para revisar; no se borran datos.'}
-$installation.stage='INSTALADO';$installation | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8
+$installation.stage='BASES_PREPARADAS';$installation | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $marker -Encoding UTF8
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Abrir-Web.ps1') -NoBrowser
-exit $LASTEXITCODE
+if($LASTEXITCODE -ne 0){throw 'Las bases estan preparadas, pero la web no paso la comprobacion de disponibilidad. Revisa los registros.'}
+$installation.stage='INSTALADO';$installation | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $marker -Encoding UTF8
+if($installation.PSObject.Properties['backup']){Write-Host 'Telecom instalado con 900 registros de negocio y claves propias. La cuenta personal debe cambiar su clave inicial.'}
+exit 0
+} finally {$installLock.Dispose()}

@@ -10,6 +10,7 @@ from pathlib import Path
 from pymongo import MongoClient
 from pymongo.errors import OperationFailure
 from app.runtime import runtime_root
+from scripts.install_bundle import staged_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +32,26 @@ def main():
         or marker.get("stage") != "INICIALIZANDO"
     ):
         raise RuntimeError("No se inicializa un perfil existente o sin marca de instalación nueva.")
+    backup = marker.get("backup") is not None
+    if backup:
+        staged_bundle()  # Verifica de nuevo antes de la primera conexión a los motores.
+    # El contenedor debe ser el creado por esta instalación, nunca otro ya existente.
+    settings = json.loads((runtime_root() / "config/runtime.json").read_text(encoding="utf-8-sig"))
+    container = subprocess.run(
+        [
+            settings["DockerExe"],
+            "container",
+            "inspect",
+            "bd2-oracle",
+            "--format",
+            '{{index .Config.Labels "telecom.installation"}}',
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if container.returncode or container.stdout.strip() != identity:
+        raise RuntimeError("Oracle no pertenece a esta instalación nueva.")
     run("scripts/preparar_oracle.py")
     options = dict(
         host="127.0.0.1", port=27018, directConnection=True, serverSelectionTimeoutMS=2000
@@ -64,7 +85,12 @@ def main():
         "mongo_password"
     ]
     run("scripts/preparar_mongo.py")
-    run("scripts/implementar_bases.py", "--apply")
+    if backup:
+        from scripts.install_restore import restore_new_installation
+
+        restore_new_installation()
+    else:
+        run("scripts/implementar_bases.py", "--apply")
     for name in [
         "Preparar-Aplicacion.ps1",
         "Preparar-Ubicaciones.ps1",
@@ -85,8 +111,13 @@ def main():
         )
         if result.returncode:
             raise RuntimeError("No se completó la preparación auxiliar.")
+    if backup:
+        from scripts.install_restore import verify_new_installation
+
+        verify_new_installation()
+    count = 60 if backup else 30
     print(
-        "Instalación nueva inicializada con 30 registros por entidad. Las cuentas elegirán su clave al ingresar."
+        f"Instalación nueva inicializada con {count} registros por entidad. La cuenta personal elegirá su clave al ingresar."
     )
 
 

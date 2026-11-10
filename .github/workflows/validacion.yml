@@ -27,7 +27,7 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m ruff check
       - run: python -m ruff format --check
-      - run: python -m unittest tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol
+      - run: python -m unittest tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol tests_web.test_install_backup
       - run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Verificar-Escritorio-Conservado.ps1
       - run: python -m scripts.revisar_repositorio --history
 

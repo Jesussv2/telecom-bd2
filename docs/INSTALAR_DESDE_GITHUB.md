@@ -37,9 +37,36 @@ Si se elige otra carpeta con `-Directorio`, establecer `TELECOM_RUNTIME_ROOT` co
 
 ## Recuperar la muestra de 900 registros
 
+### Instalación nueva directamente con los 900 registros
+
+Usar el código actualizado del repositorio y recibir aparte `Entrega_BD2_Telecom_20261110.zip` (corte de datos del 9 de noviembre). El instalador lee únicamente `05_Exportaciones`; no ejecuta ni instala el código histórico contenido en ese ZIP. También acepta la carpeta extraída `05_Exportaciones` y el ZIP nativo del mismo corte.
+
+Además de los requisitos anteriores, instalar [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/installation/installation-windows/) y agregar su carpeta `bin` a PATH para disponer de `mongorestore`. La importación de Oracle utiliza la API Data Pump del servidor y el driver Python; este flujo no necesita el ejecutable `impdp`.
+
+En una computadora sin una instalación previa de Telecom, abrir **Instalar-Con-Respaldo.cmd**, seleccionar el ZIP e introducir `fabrizio.castillo` y `Fabrizio Castillo Jorge`. La instalación también se puede ejecutar desde PowerShell:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Comprobar -PaqueteRespaldo 'C:\Descargas\Entrega_BD2_Telecom_20261110.zip'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Instalar -UsuarioInicial fabrizio.castillo -NombreInicial 'Fabrizio Castillo Jorge' -PaqueteRespaldo 'C:\Descargas\Entrega_BD2_Telecom_20261110.zip'
+```
+
+Sustituir la ruta por la real. `Comprobar` solo verifica herramientas y paquete; `Instalar` prepara el perfil y ejecuta toda la instalación. No es necesario ejecutar antes la instalación de 450 registros. Para separar preparación e instalación, `-Modo Preparar` también admite `-PaqueteRespaldo` y guarda una copia verificada fuera del repositorio, vinculada al identificador de ese perfil.
+
+Se verifica el SHA256 del inventario contra `config/respaldo_900.json` y después los tamaños y hashes de sus 19 archivos. Un respaldo diferente necesita una actualización deliberada de esa referencia; no se acepta simplemente recalcular sus hashes. Las huellas detectan diferencias respecto al corte aprobado y no son una firma digital del remitente.
+
+La importación exige el contenedor creado por esa instalación, un esquema Oracle vacío y ninguna colección MongoDB de negocio existente. No borra ni mezcla registros, no importa cuentas del equipo de Jesús y no usa opciones de reemplazo. Después compara datos, restricciones, índices, validadores y permisos de lectura operativos, prueba restricciones con datos temporales revertidos e inicia la web. La marca `INSTALADO` se escribe solo si la web pasa su comprobación de disponibilidad. El perfil nuevo comienza con su cuenta personal administradora, que debe cambiar su clave inicial.
+
+Consultar los resultados en `%USERPROFILE%\BD2-Tools\logs\installation\restauracion.json` y `verificacion.json`. Si falla después de crear motores, conservar los registros y el perfil: las marcas `INICIALIZANDO` o `BASES_PREPARADAS` impiden volver a importar silenciosamente. No borrar contenedores o volúmenes para reintentar. El procedimiento requiere una computadora nueva para el proyecto; no convierte una instalación ya cargada.
+
+Esta implementación debe ensayarse además en la computadora real de Fabrizio para cerrar H15.
+
+Comprobaciones realizadas en el equipo del proyecto: [restauración real y lectura de los 900 registros desde la API](validacion_instalar_respaldo.json) y [preparación cifrada del perfil, cuenta personal y rechazo de un ZIP inválido](validacion_perfil_respaldo.json). El ensayo real utilizó cinco cuentas Oracle y una base MongoDB temporales sobre los motores existentes: comparó datos y estructura, probó restricciones y el cambio de contraseña de una cuenta sintética, confirmó el origen intacto y eliminó esos destinos. No equivale a instalar motores desde cero ni a la prueba en otro equipo. Las pruebas unitarias de esta opción están en `tests_web/test_install_backup.py` y no necesitan motores.
+
+### Recuperación administrativa y otros cortes
+
 Una instalación nueva tiene 30 registros por entidad; GitHub no copia los 60 por entidad ni las cuentas del equipo de origen. Para recuperar la muestra vigente se requieren las exportaciones académicas Oracle/MongoDB, las herramientas Data Pump y MongoDB Database Tools, y el procedimiento de [respaldos](../RESPALDOS_Y_RESTAURACION.md).
 
-La recuperación debe hacerse primero en destinos separados y compararse; no importar encima de una base nueva o existente sin planear su activación. El respaldo operativo con identidades es privado, requiere su clave transferible separada y sigue [RECUPERACION_OPERATIVA.md](../RECUPERACION_OPERATIVA.md). Un `credentials.xml` cifrado para otro usuario/equipo Windows no sustituye ese procedimiento.
+Fuera del flujo de instalación nueva anterior, la recuperación administrativa debe hacerse primero en destinos separados y compararse; no importar encima de una base nueva o existente sin planear su activación. El respaldo operativo con identidades es privado, requiere su clave transferible separada y sigue [RECUPERACION_OPERATIVA.md](../RECUPERACION_OPERATIVA.md). Un `credentials.xml` cifrado para otro usuario/equipo Windows no sustituye ese procedimiento.
 
 ## Registrar H15
 
