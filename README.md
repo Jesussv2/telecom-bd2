@@ -39,6 +39,7 @@ La instalación completa y recuperación en una segunda computadora siguen pendi
 - [Respaldos académicos](RESPALDOS_Y_RESTAURACION.md) y [recuperación operativa privada](RECUPERACION_OPERATIVA.md)
 - [Estado de correcciones](PLAN_CORRECCIONES.md) y [entrega académica](ENTREGA_ACADEMICA.md)
 - [Cómo colaborar](CONTRIBUTING.md)
+- [Resultado de la comprobación desde un clon limpio](docs/VALIDACION_GITHUB.md)
 
 ## Qué se comparte
 
@@ -54,7 +55,7 @@ Las comprobaciones básicas de código no necesitan bases de datos:
 python -m pip install -r requirements-dev.txt
 python -m ruff check
 python -m ruff format --check
-python -m unittest tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness
+python -m unittest tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol
 npm.cmd --prefix web ci --ignore-scripts
 npm.cmd --prefix web test
 npm.cmd --prefix web run build
