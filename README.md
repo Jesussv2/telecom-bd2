@@ -6,7 +6,7 @@ La interfaz principal usa React y TypeScript, con una API FastAPI. La versión d
 
 ## Empezar en otra computadora
 
-👉 **Sigue la [guía de instalación paso a paso](docs/INSTALAR_DESDE_GITHUB.md).** En resumen:
+Sigue la [guía de instalación desde PowerShell](docs/INSTALAR_DESDE_GITHUB.md): incluye instalación de programas con WinGet, clonación, comprobación del respaldo y arranque. También puedes usar los accesos de Windows. En resumen:
 
 1. Instalar Git, Python **3.13**, Node.js **22.14 o posterior**, Docker Desktop y MongoDB Server. Para los 900 registros, también MongoDB Database Tools.
 2. Clonar este repositorio en una carpeta local, por ejemplo `C:\Proyectos\telecom-bd2`, fuera de OneDrive.

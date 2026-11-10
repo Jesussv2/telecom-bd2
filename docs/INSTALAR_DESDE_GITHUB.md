@@ -1,198 +1,265 @@
-# Instalar Telecom en tu computadora (paso a paso)
+# Instalar Telecom desde GitHub con PowerShell
 
-Esta guía es para instalar Telecom en una computadora Windows **que todavía no tiene el proyecto**. Al terminar tendrás Oracle, MongoDB y la aplicación web funcionando en tu equipo, con tus propias claves y tu cuenta personal.
+Esta guía permite descargar e instalar el proyecto desde la terminal de **Windows**, en una computadora que todavía no tiene Telecom. Los ejemplos usan la cuenta de Fabrizio y el respaldo académico de **900 registros**. La instalación crea sus propias claves y bases locales.
 
-| Paso | Qué haces | ¿Modifica algo? |
-|---|---|---|
-| [1](#paso-1-instala-los-programas-necesarios) | Instalar los programas necesarios | Sí, instala programas |
-| [2](#paso-2-descarga-el-proyecto-desde-github) | Descargar el proyecto desde GitHub | Crea la carpeta del proyecto |
-| [3](#paso-3-comprueba-que-todo-está-listo) | Comprobar que todo está listo | No |
-| [4](#paso-4-instala-telecom) | Instalar Telecom | Sí, crea las bases y la web |
-| [5](#paso-5-entra-por-primera-vez) | Entrar por primera vez y cambiar tu clave | Solo tu clave |
-| [6](#paso-6-uso-diario) | Uso diario: abrir, revisar y detener | — |
+Ejecuta los bloques **en orden, uno por uno**. Si un comando falla, detente y resuelve el error antes de continuar. No pegues toda la guía de una sola vez. Los comandos se ejecutan en **PowerShell de Windows**, no dentro de Ubuntu/WSL, Git Bash ni la terminal de Python.
 
-Si algo falla, busca el mensaje en [Problemas frecuentes](#problemas-frecuentes).
+La descarga e instalación se lanzan por comandos. Windows puede pedir permisos o reiniciar; GitHub puede abrir el navegador para autenticarte y Docker Desktop requiere aceptar sus términos al iniciarse por primera vez. El ingreso a Telecom y el cambio de contraseña se hacen en el navegador.
 
 ## Antes de empezar
 
-Necesitas:
+- Windows de 64 bits compatible con los [requisitos actuales de Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), virtualización habilitada y permisos para instalar programas.
+- Al menos 8 GB de RAM y, como referencia, 20 GB libres. Oracle tiene un límite de 3 GB y necesita memoria adicional para Windows y los demás programas.
+- Internet estable: se descargan dependencias y la imagen de Oracle.
+- Haber aceptado la invitación al repositorio privado `Jesussv2/telecom-bd2` con tu propia cuenta de GitHub.
+- Recibir de Jesús `Entrega_BD2_Telecom_20261110.zip` y guardarlo, por ejemplo, en Descargas. **Este archivo no está en GitHub.**
 
-- **Windows 10 u 11 de 64 bits**, con permisos de administrador para instalar programas.
-- **Al menos 8 GB de RAM**. Oracle usa 3 GB por sí solo.
-- **Espacio en disco suficiente.** Se recomiendan 20 GB libres o más para la imagen de Oracle, las dependencias y los datos.
-- **Internet estable.** La instalación descarga varios GB.
-- Que Jesús te haya **invitado al repositorio** de GitHub.
-- Para instalar los 900 registros (la opción recomendada): el archivo **`Entrega_BD2_Telecom_20261110.zip`**, que Jesús te envía aparte por Drive o USB. **No está en GitHub.**
-
-> [!IMPORTANT]
-> Tu cuenta de GitHub y tu usuario de Telecom (`fabrizio.castillo`) son cosas distintas. GitHub solo sirve para descargar el código. Las bases de datos y las claves se crean nuevas en tu computadora.
+Tu cuenta de GitHub permite descargar el código. `fabrizio.castillo` es la cuenta de Telecom; las credenciales del equipo de Jesús no se copian.
 
 ## Paso 1: Instala los programas necesarios
 
-Instálalos en este orden. Si no se indica otra cosa, deja las opciones por defecto.
+### Preparar Windows y WSL
 
-| # | Programa | Dónde descargarlo | Importante al instalar |
-|---|---|---|---|
-| 1 | **Git** | https://git-scm.com/download/win | Opciones por defecto. |
-| 2 | **Python 3.13** | https://www.python.org/downloads/windows/ | ✅ Marca **"Add python.exe to PATH"** en la primera pantalla. Tiene que ser la versión **3.13**; ni la 3.12 ni la 3.14 sirven. |
-| 3 | **Node.js** 22.14 o posterior | https://nodejs.org/ (versión LTS) | Opciones por defecto; incluye npm. |
-| 4 | **Docker Desktop** | https://www.docker.com/products/docker-desktop/ | Acepta usar **WSL 2**. Reinicia si te lo pide, abre Docker Desktop una vez, acepta los términos y espera a que diga *Engine running*. |
-| 5 | **MongoDB Server** (Community, versión 8) | https://www.mongodb.com/try/download/community | Elige **Complete**. Puedes dejar marcado "Install MongoDB as a Service": Telecom usa su propio servidor en el puerto 27018. |
-| 6 | **MongoDB Database Tools** (solo para los 900 registros) | https://www.mongodb.com/try/download/database-tools | Después de instalarlo, agrega su carpeta `bin` al PATH (instrucciones abajo). |
+Abre **PowerShell como administrador**, con tu mismo usuario de Windows, y comprueba WinGet y WSL:
 
-### Agregar MongoDB Database Tools al PATH
+```powershell
+winget --version
+wsl --status
+```
 
-1. Abre el menú Inicio, escribe **variables de entorno** y elige *Editar las variables de entorno del sistema*.
-2. Pulsa **Variables de entorno…**.
-3. En *Variables de usuario*, selecciona **Path** y pulsa **Editar…**.
-4. Pulsa **Nuevo** y pega la carpeta donde se instaló `mongorestore.exe`, normalmente `C:\Program Files\MongoDB\Tools\100\bin`.
-5. Acepta todas las ventanas.
+Si `winget` no existe, instala o actualiza **Instalador de aplicación / App Installer** desde Microsoft Store. Si WSL todavía no está instalado, ejecuta:
 
-### Verifica los programas
+```powershell
+wsl --install
+```
 
-Cierra todas las ventanas de PowerShell, abre una nueva y ejecuta:
+Reinicia si Windows lo solicita y después ejecuta:
+
+```powershell
+wsl --update
+wsl --set-default-version 2
+```
+
+`wsl --install` puede instalar Ubuntu como distribución predeterminada. Aunque exista Ubuntu, continúa esta guía desde **PowerShell de Windows**. Si la virtualización está deshabilitada, habrá que habilitarla en BIOS/UEFI según el fabricante del equipo.
+
+### Instalar Git, Python, Node, Docker y las herramientas MongoDB
+
+Ejecuta **cada línea por separado** y espera a que termine. Revisa los permisos y acuerdos que muestre el instalador:
+
+```powershell
+winget install --id Git.Git --exact --source winget
+winget install --id Python.Python.3.13 --exact --source winget --architecture x64 --scope user
+winget install --id OpenJS.NodeJS.22 --exact --source winget
+winget install --id Docker.DockerDesktop --exact --source winget
+winget install --id MongoDB.DatabaseTools --exact --source winget
+```
+
+Estos identificadores seleccionan Python **3.13** y la familia Node **22**. El instalador de Telecom exige Python 3.13 y Node 22.14 o posterior. Database Tools aporta `mongorestore`, necesario para recuperar los 900 registros.
+
+Para MongoDB Server, consulta las versiones disponibles y elige una de la familia **8.x**; el entorno original se comprobó con **8.3.4**:
+
+```powershell
+winget show --id MongoDB.Server --exact --source winget --versions
+$versionMongo = Read-Host 'Escribe una version 8.x disponible en la lista (por ejemplo 8.3.4 si aparece)'
+if ($versionMongo -notmatch '^8\.\d+\.\d+$') { throw 'Selecciona una version 8.x de la lista.' }
+winget install --id MongoDB.Server --exact --source winget --version $versionMongo
+```
+
+La disponibilidad del catálogo puede cambiar. Si una versión no está disponible, no sustituyas automáticamente MongoDB por otra versión mayor. Las descargas manuales alternativas están en [Python](https://www.python.org/downloads/windows/), [Node.js](https://nodejs.org/), [Docker Desktop](https://www.docker.com/products/docker-desktop/), [MongoDB Server](https://www.mongodb.com/try/download/community) y [Database Tools](https://www.mongodb.com/try/download/database-tools).
+
+El servicio MongoDB que cree el instalador puede usar el puerto 27017. Telecom arranca una instancia propia, con datos y configuración separados, en el **27018**.
+
+### Configurar el PATH de Database Tools
+
+Cierra las terminales después de instalar. Abre **PowerShell normal**, con el usuario de Windows que utilizará Telecom. El proyecto cifrará sus claves para ese usuario; no continúes con una cuenta administrativa distinta.
+
+Si `mongorestore --version` no se reconoce, ejecuta este bloque. Ajusta la ruta si elegiste otra carpeta al instalar:
+
+```powershell
+$mongoToolsBin = 'C:\Program Files\MongoDB\Tools\100\bin'
+if (-not (Test-Path -LiteralPath (Join-Path $mongoToolsBin 'mongorestore.exe'))) {
+    throw 'No se encontro mongorestore.exe. Revisa donde se instalo Database Tools y ajusta $mongoToolsBin.'
+}
+$telecomUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if (($telecomUserPath -split ';') -notcontains $mongoToolsBin) {
+    [Environment]::SetEnvironmentVariable('Path', (($telecomUserPath, $mongoToolsBin) -join ';').Trim(';'), 'User')
+}
+$env:Path = $mongoToolsBin + ';' + $env:Path
+mongorestore --version
+```
+
+Este bloque agrega la carpeta al PATH del usuario y de la terminal actual. No reemplaza las otras entradas.
+
+### Verificar programas y arrancar Docker Desktop
 
 ```powershell
 git --version
-python --version
+py -3.13 --version
 node --version
+npm.cmd --version
 docker --version
 mongorestore --version
 ```
 
-Deberías ver:
+Python debe mostrar `3.13.x`; Node, al menos `22.14.0`. Si un comando no se reconoce, revisa su instalación y vuelve a abrir PowerShell.
 
-- `python --version` → `Python 3.13.x`
-- `node --version` → `v22.14.0` o una versión más alta
-- Los demás comandos muestran una versión, sin errores. Si no instalarás los 900 registros, puedes ignorar `mongorestore`.
+Inicia Docker Desktop desde la terminal:
 
-> [!TIP]
-> Si un comando dice *"no se reconoce como nombre de un cmdlet"*, ese programa no está en el PATH. Reinstálalo marcando la opción de PATH, o cierra y vuelve a abrir PowerShell.
+```powershell
+$dockerDesktop = @(
+    "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe",
+    "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
+) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (-not $dockerDesktop) { throw 'No se encontro Docker Desktop. Revisa su instalacion.' }
+Start-Process -FilePath $dockerDesktop -WindowStyle Hidden
+```
+
+En el primer inicio, completa las pantallas de Docker Desktop y acepta sus términos si corresponde. Espera a que el motor Linux esté listo. Después comprueba:
+
+```powershell
+docker info --format '{{.OSType}}'
+```
+
+Debe imprimir **`linux`**. `docker --version` por sí solo solo comprueba el cliente; si `docker info` falla, resuelve el arranque de Docker antes de instalar Telecom.
 
 ## Paso 2: Descarga el proyecto desde GitHub
 
-1. Acepta la invitación al repositorio. Llega a tu correo y también aparece en https://github.com/notifications.
-2. En la página del repositorio, pulsa el botón verde **Code** y copia la dirección **HTTPS**.
-3. Abre PowerShell y ejecuta lo siguiente, reemplazando la dirección por la que copiaste:
+Acepta primero la invitación desde [las notificaciones de GitHub](https://github.com/notifications). En **PowerShell normal** ejecuta:
 
 ```powershell
-mkdir C:\Proyectos -Force
-cd C:\Proyectos
+New-Item -ItemType Directory -Force -Path C:\Proyectos | Out-Null
+Set-Location C:\Proyectos
 git clone https://github.com/Jesussv2/telecom-bd2.git
-cd telecom-bd2
 ```
 
-La primera vez, Git abre el navegador para que inicies sesión en GitHub. Es normal.
+Si Git abre el navegador, ingresa con la cuenta de GitHub invitada al repositorio. Cuando termine correctamente:
 
-> [!WARNING]
-> Usa una carpeta local como `C:\Proyectos`. **Evita el Escritorio y OneDrive**, porque la sincronización puede bloquear archivos durante la instalación. No copies `node_modules`, `.venv` ni archivos de configuración desde la computadora de otra persona.
+```powershell
+Set-Location C:\Proyectos\telecom-bd2
+git remote -v
+Get-ChildItem
+```
 
-*Alternativa sin comandos:* en GitHub Desktop, usa *File → Clone repository* y elige el repositorio.
+Deberías ver `README.md`, `scripts`, `web` y `web_api`. **Clonar** significa descargar el código y su historial; todavía no instala bases ni copia los registros.
+
+Si aparece `Repository not found`, comprueba que aceptaste la invitación y que Git está autenticado con la cuenta correcta. Si `telecom-bd2` ya existe, revisa su contenido; no la borres ni repitas la instalación encima. Usa una carpeta local fuera de OneDrive y del Escritorio sincronizado.
 
 ## Paso 3: Comprueba que todo está listo
 
-Este paso **no instala ni cambia nada**. Solo revisa que los programas estén bien.
+Los siguientes comandos parten de la raíz del proyecto. Obtén la ruta de Python 3.13 y señala dónde guardaste el ZIP:
 
-1. Abre la carpeta `C:\Proyectos\telecom-bd2` en el Explorador de archivos.
-2. Haz doble clic en **`Instalar-Telecom.cmd`**.
-3. Verás un resultado como este:
-
-```json
-{
-  "modo": "Comprobar",
-  "problemas": [],
-  "configuracion_existente": false
+```powershell
+Set-Location C:\Proyectos\telecom-bd2
+$python313 = py -3.13 -c "import sys; print(sys.executable)"
+if ($LASTEXITCODE -ne 0) { throw 'No se encontro Python 3.13 con el lanzador py.' }
+$respaldoTelecom = Join-Path $env:USERPROFILE 'Downloads\Entrega_BD2_Telecom_20261110.zip'
+if (-not (Test-Path -LiteralPath $respaldoTelecom -PathType Leaf)) {
+    throw 'El ZIP no esta en esa ruta. Ajusta $respaldoTelecom a su ubicacion real.'
 }
 ```
 
-✅ Si `problemas` está vacío (`[]`), puedes continuar.
-❌ Si aparece algún mensaje dentro de `problemas`, corrígelo con [Problemas frecuentes](#problemas-frecuentes) y repite este paso.
-
-**Para comprobar también el ZIP de los 900 registros**, ejecuta esto en PowerShell, dentro de la carpeta del proyecto y con la ruta real del ZIP:
+Si lo guardaste en otra carpeta, define `$respaldoTelecom` con esa ruta completa. **No descomprimas ni modifiques el ZIP.** Comprueba las herramientas y el respaldo:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Comprobar -PaqueteRespaldo "C:\Users\TU_USUARIO\Downloads\Entrega_BD2_Telecom_20261110.zip"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Comprobar -PythonBase $python313 -PaqueteRespaldo $respaldoTelecom
+if ($LASTEXITCODE -ne 0) { throw 'La comprobacion fallo. Resuelve los problemas antes de instalar.' }
 ```
 
-En el resultado debe aparecer `"status": "RESPALDO_VERIFICADO"`.
+Este modo comprueba sin crear perfiles ni motores. El resultado debe tener `problemas: []`, `configuracion_existente: false` y, dentro de `respaldo`, `status: RESPALDO_VERIFICADO`. Si ya hay una configuración, detente y revisa a qué instalación pertenece.
+
+Si vas a elegir la instalación sin ZIP, omite la variable del respaldo y su comprobación de archivo; ejecuta el mismo comando anterior **sin** `-PaqueteRespaldo $respaldoTelecom`.
 
 ## Paso 4: Instala Telecom
 
-Antes de empezar:
+Usa la misma terminal para conservar `$python313` y `$respaldoTelecom`. Si la cerraste, vuelve a definirlas siguiendo el paso 3. Mantén Docker funcionando y comprueba que los puertos de Telecom estén libres:
 
-- Abre **Docker Desktop** y espera a que diga *Engine running*.
-- Cierra programas que ocupen los puertos **1521**, **27018** u **8770**, por ejemplo otra base Oracle.
+```powershell
+Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $_.LocalPort -in @(1521, 27018, 8770) } |
+    Select-Object LocalAddress, LocalPort, OwningProcess
+```
 
-Elige **una** de las dos opciones.
+Si aparecen resultados, identifica qué programa los usa antes de continuar. No cierres procesos ni borres contenedores que puedan pertenecer a otra instalación. Elige **solo una** de las dos opciones siguientes.
 
 ### Opción A (recomendada): con los 900 registros del equipo
 
-1. Haz doble clic en **`Instalar-Con-Respaldo.cmd`**.
-2. Se abre una ventana para elegir archivo. Selecciona **`Entrega_BD2_Telecom_20261110.zip`**. No lo descomprimas ni lo modifiques.
-3. Cuando lo pida, escribe:
-   - **Usuario personal:** `fabrizio.castillo`
-   - **Nombre completo:** `Fabrizio Castillo Jorge`
-4. Espera **sin cerrar la ventana**. El proceso:
-   - descarga Oracle y las dependencias;
-   - compila la interfaz;
-   - crea las bases e importa los 900 registros;
-   - verifica que todo coincida;
-   - y arranca la web.
-
-   La primera vez puede tardar bastante.
-5. La instalación terminó bien si ves este mensaje:
-
-   ```
-   Telecom instalado con 900 registros de negocio y claves propias. La cuenta personal debe cambiar su clave inicial.
-   ```
-
-### Opción B: instalación limpia con datos de demostración (30 por entidad)
-
-Úsala solo si no tienes el ZIP. En PowerShell, dentro de la carpeta del proyecto:
-
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Instalar -UsuarioInicial fabrizio.castillo -NombreInicial 'Fabrizio Castillo Jorge'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Instalar -PythonBase $python313 -PaqueteRespaldo $respaldoTelecom -UsuarioInicial fabrizio.castillo -NombreInicial 'Fabrizio Castillo Jorge'
+if ($LASTEXITCODE -ne 0) { throw 'La instalacion fallo. Conserva el perfil y los registros para revisar el error.' }
 ```
 
-> [!CAUTION]
-> Si la instalación falla a mitad de camino, **no borres** la carpeta `%USERPROFILE%\BD2-Tools`, ni contenedores o volúmenes de Docker, para "volver a intentarlo". Copia el mensaje de error y revisa [Problemas frecuentes](#problemas-frecuentes). El instalador está hecho para no sobrescribir datos.
+El comando recibe la ruta del ZIP directamente, sin abrir un selector de archivos. Descarga las dependencias y Oracle, compila la interfaz, crea las bases, importa los 900 registros y arranca la web. **Espera sin cerrar la terminal**. Al terminar correctamente muestra:
+
+```text
+Telecom instalado con 900 registros de negocio y claves propias. La cuenta personal debe cambiar su clave inicial.
+```
+
+### Opción B: instalación limpia con 450 registros (30 por entidad)
+
+Úsala si vas a trabajar con la muestra inicial sin respaldo. No ejecutes esta opción antes de la A: la recuperación de 900 registros exige una instalación nueva.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Instalar-Telecom.ps1 -Modo Instalar -PythonBase $python313 -UsuarioInicial fabrizio.castillo -NombreInicial 'Fabrizio Castillo Jorge'
+if ($LASTEXITCODE -ne 0) { throw 'La instalacion fallo. Revisa el mensaje antes de continuar.' }
+```
+
+Si falla una instalación, conserva `%USERPROFILE%\BD2-Tools`, contenedores y volúmenes. Revisa [Problemas frecuentes](#problemas-frecuentes) antes de intentar continuar.
 
 ## Paso 5: Entra por primera vez
 
-1. Haz doble clic en **`Ver-Accesos-Web.cmd`**.
-2. Busca la línea con tu usuario:
+Comprueba la disponibilidad y muestra tu clave inicial en tu terminal privada:
 
-   ```
-   Cuenta individual: fabrizio.castillo / Clave inicial: ••••••••
-   ```
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Estado-Web.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Ver-Accesos-Web.ps1
+```
 
-3. Abre http://127.0.0.1:8770/ en tu navegador.
-4. Entra con `fabrizio.castillo` y esa clave inicial. La aplicación te pedirá elegir **una clave nueva**.
+El estado esperado es `ready`, con las dependencias disponibles. Busca `Cuenta individual: fabrizio.castillo / Clave inicial: ...`. Abre la aplicación:
 
-Tu cuenta es **administradora de tu instalación local**.
+```powershell
+Start-Process 'http://127.0.0.1:8770/'
+```
 
-> [!IMPORTANT]
-> No compartas capturas de `Ver-Accesos-Web.cmd` ni tus claves. La clave inicial deja de funcionar cuando la cambias.
+Entra con `fabrizio.castillo` y la clave mostrada. Elige la nueva contraseña directamente en Telecom. Esta cuenta administra **tu instalación local**. No compartas capturas ni redirijas la salida de accesos a archivos; la clave inicial deja de servir después del cambio y el script no recupera tu contraseña nueva.
 
 ## Paso 6: Uso diario
 
-Todos estos accesos están en la carpeta del proyecto:
+En una terminal nueva, vuelve a la carpeta del proyecto. Ejecuta cada comando cuando necesites esa acción; no pegues juntos los comandos de abrir y detener.
 
-| Quieres… | Haz doble clic en |
-|---|---|
-| Abrir la aplicación. Si hace falta, inicia Docker, Oracle, MongoDB y la web, y abre el navegador. | **`Abrir-Web.cmd`** |
-| Ver si todo está funcionando | **`Estado-Web.cmd`** |
-| Apagar la web | **`Detener-Web.cmd`** |
-| Volver a ver las claves iniciales | **`Ver-Accesos-Web.cmd`** |
-
-Para traer los cambios más recientes del equipo:
+Para iniciar la aplicación y abrirla:
 
 ```powershell
-cd C:\Proyectos\telecom-bd2
+Set-Location C:\Proyectos\telecom-bd2
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Abrir-Web.ps1
+```
+
+Para consultar su estado:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Estado-Web.ps1
+```
+
+Para detener solo la web:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Detener-Web.ps1
+```
+
+Para detener la web y después ambas bases del proyecto:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Detener-Web.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Detener-Entorno.ps1
+```
+
+Para descargar cambios posteriores del equipo:
+
+```powershell
+Set-Location C:\Proyectos\telecom-bd2
 git pull --ff-only
 ```
 
-Para colaborar con ramas y *pull requests*, sigue [CONTRIBUTING.md](../CONTRIBUTING.md).
+`git pull` actualiza el código; no vuelve a importar los 900 registros ni actualiza automáticamente dependencias, compilaciones o esquemas. Sigue las instrucciones de cada cambio antes de reiniciar. Para trabajar con ramas y pull requests, consulta [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Problemas frecuentes
 
@@ -296,4 +363,17 @@ Seguir esta guía no cierra H15 por sí solo: hay que ejecutar la instalación e
 - CRUD aislado, reportes y auditoría.
 - Reinicio y restauración comparada.
 
-Para la batería completa de pruebas, ejecuta `scripts/Validar-Proyecto.ps1 -Muestra ambos` (ver [INSTALACION_WINDOWS.md](INSTALACION_WINDOWS.md)). La fecha, el equipo y los fallos deben corresponder al ensayo que realmente se haga.
+Para la batería completa de pruebas, desde la raíz del proyecto ejecuta:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1 -Muestra ambos
+```
+
+La validación puede pausar y reabrir la web, y utiliza destinos de prueba aislados. Consulta [INSTALACION_WINDOWS.md](INSTALACION_WINDOWS.md). La fecha, el equipo y los fallos deben corresponder al ensayo que realmente se haga.
+
+### Referencias de instalación por terminal
+
+- [Microsoft: comandos de instalación con WinGet](https://learn.microsoft.com/windows/package-manager/winget/install).
+- [Microsoft: instalar WSL y reiniciar Windows](https://learn.microsoft.com/windows/wsl/install).
+- [Docker: instalación y requisitos para Windows](https://docs.docker.com/desktop/setup/install/windows-install/).
+- [Catálogo de manifiestos de WinGet](https://github.com/microsoft/winget-pkgs/tree/master/manifests).
