@@ -253,10 +253,16 @@ class Service:
             with self.oracle() as conn, conn.cursor() as cur:
                 commercial.lock(cur,name,key=key)
                 if name=='LINEA': commercial.ensure_line_can_leave(cur,key)
-                if name in ('LINEA','ANTENA','EQUIPO','ESTACION_BASE','SOLICITUD_ATENCION'):
-                    for collection in COLLECTIONS:
-                        if self.db[collection].find_one({'$or':[{pk:int(key)},{'recursos.'+pk:int(key)}]}):
-                            raise BusinessError('Hay registros de monitoreo asociados. Conserva el registro y cambia su estado.')
+                mongo_refs={
+                    'LINEA':[('consumos_servicio','id_linea'),('registros_conexion','id_linea')],
+                    'ANTENA':[('mediciones_senal','id_antena'),('registros_conexion','id_antena'),('eventos_red','id_antena'),('reportes_incidencia','recursos.id_antena')],
+                    'EQUIPO':[('eventos_red','id_equipo'),('logs_tecnicos','id_equipo'),('reportes_incidencia','recursos.id_equipo')],
+                    'ESTACION_BASE':[('eventos_red','id_estacion')],
+                    'SOLICITUD_ATENCION':[('reportes_incidencia','id_solicitud')],
+                }
+                for collection,path in mongo_refs.get(name,()):
+                    if self.db[collection].find_one({path:int(key)},{'_id':1}):
+                        raise BusinessError('Hay registros de monitoreo asociados. Conserva el registro y cambia su estado.')
                 cur.execute(f'DELETE FROM {SCHEMA}.{name} WHERE {pk}=:v',v=int(key))
                 if cur.rowcount!=1: raise BusinessError('El registro ya no existe.')
                 conn.commit()

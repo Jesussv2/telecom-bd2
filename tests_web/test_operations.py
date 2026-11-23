@@ -166,11 +166,23 @@ class OperationsTests(unittest.TestCase):
         self.assertEqual(job["error_id"], "failure")
 
     def test_public_readiness_and_private_operations(self):
+        self.store.check_health = MagicMock(side_effect=RuntimeError("PASSWORD_SENTINEL"))
         app = create_app(USERS, self.services, self.store)
+        app.state.operations.check_now()
         try:
             with TestClient(app, raise_server_exceptions=False) as client:
                 self.assertEqual(client.get("/api/health").status_code, 200)
-                self.assertEqual(client.get("/api/ready").status_code, 503)
+                ready = client.get("/api/ready")
+                status = client.get("/api/status")
+                self.assertEqual(ready.status_code, 503)
+                self.assertEqual(status.status_code, 200)
+                for body in (ready.json(), status.json()):
+                    self.assertNotIn("instance", body)
+                    self.assertNotIn("started_at", body)
+                    self.assertNotIn("checked_at", body)
+                    self.assertNotIn("error_id", body["integrity"])
+                    for dep in body["dependencies"].values():
+                        self.assertEqual(set(dep), {"ok"})
                 self.assertEqual(client.get("/api/operations").status_code, 401)
                 login = client.post(
                     "/api/auth/login",
@@ -178,7 +190,10 @@ class OperationsTests(unittest.TestCase):
                     json={"username": "ana.prueba", "password": USERS["ana.prueba"]["password"]},
                 )
                 self.assertEqual(login.status_code, 200)
-                self.assertEqual(client.get("/api/operations").status_code, 200)
+                ops = client.get("/api/operations")
+                self.assertEqual(ops.status_code, 200)
+                self.assertIn("instance", ops.json())
+                self.assertEqual(ops.json()["dependencies"]["identity"]["type"], "RuntimeError")
         finally:
             app.state.operations.close()
 

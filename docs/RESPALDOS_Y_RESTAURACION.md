@@ -1,11 +1,11 @@
 # Respaldos finales y restauración comprobada
 
-El paquete contiene respaldos **nativos** de las bases del proyecto y evidencia de restauración. El corte vigente del 9 de noviembre de 2026 incluye los 900 registros de negocio, las ubicaciones auxiliares y el historial de auditoría existente al capturarlo. Es un respaldo lógico del proyecto; no es una imagen de Windows, Docker o del servidor completo.
+El paquete contiene respaldos **nativos** de las bases del proyecto y evidencia de restauración. El corte vigente del 23 de noviembre de 2026 incluye los 900 registros de negocio, las ubicaciones auxiliares y el historial de auditoría existente al capturarlo. Es un respaldo lógico del proyecto; no es una imagen de Windows, Docker o del servidor completo.
 
 
 ## Corte académico vigente
 
-La entrega del 9 de noviembre de 2026 usa `scripts/entrega/Preparar-Corte.ps1`, que genera una carpeta nueva `exportaciones/academico_FECHA_ID/`, restaura y verifica el contenido y elimina únicamente sus copias de ensayo al terminar. En esa ruta la web permanece pausada durante captura y restauración y se reactiva después. El certificado registra explícitamente esa limpieza; no se borran ni reemplazan bases originales.
+La entrega del 23 de noviembre de 2026 usa `scripts/entrega/Preparar-Corte.ps1`, que genera una carpeta nueva `exportaciones/academico_FECHA_ID/`, restaura y verifica el contenido y elimina únicamente sus copias de ensayo al terminar. En esa ruta la web permanece pausada durante captura y restauración y se reactiva después. El certificado registra explícitamente esa limpieza; no se borran ni reemplazan bases originales.
 
 El último corte incluye 540 filas y 360 documentos de negocio, más geografía y auditoría. Se excluyen las siete tablas de identidad. El respaldo operativo completo con identidad y configuración es otro producto, cifrado y privado, descrito en `RECUPERACION_OPERATIVA.md`; no se incluye en el ZIP académico.
 

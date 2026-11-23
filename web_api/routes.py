@@ -47,11 +47,11 @@ def mount_routes(app, state, services, deps, operations, exporter):
 
     @app.get("/api/status")
     def status():
-        return operations.snapshot()
+        return operations.public_snapshot()
 
     @app.get("/api/ready")
     def ready():
-        result = operations.snapshot()
+        result = operations.public_snapshot()
         return JSONResponse(result, status_code=200 if result["status"] == "ready" else 503)
 
     @app.get("/api/operations")
@@ -382,8 +382,19 @@ def mount_routes(app, state, services, deps, operations, exporter):
         return {"row": safe(changes.tagged(row)), "references": svc.reference_labels(name, [row])}
 
     @app.post("/api/entities/{name}", status_code=201)
-    def create(name: str, body: Values, entry=Depends(session), svc=Depends(writer)):
-        key = svc.save(name, values(name, body.values), actor=entry["username"])
+    def create(
+        name: str,
+        body: Values,
+        request: Request,
+        entry=Depends(session),
+        svc=Depends(writer),
+    ):
+        key = svc.save(
+            name,
+            values(name, body.values),
+            actor=entry["username"],
+            request_id=request.state.request_id,
+        )
         return {"id": safe(key)}
 
     @app.put("/api/entities/{name}/{key}")
@@ -395,18 +406,38 @@ def mount_routes(app, state, services, deps, operations, exporter):
         entry=Depends(session),
         svc=Depends(writer),
     ):
-        svc.save(name, values(name, body.values), key, precondition(request), entry["username"])
+        svc.save(
+            name,
+            values(name, body.values),
+            key,
+            precondition(request),
+            entry["username"],
+            request_id=request.state.request_id,
+        )
         return {"id": key}
 
     @app.delete("/api/entities/{name}/{key}")
     def delete(name: str, key: str, request: Request, entry=Depends(session), svc=Depends(writer)):
         entity(name)
-        svc.delete(name, key, precondition(request), entry["username"])
+        svc.delete(
+            name,
+            key,
+            precondition(request),
+            entry["username"],
+            request_id=request.state.request_id,
+        )
         return {"ok": True}
 
     @app.post("/api/contracts", status_code=201)
-    def new_contract(body: Contract, entry=Depends(session), svc=Depends(writer)):
+    def new_contract(
+        body: Contract,
+        request: Request,
+        entry=Depends(session),
+        svc=Depends(writer),
+    ):
         contract = values("CONTRATO", body.contract)
         line = values("LINEA", body.line)
-        cid, lid = svc.new_contract(contract, line, entry["username"])
+        cid, lid = svc.new_contract(
+            contract, line, entry["username"], request_id=request.state.request_id
+        )
         return {"id": cid, "line_id": lid}

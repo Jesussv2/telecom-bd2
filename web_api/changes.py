@@ -20,7 +20,7 @@ from app.errors import ConcurrentChange as Conflict
 from app.documents import updated_document
 from app import commercial
 from app.serialization import json_safe
-from scripts.modelo_telecom import TABLES, COLLECTIONS
+from scripts.modelo_telecom import TABLES
 from web_api import geography
 
 
@@ -225,23 +225,7 @@ def mongo_write(svc, name, data, key, expected, actor, request_id, deleting=Fals
         svc.db.auditoria_web.insert_one(dict(item, _id=item["id"]), session=session)
         return oid
 
-    with svc.oracle() as conn, conn.cursor() as cur:
-        if not deleting:
-            from web_api.integrity import refs
-
-            # Todos los escritores web toman los mismos bloqueos, en orden estable.
-            # Se mantienen hasta confirmar MongoDB para coordinar altas con bajas Oracle.
-            for table, value in sorted({(table, value) for _, table, value in refs(name, data)}):
-                primary = next(iter(fields(table)))
-                cur.execute(
-                    f"SELECT {primary} FROM {SCHEMA}.{table} WHERE {primary}=:key FOR UPDATE WAIT 5",
-                    key=int(value),
-                )
-                if cur.fetchone() is None:
-                    raise BusinessError(
-                        "El registro relacionado ya no existe. Revisa las referencias."
-                    )
-            svc.validate(cur, name, data, key)
+    def run_transaction():
         with svc.mongo.start_session() as session:
             return session.with_transaction(
                 transaction,
@@ -249,6 +233,25 @@ def mongo_write(svc, name, data, key, expected, actor, request_id, deleting=Fals
                 write_concern=WriteConcern("majority"),
                 max_commit_time_ms=10000,
             )
+
+    if deleting:
+        return run_transaction()
+
+    with svc.oracle() as conn, conn.cursor() as cur:
+        from web_api.integrity import refs
+
+        # Todos los escritores web toman los mismos bloqueos, en orden estable.
+        # Se mantienen hasta confirmar MongoDB para coordinar altas con bajas Oracle.
+        for table, value in sorted({(table, value) for _, table, value in refs(name, data)}):
+            primary = next(iter(fields(table)))
+            cur.execute(
+                f"SELECT {primary} FROM {SCHEMA}.{table} WHERE {primary}=:key FOR UPDATE WAIT 5",
+                key=int(value),
+            )
+            if cur.fetchone() is None:
+                raise BusinessError("El registro relacionado ya no existe. Revisa las referencias.")
+        svc.validate(cur, name, data, key)
+        return run_transaction()
 
 
 def delete(svc, name, key, expected=None, actor="sistema", request_id=None):
@@ -262,11 +265,12 @@ def delete(svc, name, key, expected=None, actor="sistema", request_id=None):
         if name == "LINEA":
             commercial.ensure_line_can_leave(cur, key)
         primary = next(iter(fields(name)))
-        if name in ("LINEA", "ANTENA", "EQUIPO", "ESTACION_BASE", "SOLICITUD_ATENCION"):
-            for collection in COLLECTIONS:
-                if svc.db[collection].find_one(
-                    {"$or": [{primary: int(key)}, {"recursos." + primary: int(key)}]}
-                ):
+        from web_api.integrity import REFERENCES
+
+        for collection, mapping in REFERENCES.items():
+            target = svc.db.get_collection(collection, read_concern=ReadConcern("majority"))
+            for path, table in mapping.items():
+                if table == name and target.find_one({path: int(key)}, {"_id": 1}):
                     raise BusinessError(
                         "Hay registros de monitoreo asociados. Conserva el registro y cambia su estado."
                     )

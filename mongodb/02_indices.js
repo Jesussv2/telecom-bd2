@@ -5,5 +5,9 @@ base.getCollection("registros_conexion").createIndex({"id_linea": 1, "inicio": -
 base.getCollection("registros_conexion").createIndex({"id_antena": 1, "inicio": -1});
 base.getCollection("eventos_red").createIndex({"id_antena": 1, "fecha": -1});
 base.getCollection("eventos_red").createIndex({"severidad": 1, "fecha": -1});
+base.getCollection("eventos_red").createIndex({"id_estacion": 1, "fecha": -1});
+base.getCollection("eventos_red").createIndex({"id_equipo": 1, "fecha": -1});
 base.getCollection("logs_tecnicos").createIndex({"id_equipo": 1, "fecha": -1});
 base.getCollection("reportes_incidencia").createIndex({"id_solicitud": 1, "fecha": -1});
+base.getCollection("reportes_incidencia").createIndex({"recursos.id_antena": 1});
+base.getCollection("reportes_incidencia").createIndex({"recursos.id_equipo": 1});

@@ -188,7 +188,8 @@ function isPlainRecord(value: Json): value is Row {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-type EntryRow = { id: number; key: string; value: Json; complex: boolean };
+type EntryKind = 'string' | 'number' | 'boolean' | 'complex';
+type EntryRow = { id: number; key: string; kind: EntryKind; text: string; value: Json };
 
 function ObjectEditor({
   path,
@@ -211,14 +212,44 @@ function ObjectEditor({
     rootError = errors[path];
   const [rawMode, setRawMode] = useState(() => typeof value === 'string');
   const nextId = useRef(1);
+  const lastEmitted = useRef<Json>(value);
   const toRows = (obj: Row): EntryRow[] =>
-    Object.entries(obj).map(([k, v]) => ({
-      id: nextId.current++,
-      key: k,
-      value: v,
-      complex: v !== null && typeof v === 'object',
-    }));
+    Object.entries(obj).map(([k, v]) => {
+      const kind: EntryKind =
+        v !== null && typeof v === 'object'
+          ? 'complex'
+          : typeof v === 'boolean'
+            ? 'boolean'
+            : typeof v === 'number'
+              ? 'number'
+              : 'string';
+      return {
+        id: nextId.current++,
+        key: k,
+        kind,
+        text: kind === 'complex' ? JSON.stringify(v) : String(v ?? ''),
+        value: v,
+      };
+    });
   const [rows, setRows] = useState<EntryRow[]>(() => (isPlainRecord(value) ? toRows(value) : []));
+
+  useEffect(() => {
+    if (value === lastEmitted.current) return;
+    lastEmitted.current = value;
+    if (isPlainRecord(value)) {
+      setRows(toRows(value));
+      setRawMode(false);
+    } else if (typeof value === 'string') {
+      setRawMode(true);
+    }
+  }, [value]);
+
+  const keyCounts = new Map<string, number>();
+  for (const r of rows) {
+    const k = r.key.trim();
+    if (k) keyCounts.set(k, (keyCounts.get(k) ?? 0) + 1);
+  }
+  const hasDuplicates = [...keyCounts.values()].some((count) => count > 1);
 
   function emit(nextRows: EntryRow[]) {
     setRows(nextRows);
@@ -227,11 +258,12 @@ function ObjectEditor({
       const k = r.key.trim();
       if (k) out[k] = r.value;
     }
+    lastEmitted.current = out;
     change(out);
   }
 
   function addRow() {
-    emit([...rows, { id: nextId.current++, key: '', value: '', complex: false }]);
+    emit([...rows, { id: nextId.current++, key: '', kind: 'string', text: '', value: '' }]);
   }
 
   function updateKey(rowId: number, key: string) {
@@ -242,10 +274,13 @@ function ObjectEditor({
     emit(
       rows.map((r) => {
         if (r.id !== rowId) return r;
-        if (typeof r.value === 'boolean') return { ...r, value: text === 'true' };
-        if (typeof r.value === 'number' && /^-?\d+(?:\.\d+)?$/.test(text.trim()))
-          return { ...r, value: Number(text.trim()) };
-        return { ...r, value: text };
+        if (r.kind === 'boolean') return { ...r, text, value: text === 'true' };
+        if (r.kind === 'number') {
+          const trimmed = text.trim();
+          const parsed = /^-?\d+(?:\.\d+)?$/.test(trimmed) ? Number(trimmed) : trimmed;
+          return { ...r, text, value: parsed };
+        }
+        return { ...r, text, value: text };
       }),
     );
   }
@@ -268,9 +303,12 @@ function ObjectEditor({
       try {
         const parsed = JSON.parse(value.trim() || '{}');
         if (isPlainRecord(parsed)) {
+          lastEmitted.current = parsed;
           change(parsed);
           setRows(toRows(parsed));
           setRawMode(false);
+        } else {
+          blur(path);
         }
       } catch {
         blur(path);
@@ -284,7 +322,7 @@ function ObjectEditor({
       id={id}
       tabIndex={-1}
       aria-describedby={id + '-hint' + (rootError ? ' ' + id + '-error' : '')}
-      aria-invalid={!!rootError}
+      aria-invalid={!!rootError || hasDuplicates}
       disabled={disabled}
     >
       <legend>
@@ -306,6 +344,11 @@ function ObjectEditor({
           {rootError}
         </small>
       )}
+      {!rawMode && hasDuplicates && (
+        <small className="field-error">
+          Hay nombres de campo repetidos; al guardar prevalecerá el último valor.
+        </small>
+      )}
       {rawMode ? (
         <textarea
           className="json-input"
@@ -314,7 +357,10 @@ function ObjectEditor({
           disabled={disabled}
           value={typeof value === 'string' ? value : JSON.stringify(value ?? {}, null, 2)}
           onBlur={() => blur(path)}
-          onChange={(e) => change(e.target.value)}
+          onChange={(e) => {
+            lastEmitted.current = e.target.value;
+            change(e.target.value);
+          }}
         />
       ) : (
         <>
@@ -329,7 +375,7 @@ function ObjectEditor({
                       <label htmlFor={keyId}>Campo {idx + 1}</label>
                       <Input
                         id={keyId}
-                        disabled={disabled || r.complex}
+                        disabled={disabled || r.kind === 'complex'}
                         placeholder="ej. apn"
                         value={r.key}
                         onBlur={() => blur(path)}
@@ -338,14 +384,14 @@ function ObjectEditor({
                     </div>
                     <div className="field">
                       <label htmlFor={valId}>Valor</label>
-                      {r.complex ? (
+                      {r.kind === 'complex' ? (
                         <Input
                           id={valId}
                           disabled
-                          value={JSON.stringify(r.value)}
+                          value={r.text}
                           title="Edita valores complejos desde Modo JSON"
                         />
-                      ) : typeof r.value === 'boolean' ? (
+                      ) : r.kind === 'boolean' ? (
                         <Select
                           id={valId}
                           disabled={disabled}
@@ -359,8 +405,9 @@ function ObjectEditor({
                         <Input
                           id={valId}
                           disabled={disabled}
+                          inputMode={r.kind === 'number' ? 'decimal' : undefined}
                           placeholder="ej. internet.telecom.pe"
-                          value={String(r.value ?? '')}
+                          value={r.text}
                           onBlur={() => blur(path)}
                           onChange={(e) => updateVal(r.id, e.target.value)}
                         />

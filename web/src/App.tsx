@@ -548,7 +548,7 @@ function Records({
     ...(sort ? { sort, desc: String(desc) } : {}),
   });
   const resource = useResource<Page>('/entities/' + name + '?' + query, revision);
-  const group = Object.entries(meta.groups).find(([, names]) => names.includes(name))!;
+  const group = Object.entries(meta.groups).find(([, names]) => names.includes(name));
   const cell = (row: Row, col: string) => {
     const value = nested(row, col);
     const label = row[col + '_nombre'] ?? resource.data?.references?.[col]?.[String(value)];
@@ -568,7 +568,7 @@ function Records({
     setPending(true);
     setDeleteError('');
     try {
-      await api('/entities/' + name + '/' + deleting[entity.primary], {
+      await api('/entities/' + name + '/' + encodeURIComponent(String(deleting[entity.primary])), {
         method: 'DELETE',
         headers: { 'If-Match': '"' + deleting._version + '"' },
       });
@@ -593,7 +593,7 @@ function Records({
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">{group[0]}</span>
+          <span className="eyebrow">{group?.[0] ?? 'Módulo'}</span>
           <h1>{entity.label}</h1>
           <p>Consulta y gestiona la información de {entity.label.toLowerCase()}.</p>
         </div>
@@ -605,14 +605,15 @@ function Records({
         )}
       </div>
       <nav className="module-tabs" aria-label="Módulos">
-        {group[1].map((key) => (
+        {(group?.[1] ?? [name]).map((key) => (
           <button
             key={key}
+            type="button"
             className={key === name ? 'active' : ''}
             aria-current={key === name ? 'page' : undefined}
             onClick={() => navigate('/module/' + key)}
           >
-            {meta.entities[key].label}
+            {meta.entities[key]?.label ?? key}
           </button>
         ))}
       </nav>

@@ -219,7 +219,8 @@ def run_recovery(folder, environment):
     state_path = folder / "supervisor.json"
     report = {"original_engines_stopped": False}
     try:
-        before = wait_for(status_ready)
+        wait_for(status_ready)
+        before_instance = request("/health")[1]["instance"]
         accounts = json.loads(env["WEB_LOGIN_CONFIG"])
         code, _ = request(
             "/auth/login", {"username": "consulta", "password": accounts["consulta"]["password"]}
@@ -231,7 +232,10 @@ def run_recovery(folder, environment):
 
         def restarted():
             value = status_ready()
-            return value if value and value["instance"] != before["instance"] else None
+            if not value:
+                return None
+            health_code, health = request("/health")
+            return value if health_code == 200 and health["instance"] != before_instance else None
 
         wait_for(restarted)
         report["session_survives_server_restart"] = request("/auth/me")[0] == 200

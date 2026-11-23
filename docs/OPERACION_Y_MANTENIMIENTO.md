@@ -13,9 +13,9 @@ La recuperación conserva sesiones válidas porque se almacenan en Oracle. Las s
 ## Disponibilidad
 
 - `/api/health`: indica que el proceso responde. No certifica las bases.
-- `/api/status`: estado almacenado de las dependencias y del trabajo periódico; siempre permite consultar un diagnóstico sin abrir conexiones en cada petición.
-- `/api/ready`: responde 200 si están disponibles las cinco comprobaciones; responde 503 si falta alguna o el monitor está desactualizado.
-- `/api/operations`: mismo diagnóstico, reservado a administradores autenticados.
+- `/api/status`: estado público resumido de las dependencias (`ok`) y estado general de la revisión de consistencia, sin exponer identificadores de instancia, tipos de excepción ni `error_id`.
+- `/api/ready`: responde 200 con ese mismo estado público resumido si están disponibles las cinco comprobaciones; responde 503 si falta alguna o el monitor está desactualizado.
+- `/api/operations`: diagnóstico operativo completo (instancia, fechas, códigos/tipos de fallo y referencias de error), reservado a administradores autenticados.
 
 Cada diez segundos se comprueba lectura Oracle y MongoDB para operador y lector, acceso al almacenamiento de identidades y soporte de transacciones MongoDB. El estado queda desactualizado después de 45 segundos sin comprobación. Se acotan los tiempos de conexión y consulta; una caída puede tardar un ciclo de comprobación más sus tiempos de espera en reflejarse. La interfaz consulta el estado cada veinte segundos y muestra las áreas afectadas con un botón para volver a consultar.
 
@@ -50,7 +50,7 @@ Revisar el plan periódicamente según el uso. No se ha registrado una tarea de 
 
 ## Mantenimiento del código y comprobación
 
-`web_api/server.py` compone la aplicación; `services.py` contiene consultas y escrituras, `models.py` entradas, `security.py` permisos, `routes.py` rutas, `http.py` respuestas y cabeceras, y `operations.py` disponibilidad y trabajos. Los módulos especializados de auditoría, informes, validación e integridad se mantienen separados. La interfaz conserva React/TypeScript y la versión Tkinter sigue independiente.
+`web_api/server.py` compone la aplicación; `services.py` contiene consultas y escrituras, `models.py` entradas, `security.py` permisos, `routes.py` rutas, `http.py` respuestas y cabeceras, y `operations.py` disponibilidad y trabajos. Los módulos especializados de auditoría, informes, validación e integridad se mantienen separados. La interfaz web en React/TypeScript es la única interfaz activa del proyecto (la versión de escritorio Tkinter se retiró el 10 de noviembre de 2026).
 
 `requirements-dev.txt` fija Ruff. `web/package-lock.json` fija dependencias y Playwright local, eliminando la dependencia de una carpeta de herramientas de Codex para las pruebas principales. `pyproject.toml` aplica comprobaciones y formato a la API y módulos nuevos; no afirma cubrir todos los scripts históricos. Prettier y TypeScript revisan `web/src`. `npm --prefix web test` comprueba reglas de formulario directamente.
 
@@ -58,4 +58,4 @@ La comprobación habitual es `powershell.exe -NoProfile -ExecutionPolicy Bypass 
 
 La fase 6 verificó la carga sostenida y optimizó PDF e identidades; ver `RENDIMIENTO_OPERACION.md` y `RENDIMIENTO_RESULTADOS.md`. Oracle ahora obtiene una conexión por lectura de identidad; `AUTH_MUTEX` sigue coordinando sus escrituras y SQLite mantiene su bloqueo local. Dos procesos de exportación PDF evitan retener la ejecución Python de la API y conservan la paginación y el contenido. La parada cooperativa reconoce también el lanzador Python intermedio de Windows.
 
-Pendientes: restauración coordinada y entrega académica vigente (fase 7), cambio personal de contraseña de Jesús, comprobación auditiva con lector de pantalla e instalación completa en segundo equipo.
+Pendientes: confirmar docente y sección, primer ingreso personal de Fabrizio, instalación y recuperación completas en un segundo equipo (H15) y traslado físico del respaldo operativo cifrado y su clave a medios separados. H08 (cambio personal de Jesús y retiro de accesos compartidos) y H13 (comprobación con Narrador) quedaron cerrados el 10 de noviembre de 2026; ver `ENTREGA_ACADEMICA.md`.

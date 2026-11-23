@@ -23,15 +23,21 @@ ROOT = Path(__file__).resolve().parents[1]
 def create_app(login_config=None, services=None, state=None):
     supplied = services is not None
     owned_state = state is None
-    users = login_config if login_config is not None else json.loads(os.environ["WEB_LOGIN_CONFIG"])
+    users = (
+        login_config
+        if login_config is not None
+        else json.loads(
+            os.environ.pop("WEB_LOGIN_CONFIG") if not supplied else os.environ["WEB_LOGIN_CONFIG"]
+        )
+    )
     state = state or (
         Store(test_path=":memory:")
         if supplied
-        else Store(json.loads(os.environ["WEB_AUTH_CONFIG"]))
+        else Store(json.loads(os.environ.pop("WEB_AUTH_CONFIG")))
     )
     state.seed(users)
     if services is None:
-        configs = json.loads(os.environ["WEB_DB_CONFIG"])
+        configs = json.loads(os.environ.pop("WEB_DB_CONFIG"))
         services = {
             role: WebService(config, readonly=role == "reader") for role, config in configs.items()
         }

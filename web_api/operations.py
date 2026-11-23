@@ -151,6 +151,20 @@ class Operations:
                 result["monitor_stale"] = True
             return result
 
+    def public_snapshot(self):
+        full = self.snapshot()
+        result = {
+            "application": full["application"],
+            "status": full["status"],
+            "dependencies": {
+                name: {"ok": bool(value.get("ok"))} for name, value in full["dependencies"].items()
+            },
+            "integrity": {"status": full["integrity"]["status"]},
+        }
+        if full.get("monitor_stale"):
+            result["monitor_stale"] = True
+        return result
+
     def run_integrity(self, actor="programador"):
         with self.lock:
             self.job.update(status="running", last_attempt=stamp())

@@ -10,7 +10,7 @@ Estado al 3 de noviembre de 2026: modelo físico creado y datos de muestra carga
 - Auditoría web: tabla auxiliar `AUDITORIA_WEB` en Oracle y colección `auditoria_web` en MongoDB, adicionales a los 450 registros de negocio. MongoDB 27018 funciona como replica set local `bd2rs` de un nodo para confirmar documento y auditoría en una misma transacción. Consultar `AUDITORIA_Y_CONCURRENCIA.md`.
 - 450 registros sintéticos adaptados al contexto peruano: clientes de demostración con DNI/RUC, celulares de nueve dígitos, planes y pagos en soles, y ubicaciones de Perú. No representan abonados ni infraestructura reales. Ver `DATOS_PERU.md` para el alcance y las copias previas.
 - Oracle: claves primarias, foráneas, únicas, campos obligatorios, validaciones e índices de consulta.
-- MongoDB: validación estricta de campos/tipos y reglas de negocio, con 8 índices compuestos además de los índices automáticos de _id.
+- MongoDB: validación estricta de campos/tipos y reglas de negocio, con 12 índices de consulta y referencia cruzada además de los índices automáticos de _id.
 - Verificadas todas las referencias MongoDB hacia Oracle y la pertenencia de antenas/equipos a estaciones en eventos de red.
 - 11 pruebas negativas aprobadas: 5 restricciones Oracle y 6 validaciones MongoDB.
 
@@ -60,4 +60,4 @@ Las cuentas actuales Oracle y MongoDB se describen en `CONEXION_BASES.md` y `SEG
 
 ## Trabajo siguiente
 
-Las exportaciones nativas finales y su restauración lógica aislada en los mismos servidores locales ya están verificadas; consultar `RESPALDOS_Y_RESTAURACION.md` y `evidencias/respaldos/ultima_restauracion.json`. El paquete incluye negocio, ubicaciones y auditoría. La web se conserva funcional. La investigación, los modelos renderizados, el informe de 33 páginas y la presentación editable de 14 diapositivas están preparados en `output/entrega/`. El ZIP académico se describe en `ENTREGA_ACADEMICA.md`. Faltan completar segundo integrante, docente y sección, revisar con el equipo y ensayar; no se acredita seguimiento en clases ni exposición mediante estos archivos.
+Las exportaciones nativas finales y su restauración lógica aislada en los mismos servidores locales ya están verificadas; consultar `RESPALDOS_Y_RESTAURACION.md` y `evidencias/respaldos/ultima_restauracion.json`. El paquete incluye negocio, ubicaciones y auditoría. La web se conserva funcional. La investigación, los modelos renderizados, el informe editable/PDF y la presentación editable de 16 diapositivas están preparados en `output/entrega_20261123/`. El ZIP académico (`output/Entrega_BD2_Telecom_20261123.zip`) se describe en `ENTREGA_ACADEMICA.md`. Ambos integrantes están confirmados; faltan completar docente y sección, revisar con el equipo y ensayar; no se acredita seguimiento en clases ni exposición mediante estos archivos.

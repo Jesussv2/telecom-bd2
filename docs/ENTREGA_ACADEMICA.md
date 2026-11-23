@@ -1,6 +1,6 @@
 # Entrega académica de Telecom
 
-Edición actualizada del 10 de noviembre de 2026. Integrantes confirmados: **Jesús Cordova Cornejo, 202212095**, y **Fabrizio Castillo Jorge, 202311375**. El docente y la sección siguen pendientes. Lucía Torres Vega [DEMO] es una cuenta ficticia de pruebas, no una integrante del trabajo.
+Edición actualizada del 23 de noviembre de 2026. Integrantes confirmados: **Jesús Cordova Cornejo, 202212095**, y **Fabrizio Castillo Jorge, 202311375**. El docente y la sección siguen pendientes. Lucía Torres Vega [DEMO] es una cuenta ficticia de pruebas, no una integrante del trabajo.
 
 **Actualización del 10 de noviembre:** H08 y H13 se cerraron mediante cambio personal de Jesús, retiro de accesos compartidos y prueba con Narrador confirmada por el titular. Después se confirmó al segundo integrante y se creó `fabrizio.castillo`, operador sin administración, con cambio inicial obligatorio todavía pendiente. Los certificados conservan la fecha y el alcance de cada paso.
 

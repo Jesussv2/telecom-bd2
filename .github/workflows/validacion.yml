@@ -28,7 +28,7 @@ jobs:
       - run: python -m ruff check
       - run: python -m ruff format --check
       - run: python -m ruff check --isolated --select F --extend-exclude web,output .
-      - run: python -m unittest tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol tests_web.test_install_backup
+      - run: python -m unittest tests.test_datos_peru tests.test_numbers tests.test_isolation tests_web.test_access_security tests_web.test_validation tests_web.test_backups tests_web.test_private_backup tests_web.test_load_protocol tests_web.test_operations tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol tests_web.test_install_backup
       - run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests_support/check_instalacion_asistida.ps1
       - run: python -m scripts.revisar_repositorio --history
 
