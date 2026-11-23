@@ -283,6 +283,7 @@ def contract(svc, contract_values, line_values, actor, request_id):
     c = decode("CONTRATO", contract_values)
     line = decode("LINEA", dict(line_values, id_contrato=1))
     with svc.oracle() as conn, conn.cursor() as cur:
+        commercial.lock(cur, "CONTRATO", c)
         svc.validate(cur, "CONTRATO", c)
         cid = svc._insert(cur, "CONTRATO", c)
         line["id_contrato"] = cid

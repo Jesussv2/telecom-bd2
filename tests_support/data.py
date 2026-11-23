@@ -27,6 +27,11 @@ def fixture():
                 for key in ['numero_documento', 'numero', 'iccid']:
                     if key in row:
                         row[key] = str(int(row[key]) + 1000).zfill(len(row[key]))
+                if name == 'CLIENTE' and row.get('telefono_contacto'):
+                    digits = ''.join(ch for ch in str(row['telefono_contacto']) if ch.isdigit())[-9:]
+                    row['telefono_contacto'] = '+51' + str(int(digits) + 1000).zfill(9)
+                if name in ('PLAN_SERVICIO', 'ESTACION_BASE') and row.get('nombre'):
+                    row['nombre'] = f"{row['nombre']} (T2)"
                 rows[name].append([row[key] for key in columns])
         for name, records in documents.items():
             for source in records:

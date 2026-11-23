@@ -33,7 +33,10 @@ def fixture(count):
                         else str(20990000000 + ident),
                         nombre=f"Cliente de carga {ident:05d} [DEMO]",
                         correo=f"carga.{ident}@example.test",
+                        telefono_contacto=f"+519{ident:08d}",
                     )
+                if name in ("PLAN_SERVICIO", "ESTACION_BASE") and batch > 0:
+                    row["nombre"] = f"{row['nombre']} L{batch:03d}"
                 if name == "LINEA":
                     row.update(numero=f"9{ident:08d}", iccid=f"89{ident:018d}")
                 rows[name].append([row[key] for key in columns])

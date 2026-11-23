@@ -288,7 +288,7 @@ def run_cell(base, accounts, records, users, duration, warmup, folder, resource_
                             "numero_documento": f"87{index:02d}{counter:04d}",
                             "nombre": "Cliente temporal de carga",
                             "correo": f"carga.{index}.{counter}@example.test",
-                            "telefono_contacto": "+51970000001",
+                            "telefono_contacto": f"+5197{index:02d}{counter:05d}",
                             "fecha_registro": "2026-11-08T12:00:00Z",
                             "estado": "ACTIVO",
                         },

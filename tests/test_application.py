@@ -43,6 +43,8 @@ class ApplicationTests(unittest.TestCase):
             values=dict(zip(fields(name),rows_[0]))
             for key in ['codigo','numero_documento','numero','iccid','numero_operacion','numero_serie']:
                 if key in values: values[key]=self.tag+str(n)
+            if name in ('PLAN_SERVICIO','ESTACION_BASE'): values['nombre']=values['nombre']+' '+self.tag+str(n)
+            if name=='CLIENTE': values['telefono_contacto']='+519'+str(81000000+uuid.uuid4().int%1000000)
             for key,spec in fields(name).items():
                 if spec.get('ref'): values[key]=ids[spec['ref'][0]]
             if name=='CONTRATO': values['estado']='SUSPENDIDO'
@@ -133,7 +135,7 @@ class ApplicationTests(unittest.TestCase):
         number=81000000+uuid.uuid4().int%1000000
         for size in [0,1,24,25,26,60,61]:
             while len(created)<size:
-                values=dict(base,nombre=self.tag+' volumen '+str(len(created)),numero_documento=str(number+len(created)))
+                values=dict(base,nombre=self.tag+' volumen '+str(len(created)),numero_documento=str(number+len(created)),telefono_contacto='')
                 created.append(self.create('CLIENTE',form('CLIENTE',values)))
             self.assertEqual(self.service.count('CLIENTE',self.tag),size)
             actual=[]

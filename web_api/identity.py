@@ -91,9 +91,9 @@ class Store:
                 user=config["user"],
                 password=config["password"],
                 dsn=config["dsn"],
-                min=1,
-                max=4,
-                increment=1,
+                min=2,
+                max=12,
+                increment=2,
                 getmode=oracledb.POOL_GETMODE_TIMEDWAIT,
                 wait_timeout=5000,
                 tcp_connect_timeout=5,
@@ -101,9 +101,9 @@ class Store:
         self.dummy_salt = secrets.token_hex(16)
 
     @contextmanager
-    def db(self, write=False, timeout=None):
+    def db(self, write=False, timeout=None, serialize=True):
         # SQLite comparte una conexión; Oracle obtiene una por operación del pool.
-        # Sus escrituras siguen serializadas entre procesos mediante AUTH_MUTEX.
+        # AUTH_MUTEX se toma solo cuando la operación exige serialización multi-fila entre procesos.
         with self.lock if self.test else nullcontext():
             conn = self.connection if self.test else self.pool.acquire()
             cur = conn.cursor()
@@ -126,11 +126,12 @@ class Store:
                 if write:
                     if self.test:
                         conn.execute("BEGIN IMMEDIATE")
-                    execute(
-                        "SELECT id FROM auth_mutex WHERE id=1"
-                        + ("" if self.test else " FOR UPDATE WAIT 5")
-                    )
-                    cur.fetchone()
+                    if serialize:
+                        execute(
+                            "SELECT id FROM auth_mutex WHERE id=1"
+                            + ("" if self.test else " FOR UPDATE WAIT 5")
+                        )
+                        cur.fetchone()
                 yield execute
                 if write:
                     conn.commit()
@@ -287,7 +288,7 @@ class Store:
             user = rows[0] if rows else None
             valid = verify(password, user, self.dummy_salt, uniform=True)
             if not valid or not user or not user["active"]:
-                with self.db(True) as run:
+                with self.db(True, serialize=False) as run:
                     self.access_event(run, name, host, "ACCESO_FALLIDO", "CREDENCIALES_O_ESTADO")
                 raise IdentityError("Usuario o contraseña incorrectos.", 401)
             upgrade = profile(user) != CURRENT
@@ -358,12 +359,12 @@ class Store:
             raise IdentityError("Tu sesión terminó. Inicia sesión de nuevo.", 401)
         user = rows[0]
         if now - user["seen"] > 60:
-            with self.db(True) as run:
+            with self.db(True, serialize=False) as run:
                 run("UPDATE auth_sessions SET seen=:now WHERE token_hash=:hash", now=now, hash=key)
         return {**public(user), "csrf": user["csrf"]}
 
     def logout(self, token, actor):
-        with self.db(True) as run:
+        with self.db(True, serialize=False) as run:
             run(
                 "DELETE FROM auth_sessions WHERE token_hash=:hash",
                 hash=hashlib.sha256(token.encode()).hexdigest(),
@@ -392,6 +393,7 @@ class Store:
         return name
 
     def update_user(self, name, display, role, admin, active, actor):
+        name = name.strip().lower()
         if not 2 <= len(display.strip()) <= 120 or role not in ("operator", "reader"):
             raise IdentityError("Revisa nombre y rol.", 422)
         with self.db(True) as run:
@@ -417,6 +419,7 @@ class Store:
             self.event(run, actor, "ACTUALIZAR_USUARIO", name)
 
     def password(self, name, new, actor, current=None):
+        name = name.strip().lower()
         password_policy(new, name)
         with self.db() as run:
             rows = self.rows(run("SELECT * FROM auth_users WHERE username=:name", name=name))
@@ -471,7 +474,7 @@ class Store:
         return True
 
     def release(self, name, holder):
-        with self.db(True) as run:
+        with self.db(True, serialize=False) as run:
             run(
                 "DELETE FROM auth_jobs WHERE name=:name AND holder=:holder",
                 name=name,
@@ -479,7 +482,7 @@ class Store:
             )
 
     def save_run(self, payload):
-        with self.db(True) as run:
+        with self.db(True, serialize=False) as run:
             text = json.dumps(payload, ensure_ascii=False)
             # El informe se acota a 100 hallazgos para conservar un tamaño controlado.
             if len(text.encode("utf-8")) > 30000:
@@ -511,7 +514,7 @@ class Store:
     def prune_transient(self, now=None):
         now = time.time() if now is None else now
         counts = {}
-        with self.db(True) as run:
+        with self.db(True, serialize=False) as run:
             counts["sessions"] = run(
                 "DELETE FROM auth_sessions WHERE expires<=:now OR seen<=:idle",
                 now=now,

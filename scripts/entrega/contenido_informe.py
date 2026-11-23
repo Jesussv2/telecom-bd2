@@ -39,9 +39,7 @@ def write(g):
     )
     p("Docente: " + team.get("teacher", "Eduardo Yauri Lozano"))
     p("Lima, " + team["updated_local_date"])
-    p(
-        "Empresa ficticia y datos sintéticos utilizados exclusivamente con fines académicos."
-    )
+    p("Empresa ficticia y datos sintéticos utilizados exclusivamente con fines académicos.")
 
     page("Resumen de la implementación")
     p(

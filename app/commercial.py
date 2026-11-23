@@ -6,6 +6,13 @@ from app.errors import BusinessError, ConcurrentChange
 def lock(cur, name, data=None, key=None):
     if name not in ('CONTRATO', 'LINEA'):
         return
+    if name == 'CONTRATO' and data is not None:
+        if data.get('id_cliente') is not None:
+            cur.execute(f'SELECT id_cliente FROM {SCHEMA}.CLIENTE WHERE id_cliente=:key FOR UPDATE WAIT 5', key=int(data['id_cliente']))
+            cur.fetchone()
+        if data.get('id_plan') is not None:
+            cur.execute(f'SELECT id_plan FROM {SCHEMA}.PLAN_SERVICIO WHERE id_plan=:key FOR UPDATE WAIT 5', key=int(data['id_plan']))
+            cur.fetchone()
     parents = set()
     previous_parent = None
     if name == 'CONTRATO' and key is not None:

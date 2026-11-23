@@ -233,19 +233,22 @@ class WebService(Service):
                 sigla = self._station_acronym(cur, station_id)
                 if sigla:
                     prefix = f"PE-ANT-{sigla}-" if name == "ANTENA" else f"PE-EQ-{sigla}-"
-            cur.execute(f"SELECT {column} FROM {SCHEMA}.{name}")
-            existing = [str(row[0]).strip() for row in cur.fetchall() if row[0] is not None]
-        taken = {item.upper() for item in existing}
-        highest = 0
-        for item in existing:
-            match = re.search(r"(\d+)$", item)
-            if match and len(match.group(1)) <= 9:
-                highest = max(highest, int(match.group(1)))
-        number = highest + 1
-        candidate = f"{prefix}{number:0{width}d}"
-        while candidate.upper() in taken:
-            number += 1
+            cur.execute(
+                f"SELECT MAX(TO_NUMBER(REGEXP_SUBSTR(TRIM({column}), '[0-9]{{1,9}}$'))) "
+                f"FROM {SCHEMA}.{name} WHERE REGEXP_LIKE(TRIM({column}), '[0-9]+$')"
+            )
+            row = cur.fetchone()
+            number = (int(row[0]) if row and row[0] is not None else 0) + 1
             candidate = f"{prefix}{number:0{width}d}"
+            while True:
+                cur.execute(
+                    f"SELECT 1 FROM {SCHEMA}.{name} WHERE UPPER(TRIM({column}))=:cand FETCH FIRST 1 ROWS ONLY",
+                    {"cand": candidate.upper()},
+                )
+                if cur.fetchone() is None:
+                    break
+                number += 1
+                candidate = f"{prefix}{number:0{width}d}"
         return {"field": column, "value": candidate}
 
     def check_unique(self, name, values, key=None, scope=None):
