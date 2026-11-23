@@ -15,18 +15,24 @@ if($soffice){
 $word=$null
 $document=$null
 $owned=$false
+$tmpBase=Join-Path $env:TEMP ('telecom_word_' + [guid]::NewGuid().ToString('N'))
+$tmpDoc=$tmpBase + '.docx'
+$tmpPdf=$tmpBase + '.pdf'
 try {
+    Copy-Item -LiteralPath $inputFile -Destination $tmpDoc -Force
     $word=New-Object -ComObject Word.Application
     if ($word.Documents.Count -ne 0) { throw 'La instancia no está vacía; no se modificó ningún documento abierto.' }
     $owned=$true
     $word.Visible=$false
     $word.DisplayAlerts=0
     $word.AutomationSecurity=3
-    $document=$word.Documents.Open($inputFile,$false,$true,$false)
+    $document=$word.Documents.Open($tmpDoc,$false,$true,$false)
     $document.Repaginate()
-    $document.ExportAsFixedFormat($outputFile,17)
+    $document.ExportAsFixedFormat($tmpPdf,17)
+    Copy-Item -LiteralPath $tmpPdf -Destination $outputFile -Force
     Write-Output ('PDF generado mediante Microsoft Word: '+$outputFile)
 } finally {
     if ($document) { $document.Close(0); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($document) }
     if ($word -and $owned) { $word.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($word) }
+    Remove-Item -LiteralPath $tmpDoc,$tmpPdf -Force -ErrorAction SilentlyContinue
 }

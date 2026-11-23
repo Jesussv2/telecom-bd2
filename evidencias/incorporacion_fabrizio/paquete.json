@@ -1,11 +1,11 @@
 {
   "status": "VERIFICADO",
   "archive": "output\\Entrega_BD2_Telecom_20261123.zip",
-  "sha256": "b70e047e253204df0f6f4a39cd3efc32baf57d3014bb010afe3d2241d11d9028",
-  "files": 524,
+  "sha256": "1423104b6248596d775b7dfecc0bf5cf14dffb18d7857d99a120bda89ae95986",
+  "files": 547,
   "report_pages": 39,
   "slides": 16,
   "private_material_matches": 0,
-  "source_git_base": "c7abf0dde32352e489f192b8748ef4dec6c5f0fd",
+  "source_git_base": "fdb2f7ae7fac40cdc91f202cf86bc48259754654",
   "requirements": 17
 }
