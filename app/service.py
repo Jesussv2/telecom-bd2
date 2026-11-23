@@ -21,7 +21,7 @@ def user_message(exc):
     if isinstance(exc,oracledb.Error):
         code=getattr(exc.args[0],'code',0)
         if code==41900: return 'La cuenta de consulta no tiene permiso para modificar datos.'
-        return {1:'Ya existe un registro con ese documento, número o código.',2290:'Revisa los estados, importes y fechas del formulario.',2291:'El registro relacionado no existe.',2292:'El registro tiene dependencias. Utiliza su estado para darlo de baja.',1400:'Completa todos los campos obligatorios.',1407:'Un campo obligatorio quedó vacío.',12899:'Un texto supera la longitud permitida.',1031:'La cuenta de consulta no tiene permiso para modificar datos.'}.get(code,f'No se pudo completar la operación en Oracle (código {code}). Revisa la conexión y vuelve a consultar.')
+        return {1:'Ya existe un registro con ese documento, número o código.',1438:'Un número supera el rango o la cantidad de dígitos permitidos.',2290:'Revisa los estados, importes y fechas del formulario.',2291:'El registro relacionado no existe.',2292:'El registro tiene dependencias. Utiliza su estado para darlo de baja.',1400:'Completa todos los campos obligatorios.',1407:'Un campo obligatorio quedó vacío.',12899:'Un texto supera la longitud permitida.',1031:'La cuenta de consulta no tiene permiso para modificar datos.'}.get(code,f'No se pudo completar la operación en Oracle (código {code}). Revisa la conexión y vuelve a consultar.')
     code=getattr(exc,'code',None)
     if code==121: return 'El documento no cumple las reglas: revisa fechas, unidades y campos obligatorios.'
     if code==13: return 'La cuenta no tiene permiso para esta operación.'

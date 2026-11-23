@@ -126,13 +126,44 @@ def validate_form(name, values, scope=None):
                 ):
                     raise ValueError()
                 rule_spec = spec.get("spec", {})
-                if (
-                    "minimum" in rule_spec
-                    and number < Decimal(str(rule_spec["minimum"]))
-                    or "maximum" in rule_spec
-                    and number > Decimal(str(rule_spec["maximum"]))
-                ):
-                    errors[path] = "El valor está fuera del rango permitido."
+                out_of_range = (
+                    ("minimum" in rule_spec and number < Decimal(str(rule_spec["minimum"])))
+                    or (
+                        "exclusiveMinimum" in rule_spec
+                        and number <= Decimal(str(rule_spec["exclusiveMinimum"]))
+                    )
+                    or ("maximum" in rule_spec and number > Decimal(str(rule_spec["maximum"])))
+                    or (
+                        "exclusiveMaximum" in rule_spec
+                        and number >= Decimal(str(rule_spec["exclusiveMaximum"]))
+                    )
+                    or ("maxAbs" in rule_spec and abs(number) > Decimal(str(rule_spec["maxAbs"])))
+                )
+                if out_of_range:
+                    if name in TABLES and "minimum" in rule_spec and "maximum" in rule_spec:
+                        errors[path] = (
+                            f"Debe estar entre {rule_spec['minimum']} y {rule_spec['maximum']}."
+                        )
+                    elif (
+                        name in TABLES
+                        and "minimum" in rule_spec
+                        and "exclusiveMaximum" in rule_spec
+                    ):
+                        errors[path] = (
+                            f"Debe ser mayor o igual a {rule_spec['minimum']} y menor que "
+                            f"{rule_spec['exclusiveMaximum']}."
+                        )
+                    elif (
+                        name in TABLES
+                        and "exclusiveMinimum" in rule_spec
+                        and "maximum" in rule_spec
+                    ):
+                        errors[path] = (
+                            f"Debe ser mayor que {rule_spec['exclusiveMinimum']} y menor o igual "
+                            f"a {rule_spec['maximum']}."
+                        )
+                    else:
+                        errors[path] = "El valor está fuera del rango permitido."
             except (ValueError, ArithmeticError):
                 errors[path] = (
                     "Escribe un número finito representable exactamente; para SMS usa un entero válido."

@@ -1,6 +1,7 @@
 """API local autenticada sobre los servicios de negocio compartidos de app/."""
 
 from app.database import BUSINESS_SCHEMA as SCHEMA
+import re
 import uuid
 from decimal import Decimal
 from bson import ObjectId
@@ -132,31 +133,114 @@ class WebService(Service):
                 row["antena"] = antennas.get(row["id_antena"], "Antena no disponible")
         return result
 
-    def check_unique(self, name, values, key=None, scope=None):
-        checks = {
-            "CLIENTE": ("numero_documento", ("tipo_documento", "numero_documento")),
-            "LINEA": ("numero", ("numero",)),
-        }
-        if name not in checks:
-            return
-        field, keys = checks[name]
-        primary = next(iter(fields(name)))
-        where = " AND ".join(k + "=:" + k for k in keys)
-        binds = {k: values[k] for k in keys}
-        if key is not None:
-            where += f" AND {primary}<>:record_key"
-            binds["record_key"] = int(key)
+    UNIQUE_RULES = {
+        "CLIENTE": [
+            (
+                "numero_documento",
+                ("tipo_documento", "numero_documento"),
+                "Ya existe un cliente con este tipo y número de documento.",
+                False,
+            ),
+        ],
+        "PLAN_SERVICIO": [
+            ("codigo", ("codigo",), "Ya existe un plan con este código.", True),
+            ("nombre", ("nombre",), "Ya existe un plan con este nombre.", True),
+        ],
+        "ESTACION_BASE": [
+            ("codigo", ("codigo",), "Ya existe una estación con este código.", True),
+            ("nombre", ("nombre",), "Ya existe una estación con este nombre.", True),
+        ],
+        "CONTRATO": [
+            ("codigo", ("codigo",), "Ya existe un contrato con este código.", True),
+        ],
+        "ANTENA": [
+            ("codigo", ("codigo",), "Ya existe una antena con este código.", True),
+        ],
+        "EQUIPO": [
+            (
+                "numero_serie",
+                ("numero_serie",),
+                "Ya existe un equipo con este número de serie.",
+                True,
+            ),
+        ],
+        "LINEA": [
+            ("numero", ("numero",), "Esta línea ya está registrada.", False),
+            ("iccid", ("iccid",), "Ya existe una línea con este ICCID.", True),
+            ("id_contrato", ("id_contrato",), "Este contrato ya tiene una línea asignada.", False),
+        ],
+        "PAGO": [
+            (
+                "numero_operacion",
+                ("numero_operacion",),
+                "Ya existe un pago con este número de operación.",
+                True,
+            ),
+        ],
+        "SOLICITUD_ATENCION": [
+            ("codigo", ("codigo",), "Ya existe una solicitud con este código.", True),
+        ],
+    }
+
+    CODE_SUGGESTIONS = {
+        "PLAN_SERVICIO": ("codigo", "PE-POST-", 3),
+        "ESTACION_BASE": ("codigo", "PE-EST-", 3),
+        "CONTRATO": ("codigo", "PE-CT-2026-", 4),
+        "ANTENA": ("codigo", "PE-ANT-", 3),
+        "EQUIPO": ("numero_serie", "PE-EQ-", 4),
+        "PAGO": ("numero_operacion", "PE-OP-2026-", 6),
+        "SOLICITUD_ATENCION": ("codigo", "PE-AT-2026-", 4),
+    }
+
+    def suggest_code(self, name):
+        self.check_name(name)
+        spec = self.CODE_SUGGESTIONS.get(name)
+        if not spec:
+            return {"field": None, "value": None}
+        column, prefix, width = spec
         with self.oracle() as conn, conn.cursor() as cur:
-            cur.execute(f"SELECT COUNT(*) FROM {SCHEMA}.{name} WHERE " + where, binds)
-            if cur.fetchone()[0]:
-                raise FormValidationError(
-                    {
-                        field: "Ya existe un cliente con este tipo y número de documento."
-                        if name == "CLIENTE"
-                        else "Esta línea ya está registrada."
-                    },
-                    scope,
+            cur.execute(f"SELECT {column} FROM {SCHEMA}.{name}")
+            existing = [str(row[0]).strip() for row in cur.fetchall() if row[0] is not None]
+        taken = {item.upper() for item in existing}
+        highest = 0
+        for item in existing:
+            match = re.search(r"(\d+)$", item)
+            if match and len(match.group(1)) <= 9:
+                highest = max(highest, int(match.group(1)))
+        number = highest + 1
+        candidate = f"{prefix}{number:0{width}d}"
+        while candidate.upper() in taken:
+            number += 1
+            candidate = f"{prefix}{number:0{width}d}"
+        return {"field": column, "value": candidate}
+
+    def check_unique(self, name, values, key=None, scope=None):
+        rules = self.UNIQUE_RULES.get(name)
+        if not rules:
+            return
+        primary = next(iter(fields(name)))
+        errors = {}
+        with self.oracle() as conn, conn.cursor() as cur:
+            for field, keys, message, case_insensitive in rules:
+                if name == "LINEA" and field == "id_contrato" and scope == "line":
+                    continue
+                if any(values.get(k) in (None, "") for k in keys):
+                    continue
+                clauses = [
+                    f"UPPER(TRIM({k}))=UPPER(TRIM(:{k}))" if case_insensitive else f"{k}=:{k}"
+                    for k in keys
+                ]
+                binds = {k: values[k] for k in keys}
+                if key is not None:
+                    clauses.append(f"{primary}<>:record_key")
+                    binds["record_key"] = int(key)
+                cur.execute(
+                    f"SELECT COUNT(*) FROM {SCHEMA}.{name} WHERE " + " AND ".join(clauses), binds
                 )
+                if cur.fetchone()[0]:
+                    errors[field] = message
+        if errors:
+            raise FormValidationError(errors, scope)
 
     def save(self, name, values, key=None, expected=None, actor="sistema", request_id=None):
         self.write_allowed()
@@ -182,6 +266,7 @@ class WebService(Service):
     def new_contract(self, contract, line, actor="sistema", request_id=None):
         self.write_allowed()
         c = validate_form("CONTRATO", contract, "contract")
+        self.check_unique("CONTRATO", c, scope="contract")
         line_values = validate_form("LINEA", dict(line, id_contrato=1), "line")
         self.check_unique("LINEA", line_values, scope="line")
         return changes.contract(self, c, line_values, actor, request_id or str(uuid.uuid4()))

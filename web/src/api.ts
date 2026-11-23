@@ -10,6 +10,10 @@ export type BsonSpec = {
   maxLength?: number;
   minimum?: number;
   maximum?: number;
+  exclusiveMinimum?: number;
+  exclusiveMaximum?: number;
+  scale?: number;
+  maxAbs?: string;
 };
 export type Field = {
   kind: string;

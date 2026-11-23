@@ -27,6 +27,26 @@ class FormatTests(unittest.TestCase):
         self.assertEqual(values['correo'],'')
         self.assertEqual(values['telefono_contacto'],'')
 
+    def test_oracle_numeric_ranges_and_1438_message(self):
+        import oracledb
+        from app.service import user_message
+        rows,_=fixture()
+        station=dict(zip(fields('ESTACION_BASE'),rows['ESTACION_BASE'][0]))
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('ESTACION_BASE',dict(station,latitud='-121211',longitud='181'))
+        self.assertEqual(set(error.exception.errors),{'latitud','longitud'})
+        antenna=dict(zip(fields('ANTENA'),rows['ANTENA'][0]))
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('ANTENA',dict(antenna,azimut='360',banda_mhz='0'))
+        self.assertEqual(set(error.exception.errors),{'azimut','banda_mhz'})
+        plan=dict(zip(fields('PLAN_SERVICIO'),rows['PLAN_SERVICIO'][0]))
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('PLAN_SERVICIO',dict(plan,cargo_mensual='100000000'))
+        self.assertIn('cargo_mensual',error.exception.errors)
+        class FakeOracleError(oracledb.Error): pass
+        err=FakeOracleError(type('Obj',(),{'code':1438})())
+        self.assertIn('rango',user_message(err))
+
 
 class NestedValidationTests(unittest.TestCase):
     def incident(self):

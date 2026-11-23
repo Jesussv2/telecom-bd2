@@ -111,6 +111,7 @@ class WebTests(unittest.TestCase):
             values=dict(zip(fields(name),records[0]))
             for key in ['codigo','numero_documento','numero','iccid','numero_operacion','numero_serie']:
                 if key in values: values[key]=self.tag+str(n)
+            if name in ('PLAN_SERVICIO','ESTACION_BASE'): values['nombre']=values['nombre']+' '+self.tag+str(n)
             if name=='CLIENTE': values['numero_documento']=self.document
             if name=='LINEA': values['numero']=self.mobile
             for key,spec in fields(name).items():
@@ -148,9 +149,15 @@ class WebTests(unittest.TestCase):
         self.assertEqual(response.status_code,201,response.text)
         self.created.extend([('CONTRATO',response.json()['id']),('LINEA',response.json()['line_id'])])
         contract['codigo']=self.tag+'F'
-        # El ICCID duplicado pasa la validación del número y fuerza rollback de Oracle.
         line['numero']=str(int(self.mobile)+1)
         response=self.client.post('/api/contracts',headers=self.headers,json={'contract':contract,'line':line})
+        self.assertEqual(response.status_code,422,response.text)
+        self.assertIn('iccid',response.json()['errors'])
+        self.assertEqual(self.client.get('/api/entities/CONTRATO',params={'q':contract['codigo']}).json()['total'],0)
+        # Incluso si una carrera concurrente omite check_unique, Oracle revierte el contrato.
+        from unittest.mock import patch
+        with patch.object(self.services['operator'],'check_unique',return_value=None):
+            response=self.client.post('/api/contracts',headers=self.headers,json={'contract':contract,'line':line})
         self.assertEqual(response.status_code,400,response.text)
         self.assertEqual(self.client.get('/api/entities/CONTRATO',params={'q':contract['codigo']}).json()['total'],0)
     def test_validation_and_static_application(self):
@@ -213,5 +220,21 @@ class WebTests(unittest.TestCase):
         connections=self.client.get('/api/entities/registros_conexion',params={'q':'980000001'}).json()
         self.assertEqual(connections['total'],1)
         self.assertEqual(connections['rows'][0]['id_linea'],1)
+    def test_station_duplicates_ranges_and_next_code(self):
+        self.login(); rows,_=fixture()
+        suggestion=self.client.get('/api/entities/ESTACION_BASE/next-code')
+        self.assertEqual(suggestion.status_code,200,suggestion.text)
+        body=suggestion.json()
+        self.assertEqual(body['field'],'codigo')
+        self.assertTrue(body['value'].startswith('PE-EST-'))
+        station=form('ESTACION_BASE',dict(zip(fields('ESTACION_BASE'),rows['ESTACION_BASE'][0])))
+        station['codigo']=station['codigo'].lower()
+        duplicate=self.client.post('/api/entities/ESTACION_BASE',headers=self.headers,json={'values':station})
+        self.assertEqual(duplicate.status_code,422,duplicate.text)
+        self.assertEqual(set(duplicate.json()['errors']),{'codigo','nombre'})
+        bad_coords=dict(station,codigo=body['value'],nombre='Estación rango '+self.tag,latitud='-121211',longitud='250')
+        invalid=self.client.post('/api/entities/ESTACION_BASE',headers=self.headers,json={'values':bad_coords})
+        self.assertEqual(invalid.status_code,422,invalid.text)
+        self.assertEqual(set(invalid.json()['errors']),{'latitud','longitud'})
 
 if __name__=='__main__': unittest.main()

@@ -337,6 +337,11 @@ def mount_routes(app, state, services, deps, operations, exporter):
             "page_size": page_size,
         }
 
+    @app.get("/api/entities/{name}/next-code")
+    def next_code(name: str, svc=Depends(service)):
+        entity(name)
+        return safe(svc.suggest_code(name))
+
     @app.get("/api/entities/{name}/{key}")
     def record(name: str, key: str, response: Response, svc=Depends(service)):
         entity(name)

@@ -272,7 +272,9 @@ class ChangesTests(unittest.TestCase):
     def test_station_location_participates_in_version_and_audit(self):
         tables, _ = fixture()
         values = form('ESTACION_BASE', dict(zip(fields('ESTACION_BASE'), tables['ESTACION_BASE'][0])))
-        values['codigo'] = 'AU-' + uuid.uuid4().hex[:10]
+        suffix = uuid.uuid4().hex[:10]
+        values['codigo'] = 'AU-' + suffix
+        values['nombre'] = 'Estación auditoría ' + suffix
         response = self.client.post('/api/entities/ESTACION_BASE', headers=self.headers(), json={'values': values})
         self.assertEqual(response.status_code, 201, response.text)
         key = response.json()['id']; self.created.append(('ESTACION_BASE', key))

@@ -68,13 +68,31 @@ function validate(entity: Entity, values: FormValues, omit: string[] = []) {
     if (field.kind === 'json' && field.spec) jsonErrors(value, field.spec, path, errors);
     if (['timestamp', 'date'].includes(field.kind))
       jsonErrors(value, { bsonType: 'date' }, path, errors);
-    if (field.kind === 'number' && field.spec) {
+    if (field.kind === 'number' && field.spec && !errors[path]) {
       const number = Number(value);
-      if (
-        (field.spec.minimum !== undefined && number < field.spec.minimum) ||
-        (field.spec.maximum !== undefined && number > field.spec.maximum)
-      )
-        errors[path] = 'El valor está fuera del rango permitido.';
+      const { minimum, maximum, exclusiveMinimum, exclusiveMaximum } = field.spec;
+      const outOfRange =
+        (minimum !== undefined && number < minimum) ||
+        (exclusiveMinimum !== undefined && number <= exclusiveMinimum) ||
+        (maximum !== undefined && number > maximum) ||
+        (exclusiveMaximum !== undefined && number >= exclusiveMaximum);
+      if (outOfRange) {
+        if (entity.storage === 'Oracle' && minimum !== undefined && maximum !== undefined)
+          errors[path] = `Debe estar entre ${minimum} y ${maximum}.`;
+        else if (
+          entity.storage === 'Oracle' &&
+          minimum !== undefined &&
+          exclusiveMaximum !== undefined
+        )
+          errors[path] = `Debe ser mayor o igual a ${minimum} y menor que ${exclusiveMaximum}.`;
+        else if (
+          entity.storage === 'Oracle' &&
+          exclusiveMinimum !== undefined &&
+          maximum !== undefined
+        )
+          errors[path] = `Debe ser mayor que ${exclusiveMinimum} y menor o igual a ${maximum}.`;
+        else errors[path] = 'El valor está fuera del rango permitido.';
+      }
     }
   }
   for (const [path, field] of Object.entries(entity.fields)) {
@@ -512,6 +530,42 @@ export default function RecordForm({
     [reviewPending, setReviewPending] = useState(false);
   const [baseline, setBaseline] = useState(() => JSON.stringify({ values, line }));
   const dirty = JSON.stringify({ values, line }) !== baseline;
+  useEffect(() => {
+    if (
+      row ||
+      ![
+        'PLAN_SERVICIO',
+        'ESTACION_BASE',
+        'CONTRATO',
+        'ANTENA',
+        'EQUIPO',
+        'PAGO',
+        'SOLICITUD_ATENCION',
+      ].includes(name)
+    )
+      return;
+    let active = true;
+    api<{ field: string | null; value: string | null }>('/entities/' + name + '/next-code')
+      .then((res) => {
+        if (!active || !res.field || !res.value) return;
+        const field = res.field;
+        const nextVal = res.value;
+        setValues((old) => {
+          if (old[field]) return old;
+          const updated = { ...old, [field]: nextVal };
+          setBaseline((prev) =>
+            prev === JSON.stringify({ values: old, line })
+              ? JSON.stringify({ values: updated, line })
+              : prev,
+          );
+          return updated;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [name, row]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {

@@ -1,6 +1,7 @@
 """Campos y etiquetas compartidos por interfaz y capa de negocio."""
 import re
 from datetime import datetime, timezone, timedelta
+from decimal import Decimal
 from scripts.modelo_telecom import TABLES, COLLECTIONS
 
 LIMA=timezone(timedelta(hours=-5), 'America/Lima')
@@ -13,6 +14,46 @@ def mongo_schema(name):
     schema=COLLECTIONS[name]['validator']
     return schema.get('$jsonSchema',schema.get('$and',[{}])[0].get('$jsonSchema'))
 
+def _oracle_number_spec(dtype, definition):
+    match = re.fullmatch(r"NUMBER\((\d+)(?:,(\d+))?\)", dtype)
+    if not match:
+        return None
+    precision, scale = int(match.group(1)), int(match.group(2) or 0)
+    max_abs = Decimal(10) ** (precision - scale) - (Decimal(10) ** (-scale))
+    spec = {
+        "bsonType": "int" if scale == 0 else "decimal",
+        "scale": scale,
+        "maxAbs": str(max_abs),
+    }
+    between = re.search(r"\bBETWEEN\s+(-?\d+(?:\.\d+)?)\s+AND\s+(-?\d+(?:\.\d+)?)", definition)
+    if between:
+        lo, hi = Decimal(between.group(1)), Decimal(between.group(2))
+        spec["minimum"] = int(lo) if lo == lo.to_integral_value() else float(lo)
+        spec["maximum"] = int(hi) if hi == hi.to_integral_value() else float(hi)
+    else:
+        for op, raw in re.findall(r"(>=|<=|>|<)\s*(-?\d+(?:\.\d+)?)", definition):
+            val = Decimal(raw)
+            num = int(val) if val == val.to_integral_value() else float(val)
+            if op == ">=":
+                spec["minimum"] = num
+            elif op == ">":
+                spec["exclusiveMinimum"] = num
+            elif op == "<=":
+                spec["maximum"] = num
+            elif op == "<":
+                spec["exclusiveMaximum"] = num
+    max_num = int(max_abs) if scale == 0 else float(max_abs)
+    if "maximum" not in spec and "exclusiveMaximum" not in spec:
+        spec["maximum"] = max_num
+    elif "maximum" in spec and Decimal(str(spec["maximum"])) > max_abs:
+        spec["maximum"] = max_num
+    if "minimum" not in spec and "exclusiveMinimum" not in spec:
+        spec["minimum"] = -max_num
+    elif "minimum" in spec and Decimal(str(spec["minimum"])) < -max_abs:
+        spec["minimum"] = -max_num
+    return spec
+
+
 def fields(name):
     if name in TABLES:
         result={}
@@ -23,7 +64,12 @@ def fields(name):
             enum=re.search(r"\bIN\s*\(([^)]+)\)",definition)
             ref=re.search(r'REFERENCES ([A-Z_]+)\((\w+)\)',definition)
             length=re.search(r'VARCHAR2\((\d+)\)',dtype)
-            result[key]={'kind':'number' if dtype.startswith('NUMBER') else 'timestamp' if dtype=='TIMESTAMP' else 'date' if dtype=='DATE' else 'string','integer':dtype.startswith('NUMBER') and ',' not in dtype,'required':'NOT NULL' in definition or 'PRIMARY KEY' in definition,'enum':re.findall(r"'([^']+)'",enum.group(1)) if enum else None,'ref':ref.groups() if ref else None,'maxLength':int(length.group(1)) if length else None,'readonly':'PRIMARY KEY' in definition}
+            readonly='PRIMARY KEY' in definition
+            entry={'kind':'number' if dtype.startswith('NUMBER') else 'timestamp' if dtype=='TIMESTAMP' else 'date' if dtype=='DATE' else 'string','integer':dtype.startswith('NUMBER') and ',' not in dtype,'required':'NOT NULL' in definition or 'PRIMARY KEY' in definition,'enum':re.findall(r"'([^']+)'",enum.group(1)) if enum else None,'ref':ref.groups() if ref else None,'maxLength':int(length.group(1)) if length else None,'readonly':readonly}
+            if entry['kind']=='number' and not readonly and not entry['ref']:
+                num_spec=_oracle_number_spec(dtype,definition)
+                if num_spec: entry['spec']=num_spec
+            result[key]=entry
         return result
     schema=mongo_schema(name)
     result={}
