@@ -4,6 +4,7 @@ from app.database import BUSINESS_SCHEMA as SCHEMA
 import hashlib
 import hmac
 import json
+import time
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -199,7 +200,13 @@ def mongo_write(svc, name, data, key, expected, actor, request_id, deleting=Fals
     if not deleting:
         data = dict(data, _id=oid)
 
+    deadline = time.monotonic() + 7.0
+
     def transaction(session):
+        if time.monotonic() > deadline:
+            raise Conflict(
+                "La operación superó el tiempo de coordinación entre motores. Consulta el registro antes de reintentar."
+            )
         collection = svc.db[name]
         before = collection.find_one({"_id": oid}, session=session) if key is not None else None
         if key is not None:
@@ -241,7 +248,7 @@ def mongo_write(svc, name, data, key, expected, actor, request_id, deleting=Fals
                 transaction,
                 read_concern=ReadConcern("snapshot"),
                 write_concern=WriteConcern("majority"),
-                max_commit_time_ms=8000,
+                max_commit_time_ms=7000,
             )
 
     if deleting:

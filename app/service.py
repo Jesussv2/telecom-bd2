@@ -9,6 +9,8 @@ from decimal import Decimal
 from bson import ObjectId
 import oracledb
 from pymongo import MongoClient
+from pymongo.read_concern import ReadConcern
+from pymongo.write_concern import WriteConcern
 from app.metadata import fields, LIMA
 from scripts.modelo_telecom import TABLES, COLLECTIONS
 from app.errors import BusinessError
@@ -236,15 +238,39 @@ class Service:
                     cur.execute(f'UPDATE {SCHEMA}.{name} SET '+','.join(k+'=:'+k for k in data)+f' WHERE {pk}=:record_id',dict(data,record_id=int(key)))
                     if cur.rowcount!=1: raise BusinessError('El registro ya no existe. Actualiza el listado.')
                 conn.commit(); return key
-            # Oracle se consulta antes de escribir en MongoDB; no es una transacción distribuida.
-            oid=ObjectId(str(key)) if key else ObjectId()
-            data['_id']=oid
+            # Bloquea las filas Oracle referenciadas en orden estable antes de escribir en MongoDB.
+            refs = []
+            for field, table in [
+                ('id_linea', 'LINEA'),
+                ('id_antena', 'ANTENA'),
+                ('id_equipo', 'EQUIPO'),
+                ('id_estacion', 'ESTACION_BASE'),
+                ('id_solicitud', 'SOLICITUD_ATENCION'),
+            ]:
+                if field in data:
+                    refs.append((table, field, int(data[field])))
+            for field, table in [('id_antena', 'ANTENA'), ('id_equipo', 'EQUIPO')]:
+                for value in data.get('recursos', {}).get(field, []):
+                    refs.append((table, field, int(value)))
+            for table, field, value in sorted(set(refs)):
+                cur.execute(
+                    f'SELECT {field} FROM {SCHEMA}.{table} WHERE {field}=:v FOR UPDATE WAIT 5',
+                    v=value,
+                )
+                if cur.fetchone() is None:
+                    raise BusinessError('El registro relacionado ya no existe. Revisa las referencias.')
+            oid = ObjectId(str(key)) if key else ObjectId()
+            data['_id'] = oid
+            target = self.db.get_collection(name, write_concern=WriteConcern('majority'))
             if key:
-                before=self.db[name].find_one({'_id':oid})
-                if before is None: raise BusinessError('El documento ya no existe. Actualiza el listado.')
-                after=updated_document(name,before,data)
-                if not self.db[name].replace_one({'_id':oid},after).matched_count: raise BusinessError('El documento ya no existe. Actualiza el listado.')
-            else: self.db[name].insert_one(data)
+                before = target.find_one({'_id': oid})
+                if before is None:
+                    raise BusinessError('El documento ya no existe. Actualiza el listado.')
+                after = updated_document(name, before, data)
+                if not target.replace_one({'_id': oid}, after).matched_count:
+                    raise BusinessError('El documento ya no existe. Actualiza el listado.')
+            else:
+                target.insert_one(data)
             return oid
     def delete(self,name,key):
         self.write_allowed(); self.check_name(name)
@@ -261,17 +287,18 @@ class Service:
                     'SOLICITUD_ATENCION':[('reportes_incidencia','id_solicitud')],
                 }
                 for collection,path in mongo_refs.get(name,()):
-                    if self.db[collection].find_one({path:int(key)},{'_id':1}):
+                    if self.db.get_collection(collection,read_concern=ReadConcern('majority')).find_one({path:int(key)},{'_id':1}):
                         raise BusinessError('Hay registros de monitoreo asociados. Conserva el registro y cambia su estado.')
                 cur.execute(f'DELETE FROM {SCHEMA}.{name} WHERE {pk}=:v',v=int(key))
                 if cur.rowcount!=1: raise BusinessError('El registro ya no existe.')
                 conn.commit()
-        elif not self.db[name].delete_one({'_id':ObjectId(str(key))}).deleted_count: raise BusinessError('El documento ya no existe.')
+        elif not self.db.get_collection(name,write_concern=WriteConcern('majority')).delete_one({'_id':ObjectId(str(key))}).deleted_count: raise BusinessError('El documento ya no existe.')
     def new_contract(self,contract,line):
         self.write_allowed(); c=decode('CONTRATO',contract)
         # La FK de la línea se asigna con el ID devuelto por Oracle.
         l=decode('LINEA',dict(line,id_contrato=1))
         with self.oracle() as conn, conn.cursor() as cur:
+            commercial.lock(cur,'CONTRATO',c)
             self.validate(cur,'CONTRATO',c)
             cid=self._insert(cur,'CONTRATO',c)
             l['id_contrato']=cid
