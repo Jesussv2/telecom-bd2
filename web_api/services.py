@@ -3,12 +3,13 @@
 from app.database import BUSINESS_SCHEMA as SCHEMA
 from datetime import datetime, timezone
 import re
+import threading
 import uuid
 from decimal import Decimal
 from bson import ObjectId
 import oracledb
 from pymongo import MongoClient
-from app.service import Service, parse_date
+from app.service import BusinessError, Service, parse_date
 from app.metadata import fields
 from scripts.modelo_telecom import TABLES
 from web_api.validation import FormValidationError, INTERNAL_CODE_TABLES, validate_form
@@ -34,6 +35,8 @@ class WebService(Service):
             tz_aware=True,
         )
         self.db = self.mongo[config["mongo_db"]]
+        self._pool_lock = threading.Lock()
+        self._closed = False
         self.pool = oracledb.create_pool(
             user=self.oracle_user,
             password=self.oracle_password,
@@ -47,13 +50,20 @@ class WebService(Service):
         )
 
     def oracle(self):
+        with self._pool_lock:
+            if self._closed:
+                raise RuntimeError("El servicio ya está cerrado.")
         conn = self.pool.acquire()
         conn.call_timeout = 10000
         return conn
 
     def close(self):
         self.mongo.close()
-        self.pool.close(force=True)
+        with self._pool_lock:
+            if self._closed:
+                return
+            self._closed = True
+            self.pool.close(force=True)
 
     def get(self, name, key):
         self.check_name(name)
@@ -98,6 +108,9 @@ class WebService(Service):
                 f"SELECT c.tipo_documento,c.numero_documento,ct.codigo,ct.estado,ct.fecha_inicio,ct.fecha_fin FROM {SCHEMA}.LINEA l JOIN {SCHEMA}.CONTRATO ct ON ct.id_contrato=l.id_contrato JOIN {SCHEMA}.CLIENTE c ON c.id_cliente=ct.id_cliente WHERE l.id_linea=:id",
                 id=line_id,
             )
+            row = cur.fetchone()
+            if row is None:
+                raise BusinessError("La línea seleccionada ya no existe.")
             result.update(
                 zip(
                     [
@@ -108,7 +121,7 @@ class WebService(Service):
                         "fecha_inicio",
                         "fecha_fin",
                     ],
-                    cur.fetchone(),
+                    row,
                 )
             )
             cur.execute(
@@ -121,15 +134,15 @@ class WebService(Service):
             ]
             ids = sorted({r["id_antena"] for r in result["conexiones"]})
             antennas = {}
-            if ids:
-                binds = {f"a{i}": v for i, v in enumerate(ids)}
+            for offset in range(0, len(ids), 900):
+                binds = {f"a{i}": v for i, v in enumerate(ids[offset : offset + 900])}
                 cur.execute(
                     f"SELECT id_antena,codigo FROM {SCHEMA}.ANTENA WHERE id_antena IN ("
                     + ",".join(":" + k for k in binds)
                     + ")",
                     binds,
                 )
-                antennas = dict(cur.fetchall())
+                antennas.update(cur.fetchall())
             for row in result["conexiones"]:
                 row["antena"] = antennas.get(row["id_antena"], "Antena no disponible")
         return result
@@ -315,8 +328,13 @@ class WebService(Service):
             cleaned.update({field: payload[field] for field in geography.VIRTUAL})
         else:
             cleaned = validate_form(name, payload)
+        current = (
+            self.get(name, str(key))
+            if key is not None
+            and (name in INTERNAL_CODE_TABLES or name in ("CLIENTE", "SOLICITUD_ATENCION"))
+            else None
+        )
         if key is not None and name in INTERNAL_CODE_TABLES:
-            current = self.get(name, str(key))
             if current is not None and cleaned.get("codigo") != current.get("codigo"):
                 raise FormValidationError(
                     {"codigo": "El código es generado por el sistema y no se puede modificar."}
@@ -328,7 +346,6 @@ class WebService(Service):
                 if name == "CLIENTE"
                 else "La fecha de apertura es asignada por el sistema y no se puede modificar."
             )
-            current = self.get(name, str(key))
             if current is not None and current.get(ts_field) is not None:
                 stored_dt = current[ts_field]
                 if isinstance(stored_dt, datetime):
@@ -339,7 +356,9 @@ class WebService(Service):
                     )
                 else:
                     stored_utc = parse_date(stored_dt, oracle=True)
-                if parse_date(cleaned[ts_field], oracle=True) != stored_utc:
+                if parse_date(cleaned[ts_field], oracle=True).replace(
+                    microsecond=0
+                ) != stored_utc.replace(microsecond=0):
                     raise FormValidationError({ts_field: ts_msg})
         self.check_unique(name, cleaned, key)
         return changes.save(self, name, cleaned, key, expected, actor, request_id)
@@ -485,6 +504,18 @@ class WebService(Service):
             "limit": limit,
         }
 
+    def matching_ids(self, table, query, limit=1000):
+        primary = next(iter(fields(table)))
+        clause, binds = self._query(table, query, None)
+        with self.oracle() as conn, conn.cursor() as cur:
+            cur.execute(
+                f"SELECT {primary} FROM {SCHEMA}.{table}"
+                + clause
+                + f" ORDER BY {primary} ASC FETCH NEXT :lim ROWS ONLY",
+                {**binds, "lim": int(limit)},
+            )
+            return [row[0] for row in cur]
+
     def _query(self, name, query="", status=None):
         # Alias web para la cola de atención; conserva las reglas del servicio base.
         if name == "SOLICITUD_ATENCION" and status == ("estado", "PENDIENTE"):
@@ -525,7 +556,7 @@ class WebService(Service):
             return clause, binds
         terms = [base]
         for key, target in refs.items():
-            ids = [key_ for key_, text in self.reference_choices(target, query, 1000)]
+            ids = self.matching_ids(target, query, 1000)
             if ids:
                 terms.append({key: {"$in": ids}})
         condition = {"$or": terms} if len(terms) > 1 else base
@@ -561,13 +592,15 @@ class WebService(Service):
                 if not ids:
                     continue
                 cols = list(fields(target))
-                binds = {f"v{i}": value for i, value in enumerate(ids)}
-                cur.execute(
-                    f"SELECT {','.join(cols)} FROM {SCHEMA}.{target} WHERE {cols[0]} IN ("
-                    + ",".join(":" + k for k in binds)
-                    + ")",
-                    binds,
-                )
-                records = [dict(zip(cols, row)) for row in cur.fetchall()]
+                records = []
+                for offset in range(0, len(ids), 900):
+                    binds = {f"v{i}": value for i, value in enumerate(ids[offset : offset + 900])}
+                    cur.execute(
+                        f"SELECT {','.join(cols)} FROM {SCHEMA}.{target} WHERE {cols[0]} IN ("
+                        + ",".join(":" + k for k in binds)
+                        + ")",
+                        binds,
+                    )
+                    records.extend(dict(zip(cols, row)) for row in cur.fetchall())
                 result[key] = self.choice_labels(target, records)
         return result

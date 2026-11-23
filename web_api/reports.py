@@ -100,15 +100,17 @@ def decimal_total(rows, key):
 def selected_rows(svc, sql, key, ids):
     rows = []
     ids = sorted(set(ids))
-    for offset in range(0, len(ids), 800):
-        binds = {f"v{i}": value for i, value in enumerate(ids[offset : offset + 800])}
-        rows.extend(
-            sql_rows(
-                svc,
+    if not ids:
+        return rows
+    with svc.oracle() as conn, conn.cursor() as cur:
+        for offset in range(0, len(ids), 800):
+            binds = {f"v{i}": value for i, value in enumerate(ids[offset : offset + 800])}
+            cur.execute(
                 sql + " WHERE " + key + " IN (" + ",".join(":" + name for name in binds) + ")",
                 binds,
             )
-        )
+            names = [description[0].lower() for description in cur.description]
+            rows.extend(dict(zip(names, row)) for row in cur.fetchmany(MAX_ROWS + 1))
     return rows
 
 
@@ -243,8 +245,10 @@ def build(svc, kind, month="", state=None, geo="", station=None):
         if state:
             condition["tipo"] = state
         ids = station_ids(svc, geo)
+        station_record = None
         if station is not None:
-            if svc.get("ESTACION_BASE", str(station)) is None:
+            station_record = svc.get("ESTACION_BASE", str(station))
+            if station_record is None:
                 raise FormValidationError({"station": "La estación no existe."})
             ids = [station] if ids is None else [station] if station in ids else []
         if ids is not None:
@@ -296,15 +300,20 @@ def build(svc, kind, month="", state=None, geo="", station=None):
     if geo == "pending":
         zone = "Estaciones sin clasificar"
     elif geo:
-        candidates = [r for r in by_code().values() if r["ubigeo"].startswith(geo)]
-        first = candidates[0]
+        catalog_map = by_code()
+        first = (
+            catalog_map[geo]
+            if len(geo) == 6 and geo in catalog_map
+            else next(r for r in catalog_map.values() if r["ubigeo"].startswith(geo))
+        )
         zone = (
             first["departamento"]
             + (" / " + first["provincia"] if len(geo) >= 4 else "")
             + (" / " + first["distrito"] if len(geo) == 6 else "")
         )
     if station:
-        zone += " / " + svc.get("ESTACION_BASE", str(station))["nombre"]
+        chosen = station_record if kind == "eventos" else svc.get("ESTACION_BASE", str(station))
+        zone += " / " + chosen["nombre"]
     filters = {"month": month, "state": state, "geo": geo, "station": station}
     description = (
         "Mes: "

@@ -49,8 +49,8 @@ def page(svc, entity="", record="", action="", user="", page=1, size=25):
             + ",".join(COLS)
             + f" FROM {SCHEMA}.AUDITORIA_WEB"
             + where
-            + f" ORDER BY fecha DESC,id DESC FETCH FIRST {limit} ROWS ONLY",
-            match,
+            + " ORDER BY fecha DESC,id DESC FETCH FIRST :fetch_limit ROWS ONLY",
+            {**match, "fetch_limit": limit},
         )
         rows = [dict(zip(COLS, row), motor="Oracle") for row in cur]
     rows += [

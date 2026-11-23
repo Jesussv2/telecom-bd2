@@ -2,6 +2,7 @@
 import re
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
+from functools import lru_cache
 from scripts.modelo_telecom import TABLES, COLLECTIONS
 
 LIMA=timezone(timedelta(hours=-5), 'America/Lima')
@@ -54,7 +55,8 @@ def _oracle_number_spec(dtype, definition):
     return spec
 
 
-def fields(name):
+@lru_cache(maxsize=32)
+def _fields(name):
     if name in TABLES:
         result={}
         for definition in TABLES[name]:
@@ -84,6 +86,10 @@ def fields(name):
                 result[path]={'kind':kind,'integer':types==['int','long'],'required':parent_required and key in required,'enum':spec.get('enum'),'spec':spec,'readonly':key=='version_esquema'}
     flatten(schema['properties'],required=schema['required'])
     return result
+
+
+def fields(name):
+    return dict(_fields(name))
 
 def present(value,kind=None):
     if value is None: return ''

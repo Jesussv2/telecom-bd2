@@ -122,6 +122,7 @@ def apply():
         db.auditoria_web.create_index([('fecha', -1), ('id', -1)], name='ix_audit_fecha')
         db.auditoria_web.create_index([('entidad', 1), ('registro', 1), ('fecha', -1)], name='ix_audit_registro')
         db.auditoria_web.create_index('operacion', name='ix_audit_operacion')
+        db.auditoria_web.create_index([('usuario', 1), ('fecha', -1)], name='ix_audit_usuario')
         for role, user, actions in [('telecom_web_operador', 'telecom_app', ['find', 'insert', 'update', 'remove']),
                                     ('telecom_web_lector', 'telecom_lector', ['find'])]:
             privileges = [{'resource': {'db': db.name, 'collection': name}, 'actions': actions} for name in COLLECTIONS]
@@ -137,12 +138,12 @@ def apply():
             cur.execute(DDL)
         cur.execute('SELECT index_name FROM user_indexes')
         indices = {r[0] for r in cur}
-        for name, columns in [('IX_AUDIT_FECHA', 'fecha DESC,id DESC'), ('IX_AUDIT_REGISTRO', 'entidad,registro,fecha DESC'), ('IX_AUDIT_OPERACION', 'operacion')]:
+        for name, columns in [('IX_AUDIT_FECHA', 'fecha DESC,id DESC'), ('IX_AUDIT_REGISTRO', 'entidad,registro,fecha DESC'), ('IX_AUDIT_OPERACION', 'operacion'), ('IX_AUDIT_USUARIO', 'usuario,fecha DESC')]:
             if name not in indices:
                 cur.execute('CREATE INDEX ' + name + ' ON AUDITORIA_WEB(' + columns + ')')
         cur.execute('GRANT SELECT,INSERT ON AUDITORIA_WEB TO TELECOM_APP')
         cur.execute('GRANT SELECT ON AUDITORIA_WEB TO TELECOM_LECTOR')
-    indices = '\nCREATE INDEX ix_audit_fecha ON AUDITORIA_WEB(fecha DESC,id DESC);\nCREATE INDEX ix_audit_registro ON AUDITORIA_WEB(entidad,registro,fecha DESC);\nCREATE INDEX ix_audit_operacion ON AUDITORIA_WEB(operacion);\n'
+    indices = '\nCREATE INDEX ix_audit_fecha ON AUDITORIA_WEB(fecha DESC,id DESC);\nCREATE INDEX ix_audit_registro ON AUDITORIA_WEB(entidad,registro,fecha DESC);\nCREATE INDEX ix_audit_operacion ON AUDITORIA_WEB(operacion);\nCREATE INDEX ix_audit_usuario ON AUDITORIA_WEB(usuario,fecha DESC);\n'
     (ROOT / 'oracle/08_auditoria.sql').write_text('-- Ejecutar como TELECOM_OWNER si la tabla no existe.\n' + DDL + ';' + indices + 'GRANT SELECT,INSERT ON AUDITORIA_WEB TO TELECOM_APP;\nGRANT SELECT ON AUDITORIA_WEB TO TELECOM_LECTOR;\n', encoding='utf-8')
     print('Auditoría persistente creada. Permisos de operación: agregar y consultar; sin editar ni eliminar historial.')
 

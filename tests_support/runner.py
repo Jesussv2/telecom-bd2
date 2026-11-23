@@ -81,7 +81,7 @@ class Sandbox:
             cur.execute(f'CREATE TABLE {owner}.ESTACION_UBIGEO (id_estacion NUMBER(10) PRIMARY KEY REFERENCES {owner}.ESTACION_BASE(id_estacion) ON DELETE CASCADE,ubigeo VARCHAR2(6) NOT NULL REFERENCES {owner}.UBIGEO_PERU(ubigeo))')
             cur.execute(f'CREATE INDEX {owner}.ix_estacion_ubigeo ON {owner}.ESTACION_UBIGEO(ubigeo)')
             cur.execute(AUDIT_DDL.replace('CREATE TABLE AUDITORIA_WEB', f'CREATE TABLE {owner}.AUDITORIA_WEB'))
-            for name, columns in [('ix_audit_fecha', 'fecha DESC,id DESC'), ('ix_audit_registro', 'entidad,registro,fecha DESC'), ('ix_audit_operacion', 'operacion')]:
+            for name, columns in [('ix_audit_fecha', 'fecha DESC,id DESC'), ('ix_audit_registro', 'entidad,registro,fecha DESC'), ('ix_audit_operacion', 'operacion'), ('ix_audit_usuario', 'usuario,fecha DESC')]:
                 cur.execute(f'CREATE INDEX {owner}.{name} ON {owner}.AUDITORIA_WEB({columns})')
             for name, records in rows.items():
                 columns = list(fields(name))

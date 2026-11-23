@@ -7,7 +7,7 @@ import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from app.metadata import fields
-from app.service import decode, BusinessError
+from app.service import BusinessError
 from scripts.modelo_telecom import TABLES
 from web_api.validation import FormValidationError
 
@@ -225,31 +225,6 @@ def decorate(svc, rows):
     return rows
 
 
-def save_station(svc, values, key):
-    place = location(values)
-    raw = decode("ESTACION_BASE", dict(values, distrito=place["distrito"]))
-    with svc.oracle() as conn, conn.cursor() as cur:
-        svc.validate(cur, "ESTACION_BASE", raw, key)
-        if key is None:
-            key = svc._insert(cur, "ESTACION_BASE", raw)
-        else:
-            cur.execute(
-                f"UPDATE {SCHEMA}.ESTACION_BASE SET "
-                + ",".join(k + "=:" + k for k in raw)
-                + " WHERE id_estacion=:record_key",
-                dict(raw, record_key=int(key)),
-            )
-            if cur.rowcount != 1:
-                raise BusinessError("El registro ya no existe. Actualiza el listado.")
-        cur.execute(
-            f"MERGE INTO {SCHEMA}.ESTACION_UBIGEO g USING (SELECT :id_estacion AS id_estacion,:ubigeo AS ubigeo FROM dual) s ON (g.id_estacion=s.id_estacion) WHEN MATCHED THEN UPDATE SET g.ubigeo=s.ubigeo WHEN NOT MATCHED THEN INSERT (id_estacion,ubigeo) VALUES (s.id_estacion,s.ubigeo)",
-            id_estacion=int(key),
-            ubigeo=place["ubigeo"],
-        )
-        conn.commit()
-    return int(key)
-
-
 def page(svc, name, q, status, page_size, offset, sort, desc, geo):
     if name not in GEO_MODULES:
         raise FormValidationError(
@@ -281,22 +256,28 @@ def page(svc, name, q, status, page_size, offset, sort, desc, geo):
             cur.execute(
                 f"SELECT {','.join(cols)} FROM {SCHEMA}.{name}"
                 + clause
-                + f" ORDER BY {order} OFFSET {offset} ROWS FETCH NEXT {page_size} ROWS ONLY",
-                binds,
+                + f" ORDER BY {order} OFFSET :page_offset ROWS FETCH NEXT :page_limit ROWS ONLY",
+                {**binds, "page_offset": offset, "page_limit": page_size},
             )
             rows = [dict(zip(cols, row)) for row in cur]
         if name == "ESTACION_BASE":
             rows = decorate(svc, rows)
         return rows, total, offset // page_size + 1
-    ids = station_ids(svc, geo)
     condition = svc._query(name, q, status)
     if name == "eventos_red":
-        match = {"id_estacion": {"$in": ids}}
+        match = {"id_estacion": {"$in": station_ids(svc, geo)}}
     else:
         zone, binds = station_clause(geo)
+        needed = (
+            [("ANTENA", "id_antena"), ("EQUIPO", "id_equipo")]
+            if name == "reportes_incidencia"
+            else [("EQUIPO", "id_equipo")]
+            if name == "logs_tecnicos"
+            else [("ANTENA", "id_antena")]
+        )
         with svc.oracle() as conn, conn.cursor() as cur:
             resource_ids = {}
-            for table, primary in [("ANTENA", "id_antena"), ("EQUIPO", "id_equipo")]:
+            for table, primary in needed:
                 cur.execute(
                     f"SELECT {primary} FROM {SCHEMA}.{table} WHERE id_estacion IN (SELECT gs.id_estacion FROM {SCHEMA}.ESTACION_BASE gs WHERE "
                     + zone
@@ -311,7 +292,7 @@ def page(svc, name, q, status, page_size, offset, sort, desc, geo):
                 ]
             }
         else:
-            key = "id_equipo" if name == "logs_tecnicos" else "id_antena"
+            key = needed[0][1]
             match = {key: {"$in": resource_ids[key]}}
     condition = {"$and": [condition, match]}
     total = svc.db[name].count_documents(condition)

@@ -110,4 +110,8 @@ CREATE INDEX ix_equipo_estacion ON EQUIPO (id_estacion);
 
 CREATE INDEX ix_pago_contrato_fecha ON PAGO (id_contrato,fecha_pago);
 
+CREATE INDEX ix_pago_estado_fecha ON PAGO (estado,fecha_pago DESC);
+
 CREATE INDEX ix_solicitud_linea_estado ON SOLICITUD_ATENCION (id_linea,estado);
+
+CREATE INDEX ix_solicitud_estado_apertura ON SOLICITUD_ATENCION (estado,fecha_apertura DESC);

@@ -157,7 +157,7 @@ class Service:
         return condition
     def list(self,name,query='',limit=300,offset=0,status=None,sort=None,descending=False):
         self.check_name(name)
-        limit=max(1,min(int(limit),1000)); offset=max(0,int(offset))
+        limit=max(1,min(int(limit),1001)); offset=max(0,int(offset))
         allowed=set(fields(name))|({'_id'} if name in COLLECTIONS else set())
         if sort is not None and sort not in allowed: raise BusinessError('Columna no permitida.')
         if name in TABLES:
@@ -165,7 +165,7 @@ class Service:
             sort=sort or cols[0]; order=sort+(' DESC' if descending else ' ASC')
             if sort!=cols[0]: order+=','+cols[0]+' ASC'
             with self.oracle() as conn, conn.cursor() as cur:
-                cur.execute(f'SELECT {",".join(cols)} FROM {SCHEMA}.{name}'+clause+f' ORDER BY {order} OFFSET {offset} ROWS FETCH NEXT {limit} ROWS ONLY',binds)
+                cur.execute(f'SELECT {",".join(cols)} FROM {SCHEMA}.{name}'+clause+f' ORDER BY {order} OFFSET :page_offset ROWS FETCH NEXT :page_limit ROWS ONLY',{**binds,'page_offset':offset,'page_limit':limit})
                 return [dict(zip(cols,row)) for row in cur]
         condition=self._query(name,query,status)
         sort=sort or '_id'; order=[(sort,-1 if descending or sort=='_id' else 1)]
