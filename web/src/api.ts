@@ -20,6 +20,7 @@ export type Field = {
   integer?: boolean;
   required: boolean;
   readonly?: boolean;
+  immutable?: boolean;
   required_with_group?: string;
   enum?: (string | number)[];
   ref?: [string, string] | null;

@@ -10,7 +10,7 @@ from pymongo import MongoClient
 from app.service import Service
 from app.metadata import fields
 from scripts.modelo_telecom import TABLES
-from web_api.validation import FormValidationError, validate_form
+from web_api.validation import FormValidationError, INTERNAL_CODE_TABLES, validate_form
 from web_api import geography, changes
 
 
@@ -227,7 +227,9 @@ class WebService(Service):
                 if any(values.get(k) in (None, "") for k in keys):
                     continue
                 clauses = [
-                    f"UPPER(TRIM({k}))=UPPER(TRIM(:{k}))" if case_insensitive else f"{k}=:{k}"
+                    f"REGEXP_REPLACE(UPPER(TRIM({k})),'[[:space:]]+',' ')=REGEXP_REPLACE(UPPER(TRIM(:{k})),'[[:space:]]+',' ')"
+                    if case_insensitive
+                    else f"{k}=:{k}"
                     for k in keys
                 ]
                 binds = {k: values[k] for k in keys}
@@ -245,12 +247,25 @@ class WebService(Service):
     def save(self, name, values, key=None, expected=None, actor="sistema", request_id=None):
         self.write_allowed()
         self.check_name(name)
+        payload = dict(values)
+        if (
+            key is None
+            and name in INTERNAL_CODE_TABLES
+            and not str(payload.get("codigo") or "").strip()
+        ):
+            payload["codigo"] = self.suggest_code(name)["value"]
         if name == "ESTACION_BASE":
-            place = geography.location(values)
-            cleaned = validate_form(name, dict(values, distrito=place["distrito"]))
-            cleaned.update({field: values[field] for field in geography.VIRTUAL})
+            place = geography.location(payload)
+            cleaned = validate_form(name, dict(payload, distrito=place["distrito"]))
+            cleaned.update({field: payload[field] for field in geography.VIRTUAL})
         else:
-            cleaned = validate_form(name, values)
+            cleaned = validate_form(name, payload)
+        if key is not None and name in INTERNAL_CODE_TABLES:
+            current = self.get(name, str(key))
+            if current is not None and cleaned.get("codigo") != current.get("codigo"):
+                raise FormValidationError(
+                    {"codigo": "El código es generado por el sistema y no se puede modificar."}
+                )
         self.check_unique(name, cleaned, key)
         return changes.save(self, name, cleaned, key, expected, actor, request_id)
 
@@ -265,7 +280,10 @@ class WebService(Service):
 
     def new_contract(self, contract, line, actor="sistema", request_id=None):
         self.write_allowed()
-        c = validate_form("CONTRATO", contract, "contract")
+        payload = dict(contract)
+        if not str(payload.get("codigo") or "").strip():
+            payload["codigo"] = self.suggest_code("CONTRATO")["value"]
+        c = validate_form("CONTRATO", payload, "contract")
         self.check_unique("CONTRATO", c, scope="contract")
         line_values = validate_form("LINEA", dict(line, id_contrato=1), "line")
         self.check_unique("LINEA", line_values, scope="line")

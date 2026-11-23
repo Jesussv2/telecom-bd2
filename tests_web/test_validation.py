@@ -46,6 +46,7 @@ class FormatTests(unittest.TestCase):
         class FakeOracleError(oracledb.Error): pass
         err=FakeOracleError(type('Obj',(),{'code':1438})())
         self.assertIn('rango',user_message(err))
+        self.assertEqual(validate_form('ESTACION_BASE',dict(station,nombre='  EB   Miraflores  '))['nombre'],'EB Miraflores')
 
 
 class NestedValidationTests(unittest.TestCase):

@@ -373,7 +373,7 @@ function Fields({
                   'aria-invalid': !!errors[path],
                   'aria-required': f.required,
                   'aria-describedby': describedBy,
-                  disabled,
+                  disabled: disabled || Boolean(f.immutable),
                   id,
                   onBlur: () => blur(path),
                 };

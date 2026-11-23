@@ -229,6 +229,7 @@ class WebTests(unittest.TestCase):
         self.assertTrue(body['value'].startswith('PE-EST-'))
         station=form('ESTACION_BASE',dict(zip(fields('ESTACION_BASE'),rows['ESTACION_BASE'][0])))
         station['codigo']=station['codigo'].lower()
+        station['nombre']=station['nombre'].replace(' ','   ').lower()
         duplicate=self.client.post('/api/entities/ESTACION_BASE',headers=self.headers,json={'values':station})
         self.assertEqual(duplicate.status_code,422,duplicate.text)
         self.assertEqual(set(duplicate.json()['errors']),{'codigo','nombre'})
@@ -236,5 +237,16 @@ class WebTests(unittest.TestCase):
         invalid=self.client.post('/api/entities/ESTACION_BASE',headers=self.headers,json={'values':bad_coords})
         self.assertEqual(invalid.status_code,422,invalid.text)
         self.assertEqual(set(invalid.json()['errors']),{'latitud','longitud'})
+        # Código interno autogenerado si viene vacío e inmutable al editar.
+        auto=dict(station,codigo='',nombre='Estación   auto  '+self.tag)
+        created_id=self.create('ESTACION_BASE',auto)
+        stored=self.client.get('/api/entities/ESTACION_BASE/'+str(created_id)).json()
+        self.assertEqual(stored['codigo'],body['value'])
+        self.assertEqual(stored['nombre'],'Estación auto '+self.tag)
+        altered=form('ESTACION_BASE',stored)
+        altered['codigo']='PE-OTRO-999'
+        rejected=self.client.put('/api/entities/ESTACION_BASE/'+str(created_id),headers=self.conditional('ESTACION_BASE',created_id),json={'values':altered})
+        self.assertEqual(rejected.status_code,422,rejected.text)
+        self.assertIn('codigo',rejected.json()['errors'])
 
 if __name__=='__main__': unittest.main()

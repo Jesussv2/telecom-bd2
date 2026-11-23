@@ -8,6 +8,13 @@ from app.numbers import decimal_value, bson_decimal
 from web_api.nested_validation import json_errors
 
 DOCUMENT_LENGTHS = {"DNI": 8, "CE": 9, "RUC": 11}
+INTERNAL_CODE_TABLES = {
+    "PLAN_SERVICIO",
+    "ESTACION_BASE",
+    "CONTRATO",
+    "ANTENA",
+    "SOLICITUD_ATENCION",
+}
 INPUT_RULES = {
     "CLIENTE": {
         "numero_documento": {
@@ -90,6 +97,8 @@ def validate_form(name, values, scope=None):
         value = cleaned.get(path)
         if isinstance(value, str):
             value = value.strip()
+            if path == "nombre":
+                value = re.sub(r"\s+", " ", value)
             cleaned[path] = value
         if value is None or value == "":
             if spec["required"]:

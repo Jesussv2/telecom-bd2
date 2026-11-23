@@ -8,7 +8,7 @@ from app.serialization import json_safe as safe
 from app.metadata import GROUPS, LABELS, fields, label, mongo_schema
 from app.presentation import COLUMNS, SECTIONS, SINGULAR, creation_title, filter_field
 from scripts.modelo_telecom import TABLES, COLLECTIONS
-from web_api.validation import INPUT_RULES
+from web_api.validation import INPUT_RULES, INTERNAL_CODE_TABLES
 from web_api import geography, reports, report_export, changes, audit, integrity
 
 from web_api.models import (
@@ -183,6 +183,9 @@ def mount_routes(app, state, services, deps, operations, exporter):
                     ):
                         descriptor["required_with_group"] = parent
                 descriptors[key] = descriptor
+            if name in INTERNAL_CODE_TABLES and "codigo" in descriptors:
+                descriptors["codigo"]["immutable"] = True
+                descriptors["codigo"]["hint"] = "Código generado automáticamente por el sistema."
             if name == "ESTACION_BASE":
                 descriptors["distrito"]["readonly"] = True
                 descriptors.update(geography.VIRTUAL)
