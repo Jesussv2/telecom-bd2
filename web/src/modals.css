@@ -162,6 +162,77 @@
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+.json-detail {
+  display: grid;
+  gap: 10px;
+}
+.json-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px 20px;
+  padding: 16px 18px;
+  margin: 0;
+  background: var(--ui-page);
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+}
+.json-kv-cell {
+  min-width: 0;
+}
+.json-kv-cell.is-wide {
+  grid-column: 1 / -1;
+}
+.json-kv-cell > dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ui-muted);
+  margin: 0 0 3px;
+}
+.json-kv-cell > dd {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ui-text);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.json-item-list {
+  display: grid;
+  gap: 12px;
+}
+.json-item-card {
+  display: grid;
+  gap: 8px;
+}
+.json-item-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.json-empty {
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+.json-raw {
+  font-size: 13px;
+}
+.json-raw summary {
+  cursor: pointer;
+  color: var(--ui-action);
+  font-weight: 500;
+  width: fit-content;
+  padding: 4px 0;
+}
+.json-raw summary:focus-visible {
+  outline: 2px solid var(--ui-action);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.json-raw pre {
+  margin-top: 8px;
+  font-size: 12.5px;
+}
 .record-dialog.record-details > .record-details-actions {
   margin: 0;
   padding: 16px 28px;

@@ -51,6 +51,7 @@ import {
   send,
   useToken,
   human,
+  lima,
   display,
   displayName,
   nested,
@@ -169,6 +170,111 @@ function Brand() {
       <strong>
         telecom<span>.</span>
       </strong>
+    </div>
+  );
+}
+
+const JSON_LABELS: Record<string, string> = {
+  lote: 'Lote',
+  pais: 'País',
+  distrito: 'Distrito',
+  provincia: 'Provincia',
+  departamento: 'Departamento',
+  simulado: 'Simulado',
+  origen: 'Origen',
+  zona_horaria: 'Zona horaria',
+  servicio: 'Servicio',
+  fecha: 'Fecha',
+  descripcion: 'Descripción',
+  autor: 'Responsable',
+  nombre: 'Nombre',
+  ruta: 'Ruta',
+  tipo: 'Tipo',
+  codigo: 'Código',
+  estacion: 'Estación',
+  linea: 'Línea',
+  tecnologia: 'Tecnología',
+  metadatos: 'Metadatos',
+};
+
+function jsonKeyLabel(key: string) {
+  return JSON_LABELS[key.toLowerCase()] ?? human(key);
+}
+
+function unwrapBson(value: Json): string | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const entries = Object.entries(value);
+  if (entries.length !== 1) return null;
+  const [tag, raw] = entries[0];
+  if (tag === '$date' && typeof raw === 'string') return lima(raw);
+  if ((tag === '$oid' || tag === '$numberDecimal' || tag === '$numberLong') && raw !== null)
+    return String(raw);
+  return null;
+}
+
+function JsonValue({ value, keyName }: { value: Json; keyName?: string }) {
+  if (value === null || value === undefined || value === '')
+    return <span className="json-empty">Sin especificar</span>;
+  if (typeof value === 'boolean') return <>{value ? 'Sí' : 'No'}</>;
+  if (typeof value === 'number') return <>{String(value)}</>;
+  if (typeof value === 'string') {
+    if (keyName === 'fecha' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return <>{lima(value)}</>;
+    return <>{value}</>;
+  }
+  const bson = unwrapBson(value);
+  if (bson !== null) return <>{bson}</>;
+  if (Array.isArray(value)) {
+    if (!value.length) return <span className="json-empty">Sin elementos</span>;
+    if (value.every((item) => item === null || typeof item !== 'object'))
+      return <>{value.map((item) => String(item)).join(', ')}</>;
+    return (
+      <div className="json-item-list">
+        {value.map((item, idx) => (
+          <div className="json-item-card" key={idx}>
+            <div className="json-item-title">Registro {idx + 1}</div>
+            <JsonValue value={item} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  const entries = Object.entries(value);
+  if (!entries.length) return <span className="json-empty">Sin datos adicionales</span>;
+  return (
+    <dl className="json-kv-grid">
+      {entries.map(([k, v]) => {
+        const nestedObj = v !== null && typeof v === 'object' && unwrapBson(v) === null;
+        return (
+          <div className={'json-kv-cell' + (nestedObj ? ' is-wide' : '')} key={k}>
+            <dt>{jsonKeyLabel(k)}</dt>
+            <dd>
+              <JsonValue value={v} keyName={k} />
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+function JsonDetail({ value }: { value: Json }) {
+  const emptyObj =
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 0;
+  const emptyArr = Array.isArray(value) && value.length === 0;
+  if (emptyObj || emptyArr)
+    return (
+      <span className="json-empty">{emptyArr ? 'Sin registros' : 'Sin datos adicionales'}</span>
+    );
+  return (
+    <div className="json-detail">
+      <JsonValue value={value} />
+      <details className="json-raw">
+        <summary>Ver JSON técnico</summary>
+        <pre>{JSON.stringify(value, null, 2)}</pre>
+      </details>
     </div>
   );
 }
@@ -292,7 +398,7 @@ function RecordDetails({
                           ) : f.ref ? (
                             reference(key, value)
                           ) : f.kind === 'json' ? (
-                            <pre>{JSON.stringify(value, null, 2)}</pre>
+                            <JsonDetail value={value} />
                           ) : row[key + '_nombre'] ? (
                             displayName(String(row[key + '_nombre']))
                           ) : key === 'nombre' ? (
