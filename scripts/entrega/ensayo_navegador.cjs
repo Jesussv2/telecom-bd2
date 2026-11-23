@@ -61,7 +61,7 @@ const accounts = JSON.parse(process.env.WEB_LOGIN_CONFIG);
     await shot('05-expediente');
     checks.push('Expediente con datos comerciales y documentos relacionados');
     const doc=String(89000000+Date.now()%1000000);
-    const values={tipo_documento:'DNI',numero_documento:doc,nombre:'Cliente temporal del ensayo',correo:'ensayo@example.test',telefono_contacto:'+51970000001',fecha_registro:'2026-11-09T12:00:00Z',estado:'ACTIVO'};
+    const values={tipo_documento:'DNI',numero_documento:doc,nombre:'Cliente temporal del ensayo',correo:'ensayo@example.test',telefono_contacto:'+5193'+doc.slice(-7),fecha_registro:'2026-11-09T12:00:00Z',estado:'ACTIVO'};
     const created=await api('/entities/CLIENTE','POST',{values});
     assert.equal(created.status,201);const id=created.body.id;
     await route('/module/CLIENTE?q='+doc);

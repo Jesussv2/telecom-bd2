@@ -141,6 +141,12 @@ class WebService(Service):
                 "Ya existe un cliente con este tipo y número de documento.",
                 False,
             ),
+            (
+                "telefono_contacto",
+                ("telefono_contacto",),
+                "Ya existe un cliente con este teléfono de contacto.",
+                False,
+            ),
         ],
         "PLAN_SERVICIO": [
             ("codigo", ("codigo",), "Ya existe un plan con este código.", True),

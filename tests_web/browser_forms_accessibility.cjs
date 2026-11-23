@@ -136,7 +136,7 @@ const accounts=JSON.parse(process.env.WEB_LOGIN_CONFIG),folder=process.env.BD2_T
   await closeModal();result.checks.push('Conflicto real entre escritores, comparación y foco contenido en el diálogo');
 
   const sourceClient=(await api('/entities/CLIENTE/1')).body,values=formValues(meta.entities.CLIENTE,sourceClient);
-  Object.assign(values,{numero_documento:'79878787',nombre:'Cliente temporal con auditoría'});
+  Object.assign(values,{numero_documento:'79878787',telefono_contacto:'+51939878787',nombre:'Cliente temporal con auditoría'});
   const created=await api('/entities/CLIENTE','POST',{values});assert.equal(created.status,201);const clientKey=created.body.id;
   await route('/module/CLIENTE?q=79878787');await page.getByRole('button',{name:'Eliminar '+clientKey,exact:true}).click();
   const confirmation=page.getByRole('dialog');assert.ok((await confirmation.innerText()).includes('Cliente temporal con auditoría'));

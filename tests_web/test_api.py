@@ -112,7 +112,9 @@ class WebTests(unittest.TestCase):
             for key in ['codigo','numero_documento','numero','iccid','numero_operacion','numero_serie']:
                 if key in values: values[key]=self.tag+str(n)
             if name in ('PLAN_SERVICIO','ESTACION_BASE'): values['nombre']=values['nombre']+' '+self.tag+str(n)
-            if name=='CLIENTE': values['numero_documento']=self.document
+            if name=='CLIENTE':
+                values['numero_documento']=self.document
+                values['telefono_contacto']='+51'+str(960000000+int(self.document[-7:]))
             if name=='LINEA': values['numero']=self.mobile
             for key,spec in fields(name).items():
                 if spec.get('ref'): values[key]=ids[spec['ref'][0]]
@@ -174,7 +176,7 @@ class WebTests(unittest.TestCase):
     def test_peruvian_validation_normalization_and_duplicates(self):
         self.login(); rows,_=fixture()
         values=form('CLIENTE',dict(zip(fields('CLIENTE'),rows['CLIENTE'][0])))
-        values.update(numero_documento=self.document,nombre='Cliente prueba de formatos',correo='ana@DOMINIO.TEST',telefono_contacto='+51 (970) 000-001')
+        values.update(numero_documento=self.document,nombre='Cliente prueba de formatos',correo='ana@DOMINIO.TEST',telefono_contacto='+51 (961) 000-001')
         invalid=dict(values,numero_documento='ABC',correo='ana@@dominio',telefono_contacto='123')
         response=self.client.post('/api/entities/CLIENTE',headers=self.headers,json={'values':invalid})
         self.assertEqual(response.status_code,422,response.text)
@@ -182,13 +184,19 @@ class WebTests(unittest.TestCase):
         key=self.create('CLIENTE',values)
         stored=self.client.get('/api/entities/CLIENTE/'+str(key)).json()
         self.assertEqual(stored['correo'],'ana@dominio.test')
-        self.assertEqual(stored['telefono_contacto'],'+51970000001')
+        self.assertEqual(stored['telefono_contacto'],'+51961000001')
         duplicate=self.client.post('/api/entities/CLIENTE',headers=self.headers,json={'values':values})
         self.assertEqual(duplicate.status_code,422,duplicate.text)
         self.assertIn('numero_documento',duplicate.json()['errors'])
+        self.assertIn('telefono_contacto',duplicate.json()['errors'])
+        # Teléfono repetido en otro documento se rechaza; correo libre sí se permite.
+        dup_phone=dict(values,tipo_documento='RUC',numero_documento='20990009999',telefono_contacto='961000001')
+        rejected_phone=self.client.post('/api/entities/CLIENTE',headers=self.headers,json={'values':dup_phone})
+        self.assertEqual(rejected_phone.status_code,422,rejected_phone.text)
+        self.assertEqual(set(rejected_phone.json()['errors']),{'telefono_contacto'})
         response=self.client.put('/api/entities/CLIENTE/'+str(key),headers=self.conditional('CLIENTE',key),json={'values':values})
         self.assertEqual(response.status_code,200,response.text)
-        values.update(tipo_documento='RUC',numero_documento='20990009999')
+        values.update(tipo_documento='RUC',numero_documento='20990009999',telefono_contacto='')
         key=self.create('CLIENTE',values)
         self.assertEqual(self.client.get('/api/entities/CLIENTE/'+str(key)).json()['tipo_documento'],'RUC')
         contract=form('CONTRATO',dict(zip(fields('CONTRATO'),rows['CONTRATO'][0])))

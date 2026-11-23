@@ -75,7 +75,8 @@ class FormFlowTests(unittest.TestCase):
 
     def test_audited_record_without_dependencies_can_be_deleted(self):
         tables,_=fixture();values=form('CLIENTE',dict(zip(fields('CLIENTE'),tables['CLIENTE'][0])))
-        values['numero_documento']=str(80000000+uuid.uuid4().int%10000000)
+        suffix=uuid.uuid4().int%10000000
+        values.update(numero_documento=str(80000000+suffix),telefono_contacto=f'+5194{suffix:07d}')
         result=self.client.post('/api/entities/CLIENTE',headers=self.headers,json={'values':values});self.assertEqual(result.status_code,201,result.text)
         key=result.json()['id'];self.created.append(('CLIENTE',key))
         row=self.client.get('/api/entities/CLIENTE/'+str(key)).json()

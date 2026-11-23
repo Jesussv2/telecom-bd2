@@ -72,7 +72,8 @@ class ChangesTests(unittest.TestCase):
         tables, docs = fixture()
         if name == 'CLIENTE':
             values = form(name, dict(zip(fields(name), tables[name][0])))
-            values.update(numero_documento=str(80000000 + uuid.uuid4().int % 10000000), nombre='Prueba auditoría ' + uuid.uuid4().hex[:8])
+            suffix = uuid.uuid4().int % 10000000
+            values.update(numero_documento=str(80000000 + suffix), telefono_contacto=f'+5195{suffix:07d}', nombre='Prueba auditoría ' + uuid.uuid4().hex[:8])
         else:
             values = form(name, docs[name][0])
             values['mensaje'] = 'Prueba auditoría ' + uuid.uuid4().hex
