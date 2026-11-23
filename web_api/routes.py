@@ -186,6 +186,11 @@ def mount_routes(app, state, services, deps, operations, exporter):
             if name in INTERNAL_CODE_TABLES and "codigo" in descriptors:
                 descriptors["codigo"]["immutable"] = True
                 descriptors["codigo"]["hint"] = "Código generado automáticamente por el sistema."
+            if name == "CLIENTE" and "fecha_registro" in descriptors:
+                descriptors["fecha_registro"]["immutable"] = True
+                descriptors["fecha_registro"]["hint"] = (
+                    "Asignada automáticamente al guardar (hora local de Lima)."
+                )
             if name == "ESTACION_BASE":
                 descriptors["distrito"]["readonly"] = True
                 descriptors.update(geography.VIRTUAL)

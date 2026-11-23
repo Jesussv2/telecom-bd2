@@ -1,13 +1,14 @@
 """API local autenticada sobre los servicios de negocio compartidos de app/."""
 
 from app.database import BUSINESS_SCHEMA as SCHEMA
+from datetime import datetime, timezone
 import re
 import uuid
 from decimal import Decimal
 from bson import ObjectId
 import oracledb
 from pymongo import MongoClient
-from app.service import Service
+from app.service import Service, parse_date
 from app.metadata import fields
 from scripts.modelo_telecom import TABLES
 from web_api.validation import FormValidationError, INTERNAL_CODE_TABLES, validate_form
@@ -281,6 +282,10 @@ class WebService(Service):
         self.write_allowed()
         self.check_name(name)
         payload = dict(values)
+        if key is None and name == "CLIENTE":
+            payload["fecha_registro"] = (
+                datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+            )
         if (
             key is None
             and name in INTERNAL_CODE_TABLES
@@ -309,6 +314,26 @@ class WebService(Service):
                 raise FormValidationError(
                     {"codigo": "El código es generado por el sistema y no se puede modificar."}
                 )
+        if key is not None and name == "CLIENTE":
+            current = self.get(name, str(key))
+            if current is not None and current.get("fecha_registro") is not None:
+                stored_dt = current["fecha_registro"]
+                if isinstance(stored_dt, datetime):
+                    stored_utc = (
+                        stored_dt.astimezone(timezone.utc).replace(tzinfo=None)
+                        if stored_dt.tzinfo
+                        else stored_dt
+                    )
+                else:
+                    stored_utc = parse_date(stored_dt, oracle=True)
+                if parse_date(cleaned["fecha_registro"], oracle=True) != stored_utc:
+                    raise FormValidationError(
+                        {
+                            "fecha_registro": (
+                                "La fecha de registro es asignada por el sistema y no se puede modificar."
+                            )
+                        }
+                    )
         self.check_unique(name, cleaned, key)
         return changes.save(self, name, cleaned, key, expected, actor, request_id)
 
