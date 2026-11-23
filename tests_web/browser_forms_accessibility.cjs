@@ -11,6 +11,7 @@ const accounts=JSON.parse(process.env.WEB_LOGIN_CONFIG),folder=process.env.BD2_T
  const result={engine:'Chrome headless; teclado sintetizado y viewport emulado',axe:axe.version,checks:[],scans:[],pageErrors:[],screenReader:'PENDIENTE: no equivale a una sesión con lector de pantalla o dispositivo físico'};
  page.on('pageerror',error=>result.pageErrors.push(error.message));
  page.on('dialog',dialog=>dialog.accept());
+ const displayName=name=>String(name).replace(/ \[DEMO\](?=\s|$)/g,'');
  const control=id=>page.locator('[id="'+id+'"]');
  async function api(route,method='GET',values){
   return page.evaluate(async({route,method,values})=>{
@@ -66,11 +67,11 @@ const accounts=JSON.parse(process.env.WEB_LOGIN_CONFIG),folder=process.env.BD2_T
   const term=client.nombre.split(' ')[0];
   await page.getByRole('combobox',{name:'Buscar contrato',exact:true}).fill(term);
   const expected=(await api('/choices/CONTRATO?q='+encodeURIComponent(term)+'&limit=50')).body.matches;
-  await page.getByRole('option').filter({hasText:expected[0][1]}).waitFor();
+  await page.getByRole('option').filter({hasText:displayName(expected[0][1])}).waitFor();
   assert.equal(await page.getByRole('option').count(),expected.length);
   await scan('Contratos por nombre de cliente');await screenshot('fase4-selector-contratos');
   await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
-  assert.ok((await control('field-id_contrato').innerText()).includes(expected[expected.length>1?1:0][1]));
+  assert.ok((await control('field-id_contrato').innerText()).includes(displayName(expected[expected.length>1?1:0][1])));
   await closeModal();
   await page.waitForFunction(name=>document.activeElement?.textContent.trim()===name,meta.entities.PAGO.create_label);
   result.checks.push('Coincidencias del servidor seleccionables por teclado, contexto comercial y límite visible');
@@ -85,7 +86,7 @@ const accounts=JSON.parse(process.env.WEB_LOGIN_CONFIG),folder=process.env.BD2_T
   await page.keyboard.press('Escape');await closeModal();result.checks.push('Selector con fallo de conexión, reintento y vacío real');
 
   await route('/module/CONTRATO?view=1');await page.getByRole('dialog').waitFor();await page.locator('.record-details .loading-line').waitFor({state:'hidden'});
-  assert.ok((await page.getByRole('dialog').innerText()).includes(client.nombre));
+  assert.ok((await page.getByRole('dialog').innerText()).includes(displayName(client.nombre)));
   assert.ok((await page.getByRole('dialog').innerText()).includes(client.numero_documento));
   assert.ok((await page.getByRole('dialog').innerText()).includes('S/'));
   await scan('Ficha de contrato por enlace directo');await screenshot('fase4-ficha-contrato');
@@ -99,7 +100,7 @@ const accounts=JSON.parse(process.env.WEB_LOGIN_CONFIG),folder=process.env.BD2_T
   await page.route(detailPattern,r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'No se pudo consultar la ficha. Reintenta.'})}));
   await route('/module/CONTRATO?view=1');await page.getByRole('dialog').getByRole('button',{name:'Reintentar',exact:true}).waitFor();
   await page.unroute(detailPattern);await page.getByRole('dialog').getByRole('button',{name:'Reintentar',exact:true}).click();
-  await page.getByRole('dialog').getByText(client.nombre,{exact:false}).waitFor();await closeModal();
+  await page.getByRole('dialog').getByText(displayName(client.nombre),{exact:false}).waitFor();await closeModal();
   result.checks.push('Fallo de ficha recuperable sin presentar IDs como nombres');
 
   const incident=(await api('/entities/reportes_incidencia?page_size=1')).body.rows[0],key=incident._id;
