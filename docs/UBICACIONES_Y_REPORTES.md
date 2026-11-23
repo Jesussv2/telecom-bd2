@@ -43,16 +43,10 @@ El preparador crea únicamente los objetos auxiliares ausentes, carga códigos a
 
 La generación PDF utiliza ReportLab, instalado exclusivamente en el entorno `web-venv`. La versión fijada y sus dependencias están en `web_api/requirements.txt`; se utiliza Arial de Windows para las tildes y caracteres de los reportes.
 
-Pruebas de API, geografía, formatos y exportación:
+Pruebas de API, geografía, formatos, exportación y descargas reales en Chrome:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Probar-Web.ps1
-```
-
-Pruebas de uso y descargas reales en Chrome:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Probar-Reportes-Web.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1
 ```
 
 Las pruebas de escritura crean estaciones temporales y las eliminan. Las capturas y resultados están en `evidencias/reportes/`. El resultado de preparación está en `evidencias/ubicaciones.json`. El diagrama adicional está en `diagramas/ubicaciones.mmd`.

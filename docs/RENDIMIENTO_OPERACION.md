@@ -18,7 +18,7 @@ Para calibrar únicamente un recorrido antes de una prueba larga:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Medir-Carga.ps1 -Calibrar -Volumenes 3000 -Usuarios 10 -Duracion 30
 ```
 
-La calibración nunca publica una medición sostenida. Una selección parcial tampoco reemplaza la matriz publicada. `scripts/Medir-Rendimiento.ps1` delega en el mismo ejecutor; ya no acepta los antiguos parámetros que ejecutaban parte de la carga sobre el origen.
+La calibración nunca publica una medición sostenida. Una selección parcial tampoco reemplaza la matriz publicada. `Medir-Rendimiento.cmd` llama directamente a `scripts/Medir-Carga.ps1`, que no acepta los antiguos parámetros que ejecutaban parte de la carga sobre el origen.
 
 Si una medición queda bloqueada después de terminar abruptamente PowerShell, comprobar el PID de `server/measurement.lock` dentro del perfil local antes de retirar ese bloqueo. Nunca eliminarlo con otro proceso de medición vivo. `cancel.request` en la carpeta de la ejecución solicita cancelación cooperativa y conserva su resultado como interrumpido.
 

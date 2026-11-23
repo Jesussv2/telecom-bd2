@@ -20,7 +20,7 @@ El alias PENDIENTE existe solo en WebService y SOLICITUD_ATENCION. Se traduce a 
 ## Verificación
 
 - Compilación de producción aprobada.
-- 13 comprobaciones de navegador aprobadas en `tests_web/browser_dashboard.cjs`, sin errores JavaScript. Ocho anchos de 360 a 1920 px; navegación real, filtros al recargar/cambiar, tres inventarios, ficha exacta, expediente, controles móviles de 44 px, recuperación, vacío y contenido extremo simulado.
+- 13 comprobaciones de navegador aprobadas en su momento (recorrido ya retirado de la validación; resultado histórico en `evidencias/`), sin errores JavaScript. Ocho anchos de 360 a 1920 px; navegación real, filtros al recargar/cambiar, tres inventarios, ficha exacta, expediente, controles móviles de 44 px, recuperación, vacío y contenido extremo simulado.
 - Tres pruebas nuevas de integración en `tests_web/test_dashboard.py`: filas/conteos/búsqueda/paginación y rechazo de filtros inválidos; coherencia del dashboard con destinos y números de línea; accesos del lector.
 - Regresión de paginación, filtros y expediente de los15 módulos aprobada con `test_every_module_paging_filters_and_dossier`.
 - 68 muestras representativas de texto en el dashboard con contraste mínimo 5,04:1 y tamaño mínimo 12 px. No sustituye una auditoría completa de accesibilidad ni pruebas en un teléfono físico.

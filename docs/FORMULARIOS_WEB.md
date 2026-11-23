@@ -31,7 +31,7 @@ En el alta de contrato y línea, un error de la línea se señala en el segundo 
 
 Actualiza la web con F5. Después del reinicio de la API necesitas iniciar sesión nuevamente; las credenciales son las mismas.
 
-Las pruebas de integración y formatos se ejecutan con `scripts/Probar-Web.ps1`. La revisión general de Chrome se ejecuta con `scripts/Probar-Navegador-Web.ps1` y los casos nuevos de formularios con `scripts/Probar-Formularios-Web.ps1`. Los casos de escritura crean registros temporales y los eliminan al terminar.
+Las pruebas de integración, formatos y los recorridos de formularios en Chrome se ejecutan con `scripts/Validar-Proyecto.ps1`. Los casos de escritura crean registros temporales y los eliminan al terminar.
 
 Las capturas y el resultado específico de formularios están en `evidencias/formularios/`.
 

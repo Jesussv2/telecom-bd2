@@ -41,8 +41,8 @@ Para preparar un entorno equivalente con el proyecto ya instalado, ejecutar `scr
 
 ## Verificación
 
-`scripts/Probar-Web.ps1` incluye `tests_web/test_changes.py`: versiones obligatorias, dos escritores simultáneos en ambos motores, ediciones externas a la web, borrados obsoletos, rollback por fallo de auditoría en altas/ediciones/bajas, persistencia con una nueva instancia API, permisos de historial, contrato/línea, UBIGEO, filtros y precisión temporal BSON.
+`scripts/Validar-Proyecto.ps1` incluye `tests_web/test_changes.py`: versiones obligatorias, dos escritores simultáneos en ambos motores, ediciones externas a la web, borrados obsoletos, rollback por fallo de auditoría en altas/ediciones/bajas, persistencia con una nueva instancia API, permisos de historial, contrato/línea, UBIGEO, filtros y precisión temporal BSON.
 
-Con la web iniciada, `scripts/Probar-Auditoria-Web.ps1` verifica en Chrome dos pestañas, conservación y revisión del borrador, historial por registro, valores antes/después, eliminación, filtros, vista móvil y rol de consulta. Evidencias en `evidencias/auditoria/`. Las pruebas eliminan sus registros de negocio temporales; sus eventos permanecen como evidencia de auditoría.
+La revisión en Chrome de dos pestañas, conservación y revisión del borrador, historial por registro, valores antes/después, eliminación, filtros, vista móvil y rol de consulta se registró en `evidencias/auditoria/`; hoy la validación de navegador vigente forma parte de `scripts/Validar-Proyecto.ps1`. Las pruebas eliminan sus registros de negocio temporales; sus eventos permanecen como evidencia de auditoría.
 
 Referencias técnicas: [transacciones en PyMongo](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/crud/transactions/), [conversión de una instancia MongoDB a replica set](https://www.mongodb.com/docs/v8.3/tutorial/convert-standalone-to-replica-set/) y [autenticación mediante keyfile](https://www.mongodb.com/docs/manual/tutorial/deploy-replica-set-with-keyfile-access-control/).

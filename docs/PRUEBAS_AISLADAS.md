@@ -19,7 +19,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1 -Muestra 60 -SinNavegador
 ```
 
-Las entradas `Probar-Web`, `Probar-Aplicacion`, `Probar-Navegador-Web`, `Probar-Auditoria-Web`, `Probar-Formularios-Web` y `Probar-Reportes-Web` delegan en este comando. Ahora comprueban el conjunto completo con aislamiento.
+Este es el único comando de validación; las antiguas entradas `Probar-*.ps1`, que solo lo llamaban, se retiraron.
 
 ## Separación y permisos
 
@@ -50,7 +50,7 @@ El ejecutor Python admite `--operation-ui-only` para repetir únicamente el avis
 
 Para iterar solo esos recorridos puede utilizarse `-SoloNavegador -Muestra 30`. Mantiene las copias efímeras y la comparación del origen, pero marca su alcance como `NAVEGADOR` y omite las suites Python. No sustituye la validación completa. No se puede combinar con `-SinNavegador`.
 
-Los recorridos visuales anteriores se conservan y exigen el mismo entorno aislado. Algunos mantienen expectativas de versiones anteriores de la interfaz; no se incluyen todos en la validación principal ni se presentan como aprobados por el nuevo recorrido.
+Los recorridos visuales de versiones anteriores de la interfaz, que no formaban parte de la validación principal, se retiraron. Sus resultados históricos permanecen en `evidencias/`.
 
 ## Evidencias y limpieza
 

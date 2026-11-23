@@ -72,18 +72,12 @@ Se aprobaron **32 pruebas web** que incluyen CRUD de los 15 módulos, autenticac
 
 La revisión en Chrome cubrió los 15 formularios, validación de campos obligatorios, paginación, creación/edición/eliminación de un cliente temporal, expediente, rol de consulta y presentación a 390 píxeles de ancho. Los registros temporales se eliminaron. Se conservan **270 filas de Oracle y 180 documentos de MongoDB: 450 registros de ejemplo**.
 
-Para repetir las pruebas de integración y compilación:
+Para repetir las pruebas de integración, compilación y recorridos en Chrome:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Probar-Web.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Validar-Proyecto.ps1
 ```
 
-Con la aplicación web abierta, puedes repetir la revisión en Chrome:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Probar-Navegador-Web.ps1
-```
-
-Las capturas y el resultado del navegador están en `evidencias/web/`. La prueba `tests_web/browser.cjs` usa Playwright del runtime local de Codex y Chrome instalado. Puede indicarse otra instalación de Playwright mediante `BD2_PLAYWRIGHT`.
+Las capturas de esa revisión están en `evidencias/web/`. Ver [Pruebas aisladas](PRUEBAS_AISLADAS.md) para las opciones de la validación.
 
 Resumen de operaciones web (archivo local: `evidencias/web/02-resumen.png`)
