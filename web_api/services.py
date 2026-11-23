@@ -360,6 +360,8 @@ class WebService(Service):
                     microsecond=0
                 ) != stored_utc.replace(microsecond=0):
                     raise FormValidationError({ts_field: ts_msg})
+        if key is not None and expected is not None and current is not None:
+            changes.check(current, expected)
         self.check_unique(name, cleaned, key)
         return changes.save(self, name, cleaned, key, expected, actor, request_id)
 

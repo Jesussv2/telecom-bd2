@@ -48,7 +48,7 @@ Para conectarte a las bases con SQL Developer o MongoDB Compass, sigue [Conectar
 | Scripts de colecciones, índices, datos y CRUD de MongoDB | `mongodb/` (en orden: `01_colecciones.js`, `02_indices.js`, `04_datos.js`…) |
 | Exportación de las bases | Dentro del ZIP de entrega, que se comparte aparte |
 | Aplicación de interfaz | `web/` (pantallas) y `web_api/` (servidor que se conecta a las bases) |
-| Informe y presentación | Se generan con los scripts de `scripts/entrega/` |
+| Informe y presentación | Informe editable/PDF vía `scripts/entrega/construir_informe.py` + `Exportar-Word-Pdf.ps1` (`python-docx` + LibreOffice/Word); presentación editable incluida en el ZIP académico |
 
 ## Documentación
 

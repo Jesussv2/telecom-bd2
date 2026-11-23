@@ -1,5 +1,5 @@
 import Select from './Select';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Trash2, ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -863,9 +863,16 @@ export default function RecordForm({
     [conflict, setConflict] = useState(false),
     [reviewPending, setReviewPending] = useState(false);
   const [baseline, setBaseline] = useState(() => JSON.stringify({ values, line }));
-  const dirty = JSON.stringify({ values, line }) !== baseline;
+  const dirty = useMemo(
+    () => JSON.stringify({ values, line }) !== baseline,
+    [values, line, baseline],
+  );
   const lastSuggested = useRef<string | null>(null);
   const lastAuto = useRef<Record<string, string>>({});
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  const lineRef = useRef(line);
+  lineRef.current = line;
   const stationGeo =
     !row && name === 'ESTACION_BASE' ? String(values.ubigeo || values.departamento || '') : '';
   const stationRef =
@@ -883,12 +890,10 @@ export default function RecordForm({
       .then((plan) => {
         if (!active || plan.cargo_mensual == null) return;
         const suggested = String(plan.cargo_mensual);
-        setValues((old) => {
-          const cur = String(old.precio_pactado ?? '').trim();
-          if (cur && cur !== (lastAuto.current.precio_pactado ?? '')) return old;
-          lastAuto.current.precio_pactado = suggested;
-          return { ...old, precio_pactado: suggested };
-        });
+        const cur = String(valuesRef.current.precio_pactado ?? '').trim();
+        if (cur && cur !== (lastAuto.current.precio_pactado ?? '')) return;
+        lastAuto.current.precio_pactado = suggested;
+        setValues((old) => ({ ...old, precio_pactado: suggested }));
       })
       .catch(() => {});
     return () => {
@@ -902,12 +907,10 @@ export default function RecordForm({
       .then((ct) => {
         if (!active || ct.precio_pactado == null) return;
         const suggested = String(ct.precio_pactado);
-        setValues((old) => {
-          const cur = String(old.monto ?? '').trim();
-          if (cur && cur !== (lastAuto.current.monto ?? '')) return old;
-          lastAuto.current.monto = suggested;
-          return { ...old, monto: suggested };
-        });
+        const cur = String(valuesRef.current.monto ?? '').trim();
+        if (cur && cur !== (lastAuto.current.monto ?? '')) return;
+        lastAuto.current.monto = suggested;
+        setValues((old) => ({ ...old, monto: suggested }));
       })
       .catch(() => {});
     return () => {
@@ -935,20 +938,22 @@ export default function RecordForm({
           } catch {}
         }
         if (!active) return;
+        const curLat = String(valuesRef.current['ubicacion.latitud'] ?? '').trim();
+        const curLon = String(valuesRef.current['ubicacion.longitud'] ?? '').trim();
+        const autoLat = lastAuto.current['ubicacion.latitud'] ?? '';
+        const autoLon = lastAuto.current['ubicacion.longitud'] ?? '';
+        const applyCoords =
+          Boolean(lat && lon) && (!curLat || curLat === autoLat) && (!curLon || curLon === autoLon);
+        if (applyCoords) {
+          lastAuto.current['ubicacion.latitud'] = lat;
+          lastAuto.current['ubicacion.longitud'] = lon;
+        }
         setValues((old) => {
           const next = { ...old };
           if (tech) next.tecnologia = tech;
-          if (lat && lon) {
-            const curLat = String(old['ubicacion.latitud'] ?? '').trim();
-            const curLon = String(old['ubicacion.longitud'] ?? '').trim();
-            const autoLat = lastAuto.current['ubicacion.latitud'] ?? '';
-            const autoLon = lastAuto.current['ubicacion.longitud'] ?? '';
-            if ((!curLat || curLat === autoLat) && (!curLon || curLon === autoLon)) {
-              lastAuto.current['ubicacion.latitud'] = lat;
-              lastAuto.current['ubicacion.longitud'] = lon;
-              next['ubicacion.latitud'] = lat;
-              next['ubicacion.longitud'] = lon;
-            }
+          if (applyCoords) {
+            next['ubicacion.latitud'] = lat;
+            next['ubicacion.longitud'] = lon;
           }
           return next;
         });
@@ -983,27 +988,23 @@ export default function RecordForm({
         const field = res.field;
         const nextVal = res.value;
         const isImmutable = Boolean(entity.fields[field]?.immutable);
-        setValues((old) => {
-          const currentVal = String(old[field] ?? '');
-          const canReplace =
-            !currentVal || isImmutable || currentVal === (lastSuggested.current ?? '');
-          if (!canReplace) return old;
-          lastSuggested.current = nextVal;
-          if (currentVal === nextVal) return old;
-          const updated = { ...old, [field]: nextVal };
-          setBaseline((prev) =>
-            prev === JSON.stringify({ values: old, line })
-              ? JSON.stringify({ values: updated, line })
-              : prev,
-          );
-          return updated;
-        });
+        const snapshot = valuesRef.current;
+        const currentVal = String(snapshot[field] ?? '');
+        const canReplace =
+          !currentVal || isImmutable || currentVal === (lastSuggested.current ?? '');
+        if (!canReplace || currentVal === nextVal) return;
+        lastSuggested.current = nextVal;
+        const updated = { ...snapshot, [field]: nextVal };
+        const prevSerialized = JSON.stringify({ values: snapshot, line: lineRef.current });
+        const nextSerialized = JSON.stringify({ values: updated, line: lineRef.current });
+        setValues((old) => ({ ...old, [field]: nextVal }));
+        setBaseline((prev) => (prev === prevSerialized ? nextSerialized : prev));
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [name, row, stationGeo, stationRef]);
+  }, [name, row, stationGeo, stationRef, entity]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {

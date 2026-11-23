@@ -30,9 +30,14 @@ DDL = [
     f"CREATE TABLE auth_users (username VARCHAR2(60) PRIMARY KEY, display VARCHAR2(120) NOT NULL, role VARCHAR2(12) NOT NULL CHECK(role IN ('operator','reader')), admin NUMBER(1) NOT NULL, active NUMBER(1) NOT NULL, must_change NUMBER(1) NOT NULL, salt VARCHAR2(64) NOT NULL, password_hash VARCHAR2(128) NOT NULL, password_algorithm VARCHAR2(16) DEFAULT 'scrypt' NOT NULL, password_params VARCHAR2(240) DEFAULT '{LEGACY_JSON}' NOT NULL, created NUMBER NOT NULL)",
     "CREATE TABLE auth_sessions (token_hash VARCHAR2(64) PRIMARY KEY, username VARCHAR2(60) NOT NULL REFERENCES auth_users(username), csrf VARCHAR2(100) NOT NULL, created NUMBER NOT NULL, expires NUMBER NOT NULL, seen NUMBER NOT NULL)",
     "CREATE INDEX auth_session_user ON auth_sessions(username)",
+    "CREATE INDEX auth_session_expires ON auth_sessions(expires)",
+    "CREATE INDEX auth_session_seen ON auth_sessions(seen)",
     "CREATE TABLE auth_attempts (host_hash VARCHAR2(64) PRIMARY KEY, started NUMBER NOT NULL, attempts NUMBER NOT NULL)",
+    "CREATE INDEX auth_attempts_started ON auth_attempts(started)",
     "CREATE TABLE auth_events (id VARCHAR2(36) PRIMARY KEY, occurred NUMBER NOT NULL, actor VARCHAR2(60) NOT NULL, action VARCHAR2(40) NOT NULL, target VARCHAR2(2000) NOT NULL)",
+    "CREATE INDEX auth_events_occurred ON auth_events(occurred)",
     "CREATE TABLE auth_runs (id VARCHAR2(36) PRIMARY KEY, occurred NUMBER NOT NULL, payload CLOB NOT NULL)",
+    "CREATE INDEX auth_runs_occurred ON auth_runs(occurred)",
     "CREATE TABLE auth_jobs (name VARCHAR2(40) PRIMARY KEY, holder VARCHAR2(36) NOT NULL, expires NUMBER NOT NULL)",
 ]
 
@@ -427,6 +432,9 @@ class Store:
             raise IdentityError("El usuario no existe.", 404)
         old = rows[0]
         if current is not None and not verify(current, old, self.dummy_salt):
+            self.reserve_attempt("pwd:" + name, "local")
+            with self.db(True, serialize=False) as run:
+                self.event(run, actor, "CAMBIO_CLAVE_FALLIDO", name)
             raise IdentityError("La contraseña actual no es correcta.", 400)
         if verify(new, old, self.dummy_salt):
             raise IdentityError("Elige una contraseña diferente.", 422)

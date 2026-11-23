@@ -64,15 +64,33 @@ export function jsonErrors(
       errors[path] = `Máximo ${spec.maxLength} caracteres.`;
   } else if (kinds.some((kind) => ['int', 'long', 'double', 'decimal'].includes(kind))) {
     const integer = !kinds.some((kind) => ['double', 'decimal'].includes(kind));
+    let numeric: number | null = null;
+    if (typeof value === 'number') {
+      numeric = value;
+    } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const entries = Object.entries(value);
+      if (entries.length === 1) {
+        const [tag, raw] = entries[0];
+        if (
+          (tag === '$numberDecimal' || tag === '$numberDouble' || tag === '$numberLong') &&
+          typeof raw === 'string' &&
+          raw.trim() !== '' &&
+          Number.isFinite(Number(raw))
+        ) {
+          if (tag === '$numberLong' || !integer) numeric = Number(raw);
+          else if (/^-?\d+$/.test(raw.trim())) numeric = Number(raw);
+        }
+      }
+    }
     if (
-      typeof value !== 'number' ||
-      !Number.isFinite(value) ||
-      (integer && !Number.isSafeInteger(value))
+      numeric === null ||
+      !Number.isFinite(numeric) ||
+      (integer && !Number.isSafeInteger(numeric))
     )
       errors[path] = 'Escribe un número válido del tipo indicado.';
     else if (
-      (spec.minimum !== undefined && value < spec.minimum) ||
-      (spec.maximum !== undefined && value > spec.maximum)
+      (spec.minimum !== undefined && numeric < spec.minimum) ||
+      (spec.maximum !== undefined && numeric > spec.maximum)
     )
       errors[path] = 'El valor está fuera del rango permitido.';
   }

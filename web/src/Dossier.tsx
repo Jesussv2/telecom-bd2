@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api, display, displayName, human, type Row } from './api';
+import StatusPill from './StatusPill';
 
 type Line = {
   id: number;
@@ -25,24 +26,7 @@ type Line = {
   plan: string;
   estado: string;
 };
-function Status({ value }: { value: unknown }) {
-  const text = String(value ?? '');
-  return (
-    <span
-      className={
-        'status-pill ' +
-        (['ACTIVA', 'ACTIVO', 'REGISTRADO', 'CERRADA', 'EXITOSA'].includes(text)
-          ? 'good'
-          : ['BAJA', 'ANULADO', 'FALLIDA'].includes(text)
-            ? 'bad'
-            : 'neutral')
-      }
-    >
-      <i />
-      {human(text)}
-    </span>
-  );
-}
+const Status = StatusPill;
 const sections = [
   ['servicio', 'Servicio y pagos', CreditCard],
   ['consumo', 'Consumo', Signal],
@@ -435,16 +419,21 @@ export default function Dossier() {
                   <h2>Consumo acumulado</h2>
                   <p>Totales del historial registrado por servicio y unidad.</p>
                   <div className="consumption-grid">
-                    {list('consumo_por_servicio').map((r, i) => (
-                      <article key={i}>
-                        <Signal size={21} />
-                        <span>{human((r._id as Row).servicio)}</span>
-                        <strong>
-                          {String(r.total ?? '—')}{' '}
-                          <small>{String((r._id as Row).unidad ?? '—')}</small>
-                        </strong>
-                      </article>
-                    ))}
+                    {list('consumo_por_servicio').map((r, i) => {
+                      const bucket =
+                        r._id && typeof r._id === 'object' && !Array.isArray(r._id)
+                          ? (r._id as Row)
+                          : undefined;
+                      return (
+                        <article key={i}>
+                          <Signal size={21} />
+                          <span>{human(bucket?.servicio ?? '')}</span>
+                          <strong>
+                            {String(r.total ?? '—')} <small>{String(bucket?.unidad ?? '—')}</small>
+                          </strong>
+                        </article>
+                      );
+                    })}
                   </div>
                   {!list('consumo_por_servicio').length && (
                     <p className="dossier-section-empty">

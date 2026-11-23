@@ -33,20 +33,19 @@ import {
   api,
   useToken,
   human,
-  lima,
   display,
   displayName,
   nested,
   type Meta,
-  type Entity,
   type Row,
   type Session,
   type Page,
-  type Json,
 } from './api';
 import Access, { PasswordForm } from './Access';
+import StatusPill from './StatusPill';
 import { GeographyProvider, GeoPicker, geoPrefix, emptyGeo, type GeoSelection } from './Geography';
 
+const RecordDetails = lazy(() => import('./RecordDetails'));
 const RecordForm = lazy(() => import('./forms'));
 const Reports = lazy(() => import('./Reports'));
 const Dossier = lazy(() => import('./Dossier'));
@@ -108,35 +107,6 @@ function ErrorBox({ text, retry }: { text: string; retry?: () => void }) {
     </div>
   );
 }
-function Status({ value }: { value: unknown }) {
-  const raw = String(value ?? '');
-  const good = [
-    'ACTIVO',
-    'ACTIVA',
-    'OPERATIVA',
-    'OPERATIVO',
-    'EXITOSA',
-    'REGISTRADO',
-    'CERRADA',
-    'RECUPERACION',
-  ].includes(raw);
-  const bad = [
-    'CRITICA',
-    'ALTA',
-    'FALLA',
-    'FALLO_ANTENA',
-    'ERROR',
-    'FALLIDA',
-    'INTERRUMPIDA',
-  ].includes(raw);
-  return (
-    <span className={'status-pill ' + (good ? 'good' : bad ? 'bad' : 'neutral')}>
-      <i aria-hidden="true" />
-      {human(raw) || 'Sin estado'}
-    </span>
-  );
-}
-
 function Brand() {
   return (
     <div className="brand">
@@ -147,273 +117,6 @@ function Brand() {
         telecom<span>.</span>
       </strong>
     </div>
-  );
-}
-
-const JSON_LABELS: Record<string, string> = {
-  lote: 'Lote',
-  pais: 'País',
-  distrito: 'Distrito',
-  provincia: 'Provincia',
-  departamento: 'Departamento',
-  simulado: 'Simulado',
-  origen: 'Origen',
-  zona_horaria: 'Zona horaria',
-  servicio: 'Servicio',
-  fecha: 'Fecha',
-  descripcion: 'Descripción',
-  autor: 'Responsable',
-  nombre: 'Nombre',
-  ruta: 'Ruta',
-  tipo: 'Tipo',
-  codigo: 'Código',
-  estacion: 'Estación',
-  linea: 'Línea',
-  tecnologia: 'Tecnología',
-  apn: 'APN',
-  roaming: 'Roaming',
-  tipo_llamada: 'Tipo de llamada',
-  canal: 'Canal',
-  causa: 'Causa',
-  duracion_minutos: 'Duración (min)',
-  secuencia: 'Secuencia',
-  metadatos: 'Metadatos',
-};
-
-function jsonKeyLabel(key: string) {
-  return JSON_LABELS[key.toLowerCase()] ?? human(key);
-}
-
-function unwrapBson(value: Json): string | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const entries = Object.entries(value);
-  if (entries.length !== 1) return null;
-  const [tag, raw] = entries[0];
-  if (tag === '$date' && typeof raw === 'string') return lima(raw);
-  if ((tag === '$oid' || tag === '$numberDecimal' || tag === '$numberLong') && raw !== null)
-    return String(raw);
-  return null;
-}
-
-function JsonValue({ value, keyName }: { value: Json; keyName?: string }) {
-  if (value === null || value === undefined || value === '')
-    return <span className="json-empty">Sin especificar</span>;
-  if (typeof value === 'boolean') return <>{value ? 'Sí' : 'No'}</>;
-  if (typeof value === 'number') return <>{String(value)}</>;
-  if (typeof value === 'string') {
-    if (keyName === 'fecha' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return <>{lima(value)}</>;
-    return <>{value}</>;
-  }
-  const bson = unwrapBson(value);
-  if (bson !== null) return <>{bson}</>;
-  if (Array.isArray(value)) {
-    if (!value.length) return <span className="json-empty">Sin elementos</span>;
-    if (value.every((item) => item === null || typeof item !== 'object'))
-      return <>{value.map((item) => String(item)).join(', ')}</>;
-    return (
-      <div className="json-item-list">
-        {value.map((item, idx) => (
-          <div className="json-item-card" key={idx}>
-            <div className="json-item-title">Registro {idx + 1}</div>
-            <JsonValue value={item} />
-          </div>
-        ))}
-      </div>
-    );
-  }
-  const entries = Object.entries(value);
-  if (!entries.length) return <span className="json-empty">Sin datos adicionales</span>;
-  return (
-    <dl className="json-kv-grid">
-      {entries.map(([k, v]) => {
-        const nestedObj = v !== null && typeof v === 'object' && unwrapBson(v) === null;
-        return (
-          <div className={'json-kv-cell' + (nestedObj ? ' is-wide' : '')} key={k}>
-            <dt>{jsonKeyLabel(k)}</dt>
-            <dd>
-              <JsonValue value={v} keyName={k} />
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
-}
-
-function JsonDetail({ value }: { value: Json }) {
-  const emptyObj =
-    value !== null &&
-    typeof value === 'object' &&
-    !Array.isArray(value) &&
-    Object.keys(value).length === 0;
-  const emptyArr = Array.isArray(value) && value.length === 0;
-  if (emptyObj || emptyArr)
-    return (
-      <span className="json-empty">{emptyArr ? 'Sin registros' : 'Sin datos adicionales'}</span>
-    );
-  return (
-    <div className="json-detail">
-      <JsonValue value={value} />
-      <details className="json-raw">
-        <summary>Ver JSON técnico</summary>
-        <pre>{JSON.stringify(value, null, 2)}</pre>
-      </details>
-    </div>
-  );
-}
-
-function RecordDetails({
-  name,
-  entity,
-  row: initialRow,
-  close,
-}: {
-  name: string;
-  entity: Entity;
-  row: Row;
-  close: () => void;
-}) {
-  const resource = useResource<{ row: Row; references: Record<string, Record<string, string>> }>(
-    '/entities/' + name + '/' + encodeURIComponent(String(initialRow[entity.primary])) + '/details',
-  );
-  const row = resource.data?.row ?? initialRow,
-    references = resource.data?.references ?? {};
-  function reference(key: string, value: Json) {
-    const text = references[key]?.[String(value)],
-      target = entity.fields[key].ref?.[0] ?? entity.fields[key].item_ref?.[0];
-    return (
-      <span className="detail-reference">
-        {text && target ? (
-          <button
-            className="record-link"
-            onClick={() => {
-              close();
-              navigate('/module/' + target + '?view=' + encodeURIComponent(String(value)));
-            }}
-          >
-            {displayName(text)}
-          </button>
-        ) : (
-          <span>Referencia no disponible</span>
-        )}
-        <small>ID {String(value)}</small>
-      </span>
-    );
-  }
-  const identityKey = ['nombre', 'codigo', 'numero_operacion', 'numero_serie', 'numero'].find(
-    (key) =>
-      entity.fields[key] && typeof nested(row, key) === 'string' && String(nested(row, key)).trim(),
-  );
-  const stateKey =
-    entity.fields.estado && row.estado != null && row.estado !== '' ? 'estado' : undefined;
-  const used = new Set<string>([
-    entity.primary,
-    ...(identityKey ? [identityKey] : []),
-    ...(stateKey ? [stateKey] : []),
-    'version_esquema',
-  ]);
-  const groups = entity.sections
-    .map(([title, keys]) => {
-      const included = keys.filter((key) => entity.fields[key] && !used.has(key));
-      included.forEach((key) => used.add(key));
-      return { title, keys: included };
-    })
-    .filter((group) => group.keys.length);
-  const remaining = Object.keys(entity.fields).filter((key) => !used.has(key));
-  if (remaining.length)
-    groups.push({ title: groups.length ? 'Otros datos' : 'Datos del registro', keys: remaining });
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) close();
-      }}
-    >
-      <DialogContent className="record-dialog record-details">
-        <div className="record-details-header">
-          <DialogTitle>Ficha de {entity.singular}</DialogTitle>
-          {identityKey && (
-            <p className="record-details-identity">
-              {identityKey === 'nombre'
-                ? displayName(String(row.nombre))
-                : display(identityKey, nested(row, identityKey))}
-            </p>
-          )}
-          <div className="record-details-meta">
-            <DialogDescription>ID de registro: {String(row[entity.primary])}</DialogDescription>
-            {stateKey && (
-              <div className="record-details-status">
-                <span>{entity.fields.estado.label}:</span>
-                <Status value={row.estado} />
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="details-scroll record-details-body">
-          {resource.loading ? (
-            <Loading text="Consultando ficha y registros relacionados…" />
-          ) : resource.error ? (
-            <ErrorBox text={resource.error} retry={resource.retry} />
-          ) : (
-            groups.map((group) => (
-              <section className="record-details-section" key={group.title}>
-                <h3>{group.title}</h3>
-                <dl className="details-grid">
-                  {group.keys.map((key) => {
-                    const f = entity.fields[key],
-                      value = nested(row, key);
-                    return (
-                      <div key={key} className={f.kind === 'json' ? 'wide' : ''}>
-                        <dt>{f.label}</dt>
-                        <dd>
-                          {value === null || value === undefined || value === '' ? (
-                            'Sin especificar'
-                          ) : f.item_ref && Array.isArray(value) ? (
-                            value.length ? (
-                              <ul className="detail-reference-list">
-                                {value.map((id, index) => (
-                                  <li key={index}>{reference(key, id)}</li>
-                                ))}
-                              </ul>
-                            ) : (
-                              'Sin recursos relacionados'
-                            )
-                          ) : f.ref ? (
-                            reference(key, value)
-                          ) : f.kind === 'json' ? (
-                            <JsonDetail value={value} />
-                          ) : row[key + '_nombre'] ? (
-                            displayName(String(row[key + '_nombre']))
-                          ) : key === 'nombre' ? (
-                            displayName(display(key, value))
-                          ) : (
-                            display(key, value)
-                          )}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </section>
-            ))
-          )}
-        </div>
-        <div className="dialog-actions record-details-actions">
-          <Button
-            variant="outline"
-            onClick={() => {
-              close();
-              navigate('/audit?entity=' + name + '&record=' + row[entity.primary]);
-            }}
-          >
-            Ver historial
-          </Button>
-          <Button variant="outline" onClick={close}>
-            Cerrar
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }
 
@@ -721,7 +424,7 @@ function Records({
                               {cell(row, col)}
                             </button>
                           ) : ['estado', 'severidad', 'resultado', 'nivel'].includes(col) ? (
-                            <Status value={row[col]} />
+                            <StatusPill value={row[col]} />
                           ) : (
                             <span title={cell(row, col)}>{cell(row, col)}</span>
                           )}
@@ -833,7 +536,7 @@ function Records({
                         <dt>{entity.fields[col]?.label ?? human(col)}</dt>
                         <dd>
                           {['estado', 'severidad', 'resultado', 'nivel'].includes(col) ? (
-                            <Status value={row[col]} />
+                            <StatusPill value={row[col]} />
                           ) : (
                             cell(row, col)
                           )}
@@ -932,7 +635,17 @@ function Records({
       {detailError && (
         <ErrorBox text={detailError} retry={() => setDetailRevision((value) => value + 1)} />
       )}
-      {viewing && <RecordDetails name={name} entity={entity} row={viewing} close={closeDetails} />}
+      {viewing && (
+        <Suspense fallback={<Loading />}>
+          <RecordDetails
+            name={name}
+            entity={entity}
+            row={viewing}
+            close={closeDetails}
+            onNavigate={navigate}
+          />
+        </Suspense>
+      )}
       {deleting && (
         <Dialog
           open
@@ -1198,6 +911,9 @@ export default function App() {
   return (
     <GeographyProvider>
       <div className={'app-shell' + (sidebarCollapsed && !mobile ? ' sidebar-is-collapsed' : '')}>
+        <a className="skip-link" href="#main-content">
+          Saltar al contenido principal
+        </a>
         {menu && (
           <button
             className="sidebar-overlay"

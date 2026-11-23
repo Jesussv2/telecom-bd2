@@ -2,6 +2,7 @@
 
 import json
 import os
+import threading
 from pathlib import Path
 from fastapi import Request, Response, HTTPException, Depends, Query
 from fastapi.responses import JSONResponse
@@ -157,7 +158,7 @@ def mount_routes(app, state, services, deps, operations, exporter):
         return result
 
     @app.get("/api/openapi")
-    def spec(entry=Depends(session)):
+    def spec(svc=Depends(writer)):
         return app.openapi()
 
     @app.get("/api/meta")
@@ -280,6 +281,9 @@ def mount_routes(app, state, services, deps, operations, exporter):
     ):
         return safe(reports.build(svc, kind, month, state, geo, station))
 
+    pdf_lock = threading.Lock()
+    pdf_active = set()
+
     @app.get("/api/reports/{kind}/download")
     def download_report(
         kind: str,
@@ -288,10 +292,24 @@ def mount_routes(app, state, services, deps, operations, exporter):
         state: str | None = Query(None, max_length=20),
         geo: str = Query("", max_length=7),
         station: int | None = Query(None, ge=1),
+        entry=Depends(session),
         svc=Depends(service),
     ):
-        result = reports.build(svc, kind, month, state, geo, station)
-        data = exporter.build(result) if format == "pdf" else report_export.csv_bytes(result)
+        user_key = entry["username"]
+        if format == "pdf":
+            with pdf_lock:
+                if user_key in pdf_active:
+                    raise HTTPException(
+                        429, "Ya tienes una exportación PDF en curso. Espera a que termine."
+                    )
+                pdf_active.add(user_key)
+        try:
+            result = reports.build(svc, kind, month, state, geo, station)
+            data = exporter.build(result) if format == "pdf" else report_export.csv_bytes(result)
+        finally:
+            if format == "pdf":
+                with pdf_lock:
+                    pdf_active.discard(user_key)
         filename = "telecom-" + kind + ("-" + month if month else "-historial") + "." + format
         return Response(
             content=data,

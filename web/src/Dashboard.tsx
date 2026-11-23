@@ -13,17 +13,11 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { api, human, lima, type Dashboard as DashboardData, type Row } from './api';
+import StatusPill from './StatusPill';
 
 const pendingPath = '/module/SOLICITUD_ATENCION?status=PENDIENTE';
 const historicalPath = '/module/eventos_red?status=CRITICA';
-function State({ value }: { value: unknown }) {
-  return (
-    <span className={'status-pill ' + (value === 'CERRADA' ? 'good' : 'neutral')}>
-      <i aria-hidden="true" />
-      {human(value) || 'Sin estado'}
-    </span>
-  );
-}
+const State = StatusPill;
 function opened(value: unknown) {
   return typeof value === 'string' && !Number.isNaN(new Date(value).getTime())
     ? lima(value)

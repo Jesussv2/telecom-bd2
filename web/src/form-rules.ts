@@ -14,12 +14,23 @@ function validIpv4(text: string) {
   );
 }
 function validIpv6(text: string) {
-  if (!text.includes(':') || /[^0-9a-fA-F:]/.test(text)) return false;
-  const halves = text.split('::');
+  if (!text.includes(':')) return false;
+  let candidate = text;
+  let embeddedV4 = false;
+  if (candidate.includes('.')) {
+    const lastColon = candidate.lastIndexOf(':');
+    const tail = candidate.slice(lastColon + 1);
+    if (!validIpv4(tail)) return false;
+    candidate = candidate.slice(0, lastColon + 1) + '0:0';
+    embeddedV4 = true;
+  }
+  if (/[^0-9a-fA-F:]/.test(candidate)) return false;
+  const halves = candidate.split('::');
   if (halves.length > 2) return false;
   const groups = halves.flatMap((h) => (h === '' ? [] : h.split(':')));
   const validGroups = groups.every((g) => /^[0-9a-fA-F]{1,4}$/.test(g));
-  return validGroups && (halves.length === 2 ? groups.length < 8 : groups.length === 8);
+  const okLen = halves.length === 2 ? groups.length < 8 : groups.length === 8;
+  return validGroups && okLen && (!embeddedV4 || groups.length >= 2);
 }
 export function formatError(field: Field, value: Json, values: Record<string, Json>) {
   const text = String(value ?? '').trim();

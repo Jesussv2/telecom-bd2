@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { jsonErrors } from '../../web/src/nested-rules.ts';
 import { phoneDigits, formatError } from '../../web/src/form-rules.ts';
 import { displayName, localDate } from '../../web/src/api.ts';
+import { decimalText, exactNumber } from '../../web/src/numbers.ts';
 
 test('Los nombres visibles omiten la marca de la muestra y conservan el resto de la etiqueta', () => {
   assert.equal(displayName('Ana Quispe [DEMO]'), 'Ana Quispe');
@@ -74,5 +75,28 @@ test('Los formatos peruanos conservan ceros y normalizan celulares', () => {
   assert.match(formatError({ format: 'iccid' }, 'ABC-123', {}), /19 y 20 dígitos/);
   assert.equal(formatError({ format: 'ip' }, '10.42.1.15', {}), '');
   assert.equal(formatError({ format: 'ip' }, '2001:db8::1', {}), '');
+  assert.equal(formatError({ format: 'ip' }, '::ffff:192.0.2.1', {}), '');
   assert.match(formatError({ format: 'ip' }, '999.1.1.1', {}), /IP válida/);
+});
+
+test('Los números exactos y Extended JSON preservan precisión y formato', () => {
+  assert.equal(decimalText('12345678901234567890.25'), true);
+  assert.equal(decimalText('NaN'), false);
+  assert.equal(exactNumber('1234567.89'), '1,234,567.89');
+  assert.equal(exactNumber('-4200'), '-4,200');
+  const errors = {};
+  jsonErrors(
+    { $numberDecimal: '19.5' },
+    { bsonType: ['int', 'long', 'double', 'decimal'], minimum: 0, maximum: 50 },
+    'metrica',
+    errors,
+  );
+  assert.deepEqual(errors, {});
+  jsonErrors(
+    { $numberDecimal: '99.5' },
+    { bsonType: ['int', 'long', 'double', 'decimal'], minimum: 0, maximum: 50 },
+    'metrica',
+    errors,
+  );
+  assert.match(errors.metrica, /rango permitido/);
 });

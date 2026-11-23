@@ -11,6 +11,7 @@ from decimal import Decimal
 from bson import ObjectId
 from bson.decimal128 import Decimal128
 import oracledb
+from pymongo.errors import DuplicateKeyError
 from pymongo.read_concern import ReadConcern
 from pymongo.write_concern import WriteConcern
 
@@ -210,7 +211,16 @@ def mongo_write(svc, name, data, key, expected, actor, request_id, deleting=Fals
                 {"_id": oid}, updated_document(name, before, data), session=session
             )
         else:
-            collection.insert_one(data, session=session)
+            try:
+                collection.insert_one(data, session=session)
+            except DuplicateKeyError:
+                if svc.db.auditoria_web.find_one(
+                    {"operacion": request_id, "registro": str(oid)},
+                    {"_id": 1},
+                    session=session,
+                ):
+                    return oid
+                raise
         # Captura lo realmente almacenado (BSON redondea fechas a milisegundos).
         after = None if deleting else collection.find_one({"_id": oid}, session=session)
         item = event(
@@ -231,7 +241,7 @@ def mongo_write(svc, name, data, key, expected, actor, request_id, deleting=Fals
                 transaction,
                 read_concern=ReadConcern("snapshot"),
                 write_concern=WriteConcern("majority"),
-                max_commit_time_ms=10000,
+                max_commit_time_ms=8000,
             )
 
     if deleting:
