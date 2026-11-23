@@ -577,6 +577,7 @@ function ArrayEditor({
 
 function Fields({
   entity,
+  entityName,
   values,
   existingName,
   change,
@@ -586,6 +587,7 @@ function Fields({
   omit = [],
 }: {
   entity: Entity;
+  entityName: string;
   values: FormValues;
   existingName?: Json;
   change: (key: string, value: Json) => void;
@@ -646,7 +648,11 @@ function Fields({
                   onBlur: () => blur(path),
                 };
                 let input;
-                if (f.ref)
+                if (f.ref) {
+                  const filterStation =
+                    entityName === 'eventos_red' && (path === 'id_antena' || path === 'id_equipo')
+                      ? String(values.id_estacion ?? '') || undefined
+                      : undefined;
                   input = (
                     <ReferenceSelect
                       id={id}
@@ -657,10 +663,11 @@ function Fields({
                       disabled={disabled}
                       invalid={!!errors[path]}
                       describedBy={describedBy}
+                      station={filterStation}
                       onChange={(v) => change(path, v)}
                     />
                   );
-                else if (f.enum)
+                } else if (f.enum)
                   input = (
                     <Select
                       {...props}
@@ -801,10 +808,99 @@ export default function RecordForm({
   const [baseline, setBaseline] = useState(() => JSON.stringify({ values, line }));
   const dirty = JSON.stringify({ values, line }) !== baseline;
   const lastSuggested = useRef<string | null>(null);
+  const lastAuto = useRef<Record<string, string>>({});
   const stationGeo =
     !row && name === 'ESTACION_BASE' ? String(values.ubigeo || values.departamento || '') : '';
   const stationRef =
     !row && ['ANTENA', 'EQUIPO'].includes(name) ? String(values.id_estacion || '') : '';
+  const planRef = !row && name === 'CONTRATO' ? String(values.id_plan || '') : '';
+  const contractRef = !row && name === 'PAGO' ? String(values.id_contrato || '') : '';
+  const antennaRef =
+    !row && ['mediciones_senal', 'registros_conexion'].includes(name)
+      ? String(values.id_antena || '')
+      : '';
+  useEffect(() => {
+    if (!planRef) return;
+    let active = true;
+    api<Row>('/entities/PLAN_SERVICIO/' + encodeURIComponent(planRef))
+      .then((plan) => {
+        if (!active || plan.cargo_mensual == null) return;
+        const suggested = String(plan.cargo_mensual);
+        setValues((old) => {
+          const cur = String(old.precio_pactado ?? '').trim();
+          if (cur && cur !== (lastAuto.current.precio_pactado ?? '')) return old;
+          lastAuto.current.precio_pactado = suggested;
+          return { ...old, precio_pactado: suggested };
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [planRef]);
+  useEffect(() => {
+    if (!contractRef) return;
+    let active = true;
+    api<Row>('/entities/CONTRATO/' + encodeURIComponent(contractRef))
+      .then((ct) => {
+        if (!active || ct.precio_pactado == null) return;
+        const suggested = String(ct.precio_pactado);
+        setValues((old) => {
+          const cur = String(old.monto ?? '').trim();
+          if (cur && cur !== (lastAuto.current.monto ?? '')) return old;
+          lastAuto.current.monto = suggested;
+          return { ...old, monto: suggested };
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [contractRef]);
+  useEffect(() => {
+    if (!antennaRef) return;
+    let active = true;
+    api<Row>('/entities/ANTENA/' + encodeURIComponent(antennaRef))
+      .then(async (ant) => {
+        if (!active) return;
+        const tech = typeof ant.tecnologia === 'string' ? ant.tecnologia : '';
+        let lat = '',
+          lon = '';
+        if (name === 'mediciones_senal' && ant.id_estacion) {
+          try {
+            const st = await api<Row>(
+              '/entities/ESTACION_BASE/' + encodeURIComponent(String(ant.id_estacion)),
+            );
+            if (st.latitud != null && st.longitud != null) {
+              lat = String(st.latitud);
+              lon = String(st.longitud);
+            }
+          } catch {}
+        }
+        if (!active) return;
+        setValues((old) => {
+          const next = { ...old };
+          if (tech) next.tecnologia = tech;
+          if (lat && lon) {
+            const curLat = String(old['ubicacion.latitud'] ?? '').trim();
+            const curLon = String(old['ubicacion.longitud'] ?? '').trim();
+            const autoLat = lastAuto.current['ubicacion.latitud'] ?? '';
+            const autoLon = lastAuto.current['ubicacion.longitud'] ?? '';
+            if ((!curLat || curLat === autoLat) && (!curLon || curLon === autoLon)) {
+              lastAuto.current['ubicacion.latitud'] = lat;
+              lastAuto.current['ubicacion.longitud'] = lon;
+              next['ubicacion.latitud'] = lat;
+              next['ubicacion.longitud'] = lon;
+            }
+          }
+          return next;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [antennaRef, name]);
   useEffect(() => {
     if (
       row ||
@@ -885,6 +981,15 @@ export default function RecordForm({
         if (status === 'CERRADA' && !String(old.fecha_cierre ?? '').trim())
           next.fecha_cierre = localDate();
         else if (status === 'ABIERTA' || status === 'EN_PROCESO') next.fecha_cierre = '';
+      }
+      if (
+        step === 0 &&
+        name === 'eventos_red' &&
+        key === 'id_estacion' &&
+        old.id_estacion !== value
+      ) {
+        next.id_antena = '';
+        next.id_equipo = '';
       }
       return next;
     });
@@ -1092,6 +1197,7 @@ export default function RecordForm({
             )}
             <Fields
               entity={step === 1 ? entities.LINEA : entity}
+              entityName={step === 1 ? 'LINEA' : name}
               existingName={baseRow?.nombre}
               values={step === 1 ? line : values}
               errors={errors}

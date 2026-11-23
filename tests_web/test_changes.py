@@ -244,7 +244,7 @@ class ChangesTests(unittest.TestCase):
         contract = form('CONTRATO', dict(zip(fields('CONTRATO'), tables['CONTRATO'][0])))
         line = form('LINEA', dict(zip(fields('LINEA'), tables['LINEA'][0])))
         contract['codigo'] = 'AU-' + uuid.uuid4().hex[:12]
-        line.update(numero=str(920000000 + uuid.uuid4().int % 10000000), iccid='AU-' + uuid.uuid4().hex[:12])
+        line.update(numero=str(920000000 + uuid.uuid4().int % 10000000), iccid=f'8951{uuid.uuid4().int % 10**16:016d}')
         response = self.client.post('/api/contracts', headers=self.headers(), json={'contract': contract, 'line': line})
         self.assertEqual(response.status_code, 201, response.text)
         cid, lid = response.json()['id'], response.json()['line_id']
@@ -260,7 +260,7 @@ class ChangesTests(unittest.TestCase):
                 raise RuntimeError('Fallo simulado en segundo evento')
             return original(cur, item)
         contract['codigo'] += 'R'
-        line.update(numero=str(int(line['numero']) + 1), iccid=line['iccid'] + 'R')
+        line.update(numero=str(int(line['numero']) + 1), iccid=str(int(line['iccid']) + 1))
         before = self.svc.overview()
         with patch('web_api.changes.oracle_audit', fail_second):
             response = self.client.post('/api/contracts', headers=self.headers(), json={'contract': contract, 'line': line})

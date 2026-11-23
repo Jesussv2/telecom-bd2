@@ -7,6 +7,20 @@ export function phoneDigits(value: string) {
   else if (compact.startsWith('51') && compact.length === 11) compact = compact.slice(2);
   return /^9[0-9]{8}$/.test(compact) ? compact : null;
 }
+function validIpv4(text: string) {
+  const parts = text.split('.');
+  return (
+    parts.length === 4 && parts.every((p) => /^(0|[1-9][0-9]{0,2})$/.test(p) && Number(p) <= 255)
+  );
+}
+function validIpv6(text: string) {
+  if (!text.includes(':') || /[^0-9a-fA-F:]/.test(text)) return false;
+  const halves = text.split('::');
+  if (halves.length > 2) return false;
+  const groups = halves.flatMap((h) => (h === '' ? [] : h.split(':')));
+  const validGroups = groups.every((g) => /^[0-9a-fA-F]{1,4}$/.test(g));
+  return validGroups && (halves.length === 2 ? groups.length < 8 : groups.length === 8);
+}
 export function formatError(field: Field, value: Json, values: Record<string, Json>) {
   const text = String(value ?? '').trim();
   if (!text) return '';
@@ -39,6 +53,10 @@ export function formatError(field: Field, value: Json, values: Record<string, Js
   }
   if (field.format === 'periodo_ym' && !/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(text))
     return 'Usa el formato AAAA-MM, por ejemplo 2026-11.';
+  if (field.format === 'iccid' && !/^[0-9]{19,20}$/.test(text.replace(/[\s\-]/g, '')))
+    return 'El ICCID debe contener entre 19 y 20 dígitos.';
+  if (field.format === 'ip' && !validIpv4(text) && !validIpv6(text))
+    return 'Escribe una dirección IP válida (ej. 192.0.2.15).';
   return '';
 }
 export function hint(field: Field, values: Record<string, Json>) {

@@ -83,6 +83,23 @@ class FormatTests(unittest.TestCase):
             validate_form('eventos_red',dict(evento,tipo='FALLO_ANTENA',id_antena=''))
         self.assertIn('id_antena',error.exception.errors)
 
+    def test_iccid_and_ip_formats(self):
+        rows,docs=fixture()
+        linea=dict(zip(fields('LINEA'),rows['LINEA'][0]))
+        self.assertEqual(validate_form('LINEA',dict(linea,iccid='8951 0100-0000-0000-001'))['iccid'],'8951010000000000001')
+        self.assertEqual(validate_form('LINEA',dict(linea,iccid='89510100000000000012'))['iccid'],'89510100000000000012')
+        for bad in ('ABC-123','895101000000000000','895101000000000000123'):
+            with self.subTest(iccid=bad),self.assertRaises(FormValidationError) as error:
+                validate_form('LINEA',dict(linea,iccid=bad))
+            self.assertIn('iccid',error.exception.errors)
+        conexion=dict(docs['registros_conexion'][0])
+        for ok in ('','10.42.1.15','2001:db8::1'):
+            self.assertEqual(validate_form('registros_conexion',dict(conexion,ip_asignada=ok))['ip_asignada'],ok)
+        for bad in ('hola','999.1.1.1','10.0.0'):
+            with self.subTest(ip=bad),self.assertRaises(FormValidationError) as error:
+                validate_form('registros_conexion',dict(conexion,ip_asignada=bad))
+            self.assertIn('ip_asignada',error.exception.errors)
+
 
 class NestedValidationTests(unittest.TestCase):
     def incident(self):

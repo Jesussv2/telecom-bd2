@@ -6,7 +6,10 @@ import { displayName, localDate } from '../../web/src/api.ts';
 
 test('Los nombres visibles omiten la marca de la muestra y conservan el resto de la etiqueta', () => {
   assert.equal(displayName('Ana Quispe [DEMO]'), 'Ana Quispe');
-  assert.equal(displayName('Ana Quispe [DEMO] [COPIA] · DNI 12345678'), 'Ana Quispe [COPIA] · DNI 12345678');
+  assert.equal(
+    displayName('Ana Quispe [DEMO] [COPIA] · DNI 12345678'),
+    'Ana Quispe [COPIA] · DNI 12345678',
+  );
   assert.equal(displayName('Servicios Demo S.A.C.'), 'Servicios Demo S.A.C.');
 });
 
@@ -27,7 +30,10 @@ test('Errores anidados identifican el elemento y preservan sus metadatos', () =>
       items: {
         bsonType: 'object',
         required: ['fecha', 'autor'],
-        properties: { fecha: { bsonType: 'date' }, autor: { bsonType: 'string', minLength: 1 } },
+        properties: {
+          fecha: { bsonType: 'date' },
+          autor: { bsonType: 'string', minLength: 1 },
+        },
       },
     },
     'acciones',
@@ -64,4 +70,9 @@ test('Los formatos peruanos conservan ceros y normalizan celulares', () => {
   assert.equal(formatError({ format: 'periodo_ym' }, '2026-11', {}), '');
   assert.match(formatError({ format: 'periodo_ym' }, '2026-13', {}), /AAAA-MM/);
   assert.match(formatError({ format: 'periodo_ym' }, '11/2026', {}), /AAAA-MM/);
+  assert.equal(formatError({ format: 'iccid' }, '8951 0100-0000-0000-001', {}), '');
+  assert.match(formatError({ format: 'iccid' }, 'ABC-123', {}), /19 y 20 dígitos/);
+  assert.equal(formatError({ format: 'ip' }, '10.42.1.15', {}), '');
+  assert.equal(formatError({ format: 'ip' }, '2001:db8::1', {}), '');
+  assert.match(formatError({ format: 'ip' }, '999.1.1.1', {}), /IP válida/);
 });

@@ -115,7 +115,9 @@ class WebTests(unittest.TestCase):
             if name=='CLIENTE':
                 values['numero_documento']=self.document
                 values['telefono_contacto']='+51'+str(960000000+int(self.document[-7:]))
-            if name=='LINEA': values['numero']=self.mobile
+            if name=='LINEA':
+                values['numero']=self.mobile
+                values['iccid']='89510000000'+self.mobile
             for key,spec in fields(name).items():
                 if spec.get('ref'): values[key]=ids[spec['ref'][0]]
             if name=='CONTRATO': values['estado']='SUSPENDIDO'
@@ -146,7 +148,7 @@ class WebTests(unittest.TestCase):
         self.login(); rows,_=fixture()
         contract=form('CONTRATO',dict(zip(fields('CONTRATO'),rows['CONTRATO'][0])))
         line=form('LINEA',dict(zip(fields('LINEA'),rows['LINEA'][0])))
-        contract['codigo']=self.tag; line.update(numero=self.mobile,iccid=self.tag)
+        contract['codigo']=self.tag; line.update(numero=self.mobile,iccid='89510000000'+self.mobile)
         response=self.client.post('/api/contracts',headers=self.headers,json={'contract':contract,'line':line})
         self.assertEqual(response.status_code,201,response.text)
         self.created.extend([('CONTRATO',response.json()['id']),('LINEA',response.json()['line_id'])])
@@ -272,5 +274,25 @@ class WebTests(unittest.TestCase):
         rejected=self.client.put('/api/entities/ESTACION_BASE/'+str(created_id),headers=self.conditional('ESTACION_BASE',created_id),json={'values':altered})
         self.assertEqual(rejected.status_code,422,rejected.text)
         self.assertIn('codigo',rejected.json()['errors'])
+        # Choices filtrados por estación devuelven solo antenas y equipos de esa estación.
+        ant_st1=self.client.get('/api/choices/ANTENA',params={'station':1}).json()['choices']
+        self.assertTrue(ant_st1)
+        for ant_id,_ in ant_st1:
+            self.assertEqual(self.client.get('/api/entities/ANTENA/'+str(ant_id)).json()['id_estacion'],1)
+        eq_st1=self.client.get('/api/choices/EQUIPO',params={'station':1}).json()['choices']
+        self.assertTrue(eq_st1)
+        for eq_id,_ in eq_st1:
+            self.assertEqual(self.client.get('/api/entities/EQUIPO/'+str(eq_id)).json()['id_estacion'],1)
+        # Fecha de apertura de solicitud es asignada por el servidor e inmutable al editar.
+        req=form('SOLICITUD_ATENCION',dict(zip(fields('SOLICITUD_ATENCION'),rows['SOLICITUD_ATENCION'][0])))
+        req.update(codigo='',estado='ABIERTA',fecha_apertura='2020-01-01T10:00:00Z',fecha_cierre='')
+        req_id=self.create('SOLICITUD_ATENCION',req)
+        req_stored=self.client.get('/api/entities/SOLICITUD_ATENCION/'+str(req_id)).json()
+        self.assertNotEqual(req_stored['fecha_apertura'][:10],'2020-01-01')
+        req_altered=form('SOLICITUD_ATENCION',req_stored)
+        req_altered['fecha_apertura']='2020-01-01T10:00:00Z'
+        req_rejected=self.client.put('/api/entities/SOLICITUD_ATENCION/'+str(req_id),headers=self.conditional('SOLICITUD_ATENCION',req_id),json={'values':req_altered})
+        self.assertEqual(req_rejected.status_code,422,req_rejected.text)
+        self.assertIn('fecha_apertura',req_rejected.json()['errors'])
 
 if __name__=='__main__': unittest.main()

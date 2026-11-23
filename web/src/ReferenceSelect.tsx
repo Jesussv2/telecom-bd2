@@ -13,6 +13,7 @@ type Props = {
   disabled: boolean;
   invalid: boolean;
   describedBy?: string;
+  station?: string;
   onChange: (value: string) => void;
 };
 
@@ -25,6 +26,7 @@ export default function ReferenceSelect({
   disabled,
   invalid,
   describedBy,
+  station,
   onChange,
 }: Props) {
   const [open, setOpen] = useState(false),
@@ -53,6 +55,7 @@ export default function ReferenceSelect({
           q: open ? query : '',
           limit: '50',
           ...(value ? { selected: value } : {}),
+          ...(station ? { station } : {}),
         });
         api<{
           choices: [number, string][];
@@ -86,7 +89,7 @@ export default function ReferenceSelect({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [open, query, table, value, revision]);
+  }, [open, query, table, value, station, revision]);
   const options: [string, string][] = items.map(([key, text]) => [String(key), text]);
   if (!required && !query) options.unshift(['', 'Sin especificar']);
   useEffect(() => {

@@ -191,6 +191,11 @@ def mount_routes(app, state, services, deps, operations, exporter):
                 descriptors["fecha_registro"]["hint"] = (
                     "Asignada automáticamente al guardar (hora local de Lima)."
                 )
+            if name == "SOLICITUD_ATENCION" and "fecha_apertura" in descriptors:
+                descriptors["fecha_apertura"]["immutable"] = True
+                descriptors["fecha_apertura"]["hint"] = (
+                    "Asignada automáticamente al abrir la solicitud (hora local de Lima)."
+                )
             if name == "consumos_servicio" and "unidad" in descriptors:
                 descriptors["unidad"]["immutable"] = True
                 descriptors["unidad"]["hint"] = "Se ajusta automáticamente según el servicio."
@@ -293,11 +298,12 @@ def mount_routes(app, state, services, deps, operations, exporter):
         q: str = Query("", max_length=150),
         limit: int = Query(1000, ge=1, le=1000),
         selected: int | None = Query(None, ge=1),
+        station: int | None = Query(None, ge=1),
         svc=Depends(service),
     ):
         if name not in TABLES:
             raise HTTPException(404, "Referencia no encontrada.")
-        return safe(svc.choices_page(name, q, limit, selected))
+        return safe(svc.choices_page(name, q, limit, selected, station))
 
     @app.get("/api/audit")
     def audit_history(

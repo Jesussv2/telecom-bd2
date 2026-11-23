@@ -286,6 +286,10 @@ class WebService(Service):
             payload["fecha_registro"] = (
                 datetime.now(timezone.utc).replace(microsecond=0).isoformat()
             )
+        if key is None and name == "SOLICITUD_ATENCION":
+            payload["fecha_apertura"] = (
+                datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+            )
         if (
             key is None
             and name in INTERNAL_CODE_TABLES
@@ -314,10 +318,16 @@ class WebService(Service):
                 raise FormValidationError(
                     {"codigo": "El código es generado por el sistema y no se puede modificar."}
                 )
-        if key is not None and name == "CLIENTE":
+        if key is not None and name in ("CLIENTE", "SOLICITUD_ATENCION"):
+            ts_field = "fecha_registro" if name == "CLIENTE" else "fecha_apertura"
+            ts_msg = (
+                "La fecha de registro es asignada por el sistema y no se puede modificar."
+                if name == "CLIENTE"
+                else "La fecha de apertura es asignada por el sistema y no se puede modificar."
+            )
             current = self.get(name, str(key))
-            if current is not None and current.get("fecha_registro") is not None:
-                stored_dt = current["fecha_registro"]
+            if current is not None and current.get(ts_field) is not None:
+                stored_dt = current[ts_field]
                 if isinstance(stored_dt, datetime):
                     stored_utc = (
                         stored_dt.astimezone(timezone.utc).replace(tzinfo=None)
@@ -326,14 +336,8 @@ class WebService(Service):
                     )
                 else:
                     stored_utc = parse_date(stored_dt, oracle=True)
-                if parse_date(cleaned["fecha_registro"], oracle=True) != stored_utc:
-                    raise FormValidationError(
-                        {
-                            "fecha_registro": (
-                                "La fecha de registro es asignada por el sistema y no se puede modificar."
-                            )
-                        }
-                    )
+                if parse_date(cleaned[ts_field], oracle=True) != stored_utc:
+                    raise FormValidationError({ts_field: ts_msg})
         self.check_unique(name, cleaned, key)
         return changes.save(self, name, cleaned, key, expected, actor, request_id)
 
@@ -449,9 +453,14 @@ class WebService(Service):
                     labels[str(key)] += " · " + " · ".join(str(part) for part in parts)
         return labels
 
-    def choices_page(self, table, q, limit, selected):
+    def choices_page(self, table, q, limit, selected, station=None):
         primary = next(iter(fields(table)))
-        rows = self.list(table, q, limit=limit + 1)
+        status = (
+            ("id_estacion", station)
+            if station is not None and table in ("ANTENA", "EQUIPO")
+            else None
+        )
+        rows = self.list(table, q, limit=limit + 1, status=status)
         more = len(rows) > limit
         rows = rows[:limit]
         selected_row = next((row for row in rows if row[primary] == selected), None)
@@ -481,6 +490,10 @@ class WebService(Service):
             return clause + (
                 " AND " if clause else " WHERE "
             ) + "estado IN (:pending_open,:pending_process)", binds
+        if name in ("ANTENA", "EQUIPO") and status and status[0] == "id_estacion":
+            clause, binds = self._query(name, query, None)
+            binds["station_id"] = int(status[1])
+            return clause + (" AND " if clause else " WHERE ") + "id_estacion=:station_id", binds
         if not query.strip():
             return super()._query(name, query, status)
         base = super()._query(name, query, None)

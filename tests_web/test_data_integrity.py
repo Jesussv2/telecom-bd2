@@ -70,7 +70,7 @@ class DataIntegrityTests(unittest.TestCase):
         c = form('CONTRATO', dict(zip(fields('CONTRATO'), rows['CONTRATO'][0])))
         c.update(codigo='RG-' + uuid.uuid4().hex[:12], estado=state)
         line = form('LINEA', dict(zip(fields('LINEA'), rows['LINEA'][0])))
-        line.update(numero=str(930000000 + uuid.uuid4().int % 10000000), iccid='RG-' + uuid.uuid4().hex[:18], estado='ACTIVA' if state == 'ACTIVO' else 'SUSPENDIDA')
+        line.update(numero=str(930000000 + uuid.uuid4().int % 10000000), iccid=f'8951{uuid.uuid4().int % 10**16:016d}', estado='ACTIVA' if state == 'ACTIVO' else 'SUSPENDIDA')
         cid, lid = self.svc.new_contract(c, line, actor='prueba:regresion')
         self.created.extend([('CONTRATO', cid), ('LINEA', lid)])
         return cid, lid
@@ -196,7 +196,7 @@ class DataIntegrityTests(unittest.TestCase):
                 c = form('CONTRATO', dict(zip(fields('CONTRATO'), rows['CONTRATO'][0])))
                 c.update(codigo='RG-' + uuid.uuid4().hex[:12], estado='CANCELADO')
                 line = form('LINEA', dict(zip(fields('LINEA'), rows['LINEA'][0])))
-                line.update(numero=str(940000000 + uuid.uuid4().int % 10000000), iccid='RG-' + uuid.uuid4().hex[:18])
+                line.update(numero=str(940000000 + uuid.uuid4().int % 10000000), iccid=f'8951{uuid.uuid4().int % 10**16:016d}')
                 before = self.svc.overview()
                 try:
                     result = Service.new_contract(self.svc, c, line) if writer == 'servicio' else self.svc.new_contract(c, line)
@@ -231,7 +231,7 @@ class DataIntegrityTests(unittest.TestCase):
                 cid = self.contract()
                 rows,_ = fixture()
                 values = form('LINEA', dict(zip(fields('LINEA'), rows['LINEA'][0])))
-                values.update(id_contrato=cid, numero=str(950000000 + uuid.uuid4().int % 10000000), iccid='RG-' + uuid.uuid4().hex[:18])
+                values.update(id_contrato=cid, numero=str(950000000 + uuid.uuid4().int % 10000000), iccid=f'8951{uuid.uuid4().int % 10**16:016d}')
                 try:
                     key = Service.save(self.svc, 'LINEA', values) if writer == 'servicio' else self.svc.save('LINEA', values)
                 except BusinessError:

@@ -1,5 +1,6 @@
 """Reglas de entrada de la versión web; no verifican identidad ni asignación real."""
 
+import ipaddress
 import re
 from decimal import Decimal
 from app.errors import BusinessError
@@ -46,7 +47,13 @@ INPUT_RULES = {
             "inputMode": "tel",
             "placeholder": "980 000 001",
             "hint": "9 dígitos, comenzando en 9. También se admite +51.",
-        }
+        },
+        "iccid": {
+            "format": "iccid",
+            "inputMode": "numeric",
+            "placeholder": "89510905729561789650",
+            "hint": "Código único de la tarjeta SIM (19 a 20 dígitos).",
+        },
     },
     "PAGO": {
         "periodo": {
@@ -55,11 +62,52 @@ INPUT_RULES = {
             "hint": "Mes facturado en formato AAAA-MM.",
         }
     },
+    "ANTENA": {
+        "banda_mhz": {
+            "placeholder": "1800",
+            "hint": "Frecuencia en MHz (ej. 1800 o 2600 en 4G; 3500 en 5G).",
+        },
+        "azimut": {
+            "placeholder": "120",
+            "hint": "Orientación en grados, de 0 a 359.99.",
+        },
+    },
     "consumos_servicio": {
         "origen": {
             "placeholder": "CORE_4G, CORE_5G, CENTRAL_VOZ o PLATAFORMA_SMSC",
             "hint": "Sistema o nodo que reportó el consumo.",
         }
+    },
+    "mediciones_senal": {
+        "metricas.rsrp_dbm": {
+            "placeholder": "-85",
+            "hint": "Potencia recibida en dBm (referencia: -140 a -44).",
+        },
+        "metricas.rsrq_db": {
+            "placeholder": "-9.5",
+            "hint": "Calidad de señal en dB (referencia: -20 a -3).",
+        },
+        "metricas.sinr_db": {
+            "placeholder": "18",
+            "hint": "Relación señal/ruido en dB (referencia: -10 a 30).",
+        },
+    },
+    "registros_conexion": {
+        "ip_asignada": {
+            "format": "ip",
+            "placeholder": "192.0.2.15",
+            "hint": "Opcional. Dirección IPv4 o IPv6 válida.",
+        }
+    },
+    "logs_tecnicos": {
+        "componente": {
+            "placeholder": "supervisor-lim",
+            "hint": "Módulo o servicio que generó el registro.",
+        },
+        "correlacion": {
+            "placeholder": "PE-AT-2026-0001",
+            "hint": "Opcional. Código de solicitud o evento asociado.",
+        },
     },
 }
 
@@ -268,6 +316,16 @@ def validate_form(name, values, scope=None):
             elif rule == "periodo_ym":
                 if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", value):
                     raise ValueError("Usa el formato AAAA-MM, por ejemplo 2026-11.")
+            elif rule == "iccid":
+                compact = re.sub(r"[\s\-]", "", value)
+                if not re.fullmatch(r"[0-9]{19,20}", compact):
+                    raise ValueError("El ICCID debe contener entre 19 y 20 dígitos.")
+                cleaned[path] = compact
+            elif rule == "ip":
+                try:
+                    ipaddress.ip_address(value)
+                except ValueError:
+                    raise ValueError("Escribe una dirección IP válida (ej. 192.0.2.15).") from None
         except ValueError as exc:
             errors[path] = str(exc)
     _cross_field_errors(name, cleaned, errors)
