@@ -194,6 +194,13 @@ const JSON_LABELS: Record<string, string> = {
   estacion: 'Estación',
   linea: 'Línea',
   tecnologia: 'Tecnología',
+  apn: 'APN',
+  roaming: 'Roaming',
+  tipo_llamada: 'Tipo de llamada',
+  canal: 'Canal',
+  causa: 'Causa',
+  duracion_minutos: 'Duración (min)',
+  secuencia: 'Secuencia',
   metadatos: 'Metadatos',
 };
 
