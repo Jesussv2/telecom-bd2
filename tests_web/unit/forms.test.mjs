@@ -61,4 +61,7 @@ test('Los formatos peruanos conservan ceros y normalizan celulares', () => {
     }),
     /8 dígitos/,
   );
+  assert.equal(formatError({ format: 'periodo_ym' }, '2026-11', {}), '');
+  assert.match(formatError({ format: 'periodo_ym' }, '2026-13', {}), /AAAA-MM/);
+  assert.match(formatError({ format: 'periodo_ym' }, '11/2026', {}), /AAAA-MM/);
 });

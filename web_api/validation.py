@@ -2,10 +2,14 @@
 
 import re
 from decimal import Decimal
+from app.errors import BusinessError
 from app.metadata import fields, mongo_schema
+from app.service import parse_date
 from scripts.modelo_telecom import TABLES
 from app.numbers import decimal_value, bson_decimal
 from web_api.nested_validation import json_errors
+
+SERVICE_UNITS = {"DATOS": "MB", "VOZ": "MIN", "SMS": "SMS"}
 
 DOCUMENT_LENGTHS = {"DNI": 8, "CE": 9, "RUC": 11}
 INTERNAL_CODE_TABLES = {
@@ -42,6 +46,13 @@ INPUT_RULES = {
             "inputMode": "tel",
             "placeholder": "980 000 001",
             "hint": "9 dígitos, comenzando en 9. También se admite +51.",
+        }
+    },
+    "PAGO": {
+        "periodo": {
+            "format": "periodo_ym",
+            "placeholder": "2026-11",
+            "hint": "Mes facturado en formato AAAA-MM.",
         }
     },
 }
@@ -86,6 +97,62 @@ def normalize_email(value):
     ):
         raise ValueError("Escribe un correo como nombre@dominio.pe.")
     return local + "@" + domain.lower()
+
+
+def _safe_dt(value, date_only=False):
+    if value in (None, ""):
+        return None
+    try:
+        return parse_date(value, date_only=date_only)
+    except (BusinessError, ValueError, TypeError):
+        return None
+
+
+def _cross_field_errors(name, cleaned, errors):
+    if name == "CONTRATO" and "fecha_fin" not in errors:
+        start = _safe_dt(cleaned.get("fecha_inicio"), date_only=True)
+        end = _safe_dt(cleaned.get("fecha_fin"), date_only=True)
+        if start and end and end < start:
+            errors["fecha_fin"] = "La fecha de fin no puede ser anterior al inicio."
+    elif name == "SOLICITUD_ATENCION" and "fecha_cierre" not in errors:
+        status = cleaned.get("estado")
+        close_raw = cleaned.get("fecha_cierre")
+        if status == "CERRADA":
+            if close_raw in (None, ""):
+                errors["fecha_cierre"] = (
+                    "Indica la fecha de cierre cuando la solicitud está cerrada."
+                )
+            else:
+                opened = _safe_dt(cleaned.get("fecha_apertura"))
+                closed = _safe_dt(close_raw)
+                if opened and closed and closed < opened:
+                    errors["fecha_cierre"] = (
+                        "La fecha de cierre no puede ser anterior a la apertura."
+                    )
+        elif status in ("ABIERTA", "EN_PROCESO") and close_raw not in (None, ""):
+            errors["fecha_cierre"] = (
+                "Deja vacía la fecha de cierre mientras la solicitud no esté cerrada."
+            )
+    elif name == "consumos_servicio" and "unidad" not in errors:
+        service_kind = cleaned.get("servicio")
+        expected_unit = SERVICE_UNITS.get(service_kind)
+        if expected_unit and cleaned.get("unidad") and cleaned.get("unidad") != expected_unit:
+            errors["unidad"] = f"Para {service_kind}, la unidad debe ser {expected_unit}."
+    elif name == "registros_conexion":
+        if "fin" not in errors:
+            start = _safe_dt(cleaned.get("inicio"))
+            end = _safe_dt(cleaned.get("fin"))
+            if start and end and end < start:
+                errors["fin"] = "La hora de fin no puede ser anterior al inicio."
+        if (
+            "motivo" not in errors
+            and cleaned.get("resultado") in ("FALLIDA", "INTERRUMPIDA")
+            and cleaned.get("motivo") in (None, "")
+        ):
+            errors["motivo"] = "Indica el motivo cuando la conexión no fue exitosa."
+    elif name == "eventos_red" and "id_antena" not in errors:
+        if cleaned.get("tipo") == "FALLO_ANTENA" and cleaned.get("id_antena") in (None, ""):
+            errors["id_antena"] = "Selecciona la antena afectada para un fallo de antena."
 
 
 def validate_form(name, values, scope=None):
@@ -192,8 +259,12 @@ def validate_form(name, values, scope=None):
                 cleaned[path] = normalize_phone(value, international=name == "CLIENTE")
             elif rule == "email":
                 cleaned[path] = normalize_email(value)
+            elif rule == "periodo_ym":
+                if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", value):
+                    raise ValueError("Usa el formato AAAA-MM, por ejemplo 2026-11.")
         except ValueError as exc:
             errors[path] = str(exc)
+    _cross_field_errors(name, cleaned, errors)
     if name not in TABLES:
         for parent, spec in mongo_schema(name).get("properties", {}).items():
             if spec.get("bsonType") != "object" or not spec.get("properties"):

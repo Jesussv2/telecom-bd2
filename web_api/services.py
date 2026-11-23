@@ -192,7 +192,28 @@ class WebService(Service):
         "SOLICITUD_ATENCION": ("codigo", "PE-AT-2026-", 4),
     }
 
-    def suggest_code(self, name, geo=""):
+    def _station_acronym(self, cur, station_id):
+        cur.execute(
+            f"""
+            SELECT e.codigo, u.ubigeo
+            FROM {SCHEMA}.ESTACION_BASE e
+            LEFT JOIN {SCHEMA}.ESTACION_UBIGEO u ON u.id_estacion=e.id_estacion
+            WHERE e.id_estacion=:id
+            """,
+            {"id": int(station_id)},
+        )
+        row = cur.fetchone()
+        if not row:
+            return None
+        code, ubigeo = row
+        match = re.match(r"^PE-([A-Z]{3})-", str(code or "").upper())
+        if match and match.group(1) != "EST":
+            return match.group(1)
+        if ubigeo:
+            return geography.location_acronym(ubigeo)
+        return None
+
+    def suggest_code(self, name, geo="", station_id=None):
         self.check_name(name)
         spec = self.CODE_SUGGESTIONS.get(name)
         if not spec:
@@ -201,6 +222,10 @@ class WebService(Service):
         if name == "ESTACION_BASE" and geo:
             prefix = f"PE-{geography.location_acronym(geo)}-"
         with self.oracle() as conn, conn.cursor() as cur:
+            if name in ("ANTENA", "EQUIPO") and station_id is not None:
+                sigla = self._station_acronym(cur, station_id)
+                if sigla:
+                    prefix = f"PE-ANT-{sigla}-" if name == "ANTENA" else f"PE-EQ-{sigla}-"
             cur.execute(f"SELECT {column} FROM {SCHEMA}.{name}")
             existing = [str(row[0]).strip() for row in cur.fetchall() if row[0] is not None]
         taken = {item.upper() for item in existing}
@@ -260,7 +285,12 @@ class WebService(Service):
                 if name == "ESTACION_BASE"
                 else ""
             )
-            payload["codigo"] = self.suggest_code(name, geo_hint)["value"]
+            station_hint = payload.get("id_estacion") if name == "ANTENA" else None
+            try:
+                station_hint = int(station_hint) if station_hint not in (None, "") else None
+            except (TypeError, ValueError):
+                station_hint = None
+            payload["codigo"] = self.suggest_code(name, geo_hint, station_hint)["value"]
         if name == "ESTACION_BASE":
             place = geography.location(payload)
             cleaned = validate_form(name, dict(payload, distrito=place["distrito"]))

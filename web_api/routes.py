@@ -341,9 +341,14 @@ def mount_routes(app, state, services, deps, operations, exporter):
         }
 
     @app.get("/api/entities/{name}/next-code")
-    def next_code(name: str, geo: str = Query("", max_length=6), svc=Depends(service)):
+    def next_code(
+        name: str,
+        geo: str = Query("", max_length=6),
+        station: int | None = Query(None, ge=1),
+        svc=Depends(service),
+    ):
         entity(name)
-        return safe(svc.suggest_code(name, geo))
+        return safe(svc.suggest_code(name, geo, station))
 
     @app.get("/api/entities/{name}/{key}")
     def record(name: str, key: str, response: Response, svc=Depends(service)):

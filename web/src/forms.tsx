@@ -1,5 +1,5 @@
 import Select from './Select';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2, ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +25,14 @@ import { StationLocation } from './Geography';
 import { decimalText } from './numbers';
 
 type FormValues = Record<string, Json>;
+const SERVICE_UNITS: Record<string, string> = { DATOS: 'MB', VOZ: 'MIN', SMS: 'SMS' };
+function parseStamp(value: Json): number | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const normalized = localDate(value);
+  if (!normalized) return null;
+  const ms = Date.parse(normalized);
+  return Number.isNaN(ms) ? null : ms;
+}
 function initial(entity: Entity, row?: Row, omit: string[] = []): FormValues {
   const values: FormValues = {};
   for (const [path, field] of Object.entries(entity.fields)) {
@@ -41,13 +49,15 @@ function initial(entity: Entity, row?: Row, omit: string[] = []): FormValues {
     }
     if (field.kind === 'json' && (!row || field.required))
       values[path] = field.spec?.bsonType === 'array' ? [] : {};
+    else if (!row && path === 'periodo' && field.format === 'periodo_ym')
+      values[path] = localDate().slice(0, 7);
     else if (!row && field.required && ['timestamp', 'date'].includes(field.kind))
       values[path] = field.kind === 'date' ? localDate().slice(0, 10) : localDate();
     else values[path] = '';
   }
   return values;
 }
-function validate(entity: Entity, values: FormValues, omit: string[] = []) {
+function validate(entity: Entity, values: FormValues, omit: string[] = [], entityName = '') {
   const errors: Record<string, string> = {};
   for (const [path, field] of Object.entries(entity.fields)) {
     if (field.readonly || omit.includes(path)) continue;
@@ -105,6 +115,50 @@ function validate(entity: Entity, values: FormValues, omit: string[] = []) {
       (values[path] === '' || values[path] == null)
     )
       errors[path] = 'Completa este campo del grupo o deja todo el grupo vacío.';
+  }
+  if (entityName === 'CONTRATO' && !errors.fecha_fin) {
+    const start = String(values.fecha_inicio ?? '').slice(0, 10);
+    const end = String(values.fecha_fin ?? '').slice(0, 10);
+    if (start && end && end < start)
+      errors.fecha_fin = 'La fecha de fin no puede ser anterior al inicio.';
+  } else if (entityName === 'SOLICITUD_ATENCION' && !errors.fecha_cierre) {
+    const status = String(values.estado ?? '');
+    const closeRaw = String(values.fecha_cierre ?? '').trim();
+    if (status === 'CERRADA') {
+      if (!closeRaw)
+        errors.fecha_cierre = 'Indica la fecha de cierre cuando la solicitud está cerrada.';
+      else {
+        const opened = parseStamp(values.fecha_apertura);
+        const closed = parseStamp(values.fecha_cierre);
+        if (opened !== null && closed !== null && closed < opened)
+          errors.fecha_cierre = 'La fecha de cierre no puede ser anterior a la apertura.';
+      }
+    } else if ((status === 'ABIERTA' || status === 'EN_PROCESO') && closeRaw) {
+      errors.fecha_cierre = 'Deja vacía la fecha de cierre mientras la solicitud no esté cerrada.';
+    }
+  } else if (entityName === 'consumos_servicio' && !errors.unidad) {
+    const svc = String(values.servicio ?? '');
+    const expected = SERVICE_UNITS[svc];
+    const unit = String(values.unidad ?? '');
+    if (expected && unit && unit !== expected)
+      errors.unidad = `Para ${svc}, la unidad debe ser ${expected}.`;
+  } else if (entityName === 'registros_conexion') {
+    if (!errors.fin) {
+      const start = parseStamp(values.inicio);
+      const end = parseStamp(values.fin);
+      if (start !== null && end !== null && end < start)
+        errors.fin = 'La hora de fin no puede ser anterior al inicio.';
+    }
+    const res = String(values.resultado ?? '');
+    if (
+      !errors.motivo &&
+      (res === 'FALLIDA' || res === 'INTERRUMPIDA') &&
+      !String(values.motivo ?? '').trim()
+    )
+      errors.motivo = 'Indica el motivo cuando la conexión no fue exitosa.';
+  } else if (entityName === 'eventos_red' && !errors.id_antena) {
+    if (String(values.tipo ?? '') === 'FALLO_ANTENA' && !String(values.id_antena ?? '').trim())
+      errors.id_antena = 'Selecciona la antena afectada para un fallo de antena.';
   }
   return errors;
 }
@@ -530,8 +584,11 @@ export default function RecordForm({
     [reviewPending, setReviewPending] = useState(false);
   const [baseline, setBaseline] = useState(() => JSON.stringify({ values, line }));
   const dirty = JSON.stringify({ values, line }) !== baseline;
+  const lastSuggested = useRef<string | null>(null);
   const stationGeo =
     !row && name === 'ESTACION_BASE' ? String(values.ubigeo || values.departamento || '') : '';
+  const stationRef =
+    !row && ['ANTENA', 'EQUIPO'].includes(name) ? String(values.id_estacion || '') : '';
   useEffect(() => {
     if (
       row ||
@@ -547,7 +604,10 @@ export default function RecordForm({
     )
       return;
     let active = true;
-    const query = stationGeo ? '?geo=' + encodeURIComponent(stationGeo) : '';
+    const params = new URLSearchParams();
+    if (stationGeo) params.set('geo', stationGeo);
+    if (stationRef) params.set('station', stationRef);
+    const query = params.toString() ? '?' + params.toString() : '';
     api<{ field: string | null; value: string | null }>('/entities/' + name + '/next-code' + query)
       .then((res) => {
         if (!active || !res.field || !res.value) return;
@@ -555,8 +615,12 @@ export default function RecordForm({
         const nextVal = res.value;
         const isImmutable = Boolean(entity.fields[field]?.immutable);
         setValues((old) => {
-          if (old[field] && !isImmutable) return old;
-          if (old[field] === nextVal) return old;
+          const currentVal = String(old[field] ?? '');
+          const canReplace =
+            !currentVal || isImmutable || currentVal === (lastSuggested.current ?? '');
+          if (!canReplace) return old;
+          lastSuggested.current = nextVal;
+          if (currentVal === nextVal) return old;
           const updated = { ...old, [field]: nextVal };
           setBaseline((prev) =>
             prev === JSON.stringify({ values: old, line })
@@ -570,7 +634,7 @@ export default function RecordForm({
     return () => {
       active = false;
     };
-  }, [name, row, stationGeo]);
+  }, [name, row, stationGeo, stationRef]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -588,12 +652,31 @@ export default function RecordForm({
       onClose();
   }
   function change(key: string, value: Json) {
-    (step === 1 ? setLine : setValues)((old) => ({ ...old, [key]: value }));
+    (step === 1 ? setLine : setValues)((old) => {
+      const next = { ...old, [key]: value };
+      if (step === 0 && name === 'consumos_servicio' && key === 'servicio') {
+        const expected = SERVICE_UNITS[String(value)];
+        if (expected) next.unidad = expected;
+      }
+      if (step === 0 && name === 'SOLICITUD_ATENCION' && key === 'estado') {
+        const status = String(value);
+        if (status === 'CERRADA' && !String(old.fecha_cierre ?? '').trim())
+          next.fecha_cierre = localDate();
+        else if (status === 'ABIERTA' || status === 'EN_PROCESO') next.fecha_cierre = '';
+      }
+      return next;
+    });
     setErrors((old) => {
       const copy = { ...old };
       for (const path of Object.keys(copy))
         if (path === key || path.startsWith(key + '.')) delete copy[path];
       if (key === 'tipo_documento') delete copy.numero_documento;
+      if (key === 'servicio') delete copy.unidad;
+      if (key === 'estado' || key === 'fecha_apertura') delete copy.fecha_cierre;
+      if (key === 'fecha_inicio') delete copy.fecha_fin;
+      if (key === 'inicio') delete copy.fin;
+      if (key === 'resultado') delete copy.motivo;
+      if (key === 'tipo') delete copy.id_antena;
       return copy;
     });
   }
@@ -602,6 +685,7 @@ export default function RecordForm({
       step === 1 ? entities.LINEA : entity,
       step === 1 ? line : values,
       step === 1 ? ['id_contrato'] : [],
+      step === 1 ? 'LINEA' : name,
     );
     setErrors((old) => {
       const next = { ...old };
@@ -642,7 +726,12 @@ export default function RecordForm({
     setError('');
     const current = step === 1 ? entities.LINEA : entity;
     const data = step === 1 ? line : values;
-    const invalid = validate(current, data, step === 1 ? ['id_contrato'] : []);
+    const invalid = validate(
+      current,
+      data,
+      step === 1 ? ['id_contrato'] : [],
+      step === 1 ? 'LINEA' : name,
+    );
     setErrors(invalid);
     if (Object.keys(invalid).length) {
       requestAnimationFrame(() => focusField(Object.keys(invalid)[0]));
@@ -653,7 +742,7 @@ export default function RecordForm({
       return;
     }
     if (contract) {
-      const first = validate(entity, values);
+      const first = validate(entity, values, [], name);
       if (Object.keys(first).length) {
         setStep(0);
         setErrors(first);

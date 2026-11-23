@@ -48,6 +48,41 @@ class FormatTests(unittest.TestCase):
         self.assertIn('rango',user_message(err))
         self.assertEqual(validate_form('ESTACION_BASE',dict(station,nombre='  EB   Miraflores  '))['nombre'],'EB Miraflores')
 
+    def test_cross_field_rules_across_oracle_and_mongo(self):
+        rows,docs=fixture()
+        pago=dict(zip(fields('PAGO'),rows['PAGO'][0]))
+        self.assertEqual(validate_form('PAGO',dict(pago,periodo='2026-11'))['periodo'],'2026-11')
+        for bad in ('11/2026','2026-13','2026-00'):
+            with self.subTest(periodo=bad),self.assertRaises(FormValidationError) as error:
+                validate_form('PAGO',dict(pago,periodo=bad))
+            self.assertIn('periodo',error.exception.errors)
+        contrato=dict(zip(fields('CONTRATO'),rows['CONTRATO'][0]))
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('CONTRATO',dict(contrato,fecha_inicio='2026-10-10',fecha_fin='2026-10-09'))
+        self.assertIn('fecha_fin',error.exception.errors)
+        solicitud=dict(zip(fields('SOLICITUD_ATENCION'),rows['SOLICITUD_ATENCION'][0]))
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('SOLICITUD_ATENCION',dict(solicitud,estado='CERRADA',fecha_cierre=''))
+        self.assertIn('fecha_cierre',error.exception.errors)
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('SOLICITUD_ATENCION',dict(solicitud,estado='ABIERTA',fecha_apertura='2026-10-02T14:00:00Z',fecha_cierre='2026-10-03T14:00:00Z'))
+        self.assertIn('fecha_cierre',error.exception.errors)
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('SOLICITUD_ATENCION',dict(solicitud,estado='CERRADA',fecha_apertura='2026-10-05T14:00:00Z',fecha_cierre='2026-10-02T14:00:00Z'))
+        self.assertIn('fecha_cierre',error.exception.errors)
+        consumo=dict(docs['consumos_servicio'][0])
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('consumos_servicio',dict(consumo,servicio='VOZ',unidad='MB'))
+        self.assertIn('unidad',error.exception.errors)
+        conexion=dict(docs['registros_conexion'][0])
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('registros_conexion',dict(conexion,inicio='2026-10-02T15:00:00Z',fin='2026-10-02T14:00:00Z',resultado='FALLIDA',motivo=''))
+        self.assertEqual(set(error.exception.errors),{'fin','motivo'})
+        evento=dict(docs['eventos_red'][0])
+        with self.assertRaises(FormValidationError) as error:
+            validate_form('eventos_red',dict(evento,tipo='FALLO_ANTENA',id_antena=''))
+        self.assertIn('id_antena',error.exception.errors)
+
 
 class NestedValidationTests(unittest.TestCase):
     def incident(self):

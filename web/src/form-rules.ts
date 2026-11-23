@@ -37,6 +37,8 @@ export function formatError(field: Field, value: Json, values: Record<string, Js
     )
       return 'Escribe un correo como nombre@dominio.pe.';
   }
+  if (field.format === 'periodo_ym' && !/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(text))
+    return 'Usa el formato AAAA-MM, por ejemplo 2026-11.';
   return '';
 }
 export function hint(field: Field, values: Record<string, Json>) {
