@@ -3,6 +3,7 @@
 from app.database import BUSINESS_SCHEMA as SCHEMA
 import json
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from app.metadata import fields
@@ -44,6 +45,93 @@ VIRTUAL = {
         "sortable": False,
     },
 }
+
+
+ACRONYMS = {
+    "arequipa": "AQP",
+    "ate": "ATE",
+    "barranco": "BAR",
+    "brena": "BRE",
+    "cajamarca": "CAJ",
+    "callao": "CAL",
+    "calleria": "PUC",
+    "cayma": "CAY",
+    "chiclayo": "CHI",
+    "chimbote": "CHM",
+    "chorrillos": "CHO",
+    "comas": "COM",
+    "cusco": "CUS",
+    "huancayo": "HYO",
+    "huanuco": "HCO",
+    "huaraz": "HUA",
+    "ica": "ICA",
+    "iquitos": "IQT",
+    "jesus maria": "JMA",
+    "juliaca": "JUL",
+    "la molina": "MOL",
+    "la victoria": "LVI",
+    "lima": "LIM",
+    "lince": "LIN",
+    "los olivos": "OLI",
+    "magdalena del mar": "MAG",
+    "miraflores": "MIR",
+    "piura": "PIU",
+    "pueblo libre": "PLI",
+    "puno": "PUN",
+    "rimac": "RIM",
+    "san borja": "SBO",
+    "san isidro": "SIS",
+    "san juan de lurigancho": "SJL",
+    "san juan de miraflores": "SJM",
+    "san martin de porres": "SMP",
+    "san miguel": "SMI",
+    "santa anita": "SAN",
+    "santiago de surco": "SUR",
+    "sullana": "SUL",
+    "surquillo": "SRQ",
+    "tacna": "TAC",
+    "tarapoto": "TAR",
+    "trujillo": "TRU",
+    "ventanilla": "VEN",
+    "villa el salvador": "VES",
+    "villa maria del triunfo": "VMT",
+    "wanchaq": "WAN",
+}
+STOPWORDS = {"de", "del", "la", "las", "lo", "los", "el", "y", "e"}
+
+
+def _ascii_words(text):
+    clean = unicodedata.normalize("NFD", text)
+    clean = "".join(ch for ch in clean if unicodedata.category(ch) != "Mn")
+    return re.findall(r"[A-Za-z]+", clean.lower())
+
+
+def location_acronym(geo):
+    code = str(geo or "").strip()
+    if not code:
+        return "EST"
+    row = by_code().get(code)
+    if row:
+        label = row["distrito"]
+    else:
+        match = next((item for item in catalog() if item["ubigeo"].startswith(code)), None)
+        if not match:
+            return "EST"
+        label = match["provincia"] if len(code) == 4 else match["departamento"]
+    words = _ascii_words(label)
+    normalized = " ".join(words)
+    if normalized in ACRONYMS:
+        return ACRONYMS[normalized]
+    significant = [w for w in words if w not in STOPWORDS] or words
+    if not significant:
+        return "EST"
+    if len(significant) == 1:
+        letters = significant[0][:3]
+    elif len(significant) == 2:
+        letters = significant[0][0] + significant[1][:2]
+    else:
+        letters = "".join(w[0] for w in significant[:3])
+    return letters.upper().ljust(3, "X")[:3]
 
 
 @lru_cache(maxsize=1)

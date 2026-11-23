@@ -227,6 +227,12 @@ class WebTests(unittest.TestCase):
         body=suggestion.json()
         self.assertEqual(body['field'],'codigo')
         self.assertTrue(body['value'].startswith('PE-EST-'))
+        miraflores=self.client.get('/api/entities/ESTACION_BASE/next-code',params={'geo':'150122'}).json()
+        self.assertTrue(miraflores['value'].startswith('PE-MIR-'))
+        arequipa=self.client.get('/api/entities/ESTACION_BASE/next-code',params={'geo':'040101'}).json()
+        self.assertTrue(arequipa['value'].startswith('PE-AQP-'))
+        lima_dept=self.client.get('/api/entities/ESTACION_BASE/next-code',params={'geo':'15'}).json()
+        self.assertTrue(lima_dept['value'].startswith('PE-LIM-'))
         station=form('ESTACION_BASE',dict(zip(fields('ESTACION_BASE'),rows['ESTACION_BASE'][0])))
         station['codigo']=station['codigo'].lower()
         station['nombre']=station['nombre'].replace(' ','   ').lower()
@@ -237,11 +243,11 @@ class WebTests(unittest.TestCase):
         invalid=self.client.post('/api/entities/ESTACION_BASE',headers=self.headers,json={'values':bad_coords})
         self.assertEqual(invalid.status_code,422,invalid.text)
         self.assertEqual(set(invalid.json()['errors']),{'latitud','longitud'})
-        # Código interno autogenerado si viene vacío e inmutable al editar.
+        # Código interno autogenerado según ubicación si viene vacío e inmutable al editar.
         auto=dict(station,codigo='',nombre='Estación   auto  '+self.tag)
         created_id=self.create('ESTACION_BASE',auto)
         stored=self.client.get('/api/entities/ESTACION_BASE/'+str(created_id)).json()
-        self.assertEqual(stored['codigo'],body['value'])
+        self.assertEqual(stored['codigo'],miraflores['value'])
         self.assertEqual(stored['nombre'],'Estación auto '+self.tag)
         altered=form('ESTACION_BASE',stored)
         altered['codigo']='PE-OTRO-999'

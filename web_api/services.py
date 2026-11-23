@@ -192,12 +192,14 @@ class WebService(Service):
         "SOLICITUD_ATENCION": ("codigo", "PE-AT-2026-", 4),
     }
 
-    def suggest_code(self, name):
+    def suggest_code(self, name, geo=""):
         self.check_name(name)
         spec = self.CODE_SUGGESTIONS.get(name)
         if not spec:
             return {"field": None, "value": None}
         column, prefix, width = spec
+        if name == "ESTACION_BASE" and geo:
+            prefix = f"PE-{geography.location_acronym(geo)}-"
         with self.oracle() as conn, conn.cursor() as cur:
             cur.execute(f"SELECT {column} FROM {SCHEMA}.{name}")
             existing = [str(row[0]).strip() for row in cur.fetchall() if row[0] is not None]
@@ -253,7 +255,12 @@ class WebService(Service):
             and name in INTERNAL_CODE_TABLES
             and not str(payload.get("codigo") or "").strip()
         ):
-            payload["codigo"] = self.suggest_code(name)["value"]
+            geo_hint = (
+                str(payload.get("ubigeo") or payload.get("departamento") or "")
+                if name == "ESTACION_BASE"
+                else ""
+            )
+            payload["codigo"] = self.suggest_code(name, geo_hint)["value"]
         if name == "ESTACION_BASE":
             place = geography.location(payload)
             cleaned = validate_form(name, dict(payload, distrito=place["distrito"]))

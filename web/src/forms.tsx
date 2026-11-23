@@ -530,6 +530,8 @@ export default function RecordForm({
     [reviewPending, setReviewPending] = useState(false);
   const [baseline, setBaseline] = useState(() => JSON.stringify({ values, line }));
   const dirty = JSON.stringify({ values, line }) !== baseline;
+  const stationGeo =
+    !row && name === 'ESTACION_BASE' ? String(values.ubigeo || values.departamento || '') : '';
   useEffect(() => {
     if (
       row ||
@@ -545,13 +547,16 @@ export default function RecordForm({
     )
       return;
     let active = true;
-    api<{ field: string | null; value: string | null }>('/entities/' + name + '/next-code')
+    const query = stationGeo ? '?geo=' + encodeURIComponent(stationGeo) : '';
+    api<{ field: string | null; value: string | null }>('/entities/' + name + '/next-code' + query)
       .then((res) => {
         if (!active || !res.field || !res.value) return;
         const field = res.field;
         const nextVal = res.value;
+        const isImmutable = Boolean(entity.fields[field]?.immutable);
         setValues((old) => {
-          if (old[field]) return old;
+          if (old[field] && !isImmutable) return old;
+          if (old[field] === nextVal) return old;
           const updated = { ...old, [field]: nextVal };
           setBaseline((prev) =>
             prev === JSON.stringify({ values: old, line })
@@ -565,7 +570,7 @@ export default function RecordForm({
     return () => {
       active = false;
     };
-  }, [name, row]);
+  }, [name, row, stationGeo]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {
