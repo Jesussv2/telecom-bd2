@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { api, display, human, type Row } from './api';
+import { api, display, displayName, human, type Row } from './api';
 
 type Line = {
   id: number;
@@ -241,7 +241,7 @@ export default function Dossier() {
                         >
                           <div>
                             <strong>{row.numero}</strong>
-                            <span>{row.cliente}</span>
+                            <span>{displayName(row.cliente)}</span>
                             <small>
                               {row.plan} · {human(row.estado)}
                             </small>
@@ -279,7 +279,7 @@ export default function Dossier() {
         <p className="line-selected" role="status">
           <Check size={16} />
           <span>
-            <strong>{selected.numero}</strong> · {selected.cliente} · {selected.plan} ·{' '}
+            <strong>{selected.numero}</strong> · {displayName(selected.cliente)} · {selected.plan} ·{' '}
             {human(selected.estado)}
           </span>
         </p>
@@ -311,7 +311,7 @@ export default function Dossier() {
             </div>
             <div>
               <span>CLIENTE Y SERVICIO</span>
-              <h2>{String(data.cliente)}</h2>
+              <h2>{displayName(String(data.cliente))}</h2>
               <p>
                 <strong>{String(data.linea)}</strong> · {String(data.plan)}
               </p>

@@ -159,6 +159,9 @@ export function human(value: unknown) {
     .toLocaleLowerCase('es')
     .replace(/^./, (c) => c.toUpperCase());
 }
+export function displayName(name: string) {
+  return name.replace(/ \[DEMO\](?=\s|$)/g, '');
+}
 export function lima(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
@@ -170,7 +173,11 @@ export function lima(value: string) {
       }).format(date);
 }
 export function localDate(value?: Json) {
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value))
+  if (value === '' || value === null) return '';
+  if (
+    typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?$/.test(value)
+  )
     return value;
   const date = value ? new Date(String(value)) : new Date();
   if (Number.isNaN(date.getTime())) return '';
@@ -184,7 +191,8 @@ export function localDate(value?: Json) {
     second: '2-digit',
     hourCycle: 'h23',
   }).format(date);
-  return parts.replace(' ', 'T');
+  const ms = date.getUTCMilliseconds();
+  return parts.replace(' ', 'T') + (value && ms ? '.' + String(ms).padStart(3, '0') : '');
 }
 export function display(field: string, value: Json | undefined): string {
   if (value === null || value === undefined || value === '') return '—';

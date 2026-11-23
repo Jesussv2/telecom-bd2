@@ -2,6 +2,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { jsonErrors } from '../../web/src/nested-rules.ts';
 import { phoneDigits, formatError } from '../../web/src/form-rules.ts';
+import { displayName, localDate } from '../../web/src/api.ts';
+
+test('Los nombres visibles omiten la marca de la muestra y conservan el resto de la etiqueta', () => {
+  assert.equal(displayName('Ana Quispe [DEMO]'), 'Ana Quispe');
+  assert.equal(displayName('Ana Quispe [DEMO] [COPIA] · DNI 12345678'), 'Ana Quispe [COPIA] · DNI 12345678');
+  assert.equal(displayName('Servicios Demo S.A.C.'), 'Servicios Demo S.A.C.');
+});
+
+test('La hora de Lima conserva los milisegundos y una fecha opcional vacía', () => {
+  assert.equal(localDate('2026-11-23T00:30:00.007000+00:00'), '2026-11-22T19:30:00.007');
+  assert.equal(localDate('2026-11-22T19:30:00.007'), '2026-11-22T19:30:00.007');
+  assert.equal(localDate(''), '');
+});
 
 test('Errores anidados identifican el elemento y preservan sus metadatos', () => {
   const value = [{ fecha: '2026-02-30T10:00', autor: '', extra: { ticket: 'conservar' } }],

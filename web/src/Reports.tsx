@@ -11,7 +11,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { api, apiFile, ApiError, human, lima, type Json } from './api';
+import { api, apiFile, ApiError, displayName, human, lima, type Json } from './api';
 import { GeoPicker, geoPrefix, emptyGeo, type GeoSelection } from './Geography';
 import ReferenceSelect from './ReferenceSelect';
 import { exactNumber } from './numbers';
@@ -39,6 +39,7 @@ function metric(value: string | number, unit?: string) {
 }
 function cell(key: string, value: Json) {
   if (value === null || value === undefined) return '—';
+  if (key === 'cliente') return displayName(String(value));
   if (key === 'fecha') return lima(String(value));
   if (key === 'monto') return metric(String(value), 'PEN');
   if (['estado', 'medio', 'servicio', 'tipo', 'severidad', 'prioridad', 'categoria'].includes(key))

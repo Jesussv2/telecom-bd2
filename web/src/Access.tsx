@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { api, send, type Session } from './api';
+import { api, displayName, send, type Session } from './api';
 
 type User = {
   username: string;
@@ -41,7 +41,7 @@ export function PasswordForm({ user, onComplete }: { user: Session; onComplete: 
     <section className="panel operation-card">
       <h2>{user.must_change ? 'Cambia tu contraseña inicial' : 'Cambiar contraseña'}</h2>
       <p>
-        {user.display} · {user.username}
+        {displayName(user.display)} · {user.username}
       </p>
       <p>
         Usa al menos 12 caracteres. Al guardar se cerrarán todas tus sesiones; inicia sesión con la
@@ -216,7 +216,7 @@ export default function Access() {
               {rows.map((u) => (
                 <tr key={u.username}>
                   <td>
-                    <strong>{u.display}</strong>
+                    <strong>{displayName(u.display)}</strong>
                     <br />
                     <small>{u.username}</small>
                   </td>
@@ -284,7 +284,7 @@ export default function Access() {
             <label>
               Nombre de la persona
               <Input
-                value={display}
+                value={editing && editing.display === display ? displayName(display) : display}
                 disabled={busy}
                 required
                 minLength={2}

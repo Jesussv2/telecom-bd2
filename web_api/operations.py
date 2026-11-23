@@ -57,6 +57,7 @@ class Operations:
         self.executor = ThreadPoolExecutor(max_workers=5, thread_name_prefix="telecom-probe")
         self.logger = operation_logger(log_dir)
         self.thread = None
+        self.integrity_thread = None
         self.checked = None
         self.readiness = {"status": "starting", "checked_at": None, "dependencies": {}}
         self.job = {
@@ -194,22 +195,29 @@ class Operations:
             )
         self.thread = threading.Thread(target=self.loop, name="telecom-maintenance", daemon=True)
         self.thread.start()
+        if self.interval:
+            self.integrity_thread = threading.Thread(
+                target=self.integrity_loop, name="telecom-integrity", daemon=True
+            )
+            self.integrity_thread.start()
+
+    def integrity_loop(self):
+        delay = 30
+        while not self.stopping.wait(delay):
+            try:
+                self.run_integrity()
+            except Exception:
+                # run_integrity ya registra el fallo y su identificador.
+                pass
+            delay = self.interval
 
     def loop(self):
-        next_integrity = time.monotonic() + 30
         next_cleanup = time.monotonic() + 60
         while not self.stopping.is_set():
             try:
                 self.check_now()
             except Exception as exc:
                 self.event("monitor_failed", error_id=str(uuid.uuid4()), **error_code(exc))
-            if self.interval and time.monotonic() >= next_integrity:
-                try:
-                    self.run_integrity()
-                except Exception:
-                    # run_integrity ya conserva estado y correlación; el bucle sigue atendiendo.
-                    pass
-                next_integrity = time.monotonic() + self.interval
             if time.monotonic() >= next_cleanup:
                 try:
                     counts = self.store.prune_transient()
@@ -224,9 +232,11 @@ class Operations:
 
     def close(self):
         self.stopping.set()
-        if self.thread:
-            self.thread.join(20)
-            if self.thread.is_alive():
+        for thread in (self.thread, self.integrity_thread):
+            if thread is None:
+                continue
+            thread.join(20)
+            if thread.is_alive():
                 self.event("shutdown_incomplete", error_id=str(uuid.uuid4()))
                 raise RuntimeError("El trabajo periódico todavía no terminó.")
         self.executor.shutdown(wait=True, cancel_futures=True)

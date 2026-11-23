@@ -56,6 +56,46 @@ class OperationsTests(unittest.TestCase):
         self.assertTrue(self.ops.snapshot()["monitor_stale"])
         self.assertEqual(self.ops.snapshot()["status"], "degraded")
 
+    def test_readiness_updates_during_scheduled_integrity_run(self):
+        app = create_app({}, self.services, self.store)
+        ops = app.state.operations
+        ops.interval = 60
+        started = threading.Event()
+        finish = threading.Event()
+        for service in self.services.values():
+            service.mongo.admin.command.return_value = {"setName": "test", "isWritablePrimary": True}
+
+        def scan(*args, **kwargs):
+            started.set()
+            finish.wait(10)
+            return {"id": "test", "status": "CLEAN"}
+
+        # Acorta los intervalos del reloj sin acelerar las consultas ni el trabajo bloqueado.
+        wait = ops.stopping.wait
+        def wait_for_status(client, expected):
+            deadline = time.monotonic() + 4
+            while time.monotonic() < deadline:
+                response = client.get("/api/ready")
+                if response.status_code == expected:
+                    self.assertEqual(response.json()["integrity"]["status"], "running")
+                    return
+                time.sleep(0.02)
+            self.fail(f"No se observó HTTP {expected} durante la revisión")
+
+        with patch.object(ops.stopping, "wait", side_effect=lambda delay: wait(delay / 1000)), \
+             patch("web_api.operations.integrity.run", side_effect=scan), TestClient(app) as client:
+            try:
+                ops.start()
+                self.assertTrue(started.wait(4))
+                wait_for_status(client, 200)
+                self.services["reader"].mongo.admin.command.side_effect = RuntimeError()
+                wait_for_status(client, 503)
+                self.services["reader"].mongo.admin.command.side_effect = None
+                wait_for_status(client, 200)
+            finally:
+                finish.set()
+                ops.close()
+
     def test_probe_errors_do_not_expose_exception_text(self):
         self.store.check_health = MagicMock(side_effect=RuntimeError("PASSWORD_SENTINEL"))
         result = self.ops.check_now()

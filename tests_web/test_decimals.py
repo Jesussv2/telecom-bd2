@@ -74,6 +74,20 @@ class DecimalIntegrationTests(unittest.TestCase):
         self.assertEqual(stored['contexto']['nested']['lectura'].bid,Decimal128(number).bid)
         self.assertEqual(stored['contexto']['long'],9007199254740993)
 
+    def test_editing_message_preserves_original_bson(self):
+        stamp = datetime(2026, 11, 23, 15, 30, 0, 789000, tzinfo=timezone.utc)
+        context = {'lecturas': [{'fecha': stamp, 'id': ObjectId()}], 'fecha_texto': stamp.isoformat()}
+        key = self.insert('logs_tecnicos', contexto=context, fecha=stamp)
+        collection = self.svc.db.logs_tecnicos
+        before = collection.find_one({'_id': ObjectId(key)})
+        path = '/api/entities/logs_tecnicos/' + key
+        row = self.client.get(path).json()
+        values = dict(form('logs_tecnicos', row), mensaje='Mensaje corregido')
+        response = self.client.put(path, headers={**self.headers, 'If-Match': row['_version']},
+                                   json={'values': values})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(collection.find_one({'_id': ObjectId(key)}), dict(before, mensaje=values['mensaje']))
+
     def test_reports_dossier_and_exports_handle_decimal_totals(self):
         stamp=datetime(2099,1,10,tzinfo=timezone.utc)
         for line,quantity in [(1,'1234567890123456789012345678901.123'),(1,'0.001'),(2,'0.0001')]:

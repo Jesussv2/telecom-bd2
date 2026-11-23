@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Popover } from 'radix-ui';
 import { Check, ChevronsUpDown, LoaderCircle, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { api } from './api';
+import { api, displayName } from './api';
 
 type Props = {
   id: string;
@@ -142,7 +142,9 @@ export default function ReferenceSelect({
           }}
         >
           <span className={value ? '' : 'placeholder'}>
-            {value ? selectedLabel || 'Cargando selección…' : 'Seleccionar ' + label.toLowerCase()}
+            {value
+              ? displayName(selectedLabel) || 'Cargando selección…'
+              : 'Seleccionar ' + label.toLowerCase()}
           </span>
           <ChevronsUpDown size={15} />
         </button>
@@ -216,7 +218,7 @@ export default function ReferenceSelect({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => choose(key)}
                   >
-                    <span>{text}</span>
+                    <span>{displayName(text)}</span>
                     {key === value && <Check size={15} />}
                   </button>
                 ))}

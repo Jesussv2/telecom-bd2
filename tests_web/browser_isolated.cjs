@@ -98,17 +98,36 @@ const folder = process.env.BD2_TEST_EVIDENCE;
     checks.push('Validación obligatoria y CRUD de cliente desde la interfaz');
     const decimal='0.1234567890123456789012345678901234',edited='0.1234567890123456789012345678901235';
     const origin='DEC-'+Date.now();
-    const createdDecimal=await api('/entities/consumos_servicio','POST',{values:{id_linea:1,fecha:'2099-01-10T12:00:00Z',servicio:'DATOS',cantidad:decimal,unidad:'MB',origen:origin,detalle:{}}});
+    const stamp='2099-01-10T12:00:00.789000+00:00';
+    const detalle={lectura:{$date:stamp}, referencia:{$oid:'0123456789abcdef01234567'}};
+    const createdDecimal=await api('/entities/consumos_servicio','POST',{values:{id_linea:1,fecha:stamp,servicio:'DATOS',cantidad:decimal,unidad:'MB',origen:origin,detalle}});
     assert.equal(createdDecimal.status,201);
     const decimalKey=createdDecimal.body.id;
     await route('/module/consumos_servicio');
-    await page.locator('main input[placeholder]').first().fill(origin);
-    await page.locator('main input[placeholder]').first().press('Enter');
+    const line=(await api('/entities/LINEA/1')).body;
+    assert.match(line.iccid,/^\d{20}$/);
+    const search=page.locator('main input[placeholder]').first();
+    await search.fill(line.iccid);
+    const [matched]=await Promise.all([
+      page.waitForResponse(response => {
+        const url=new URL(response.url());
+        return url.pathname==='/api/entities/consumos_servicio' && url.searchParams.get('q')===line.iccid;
+      }),
+      search.press('Enter'),
+    ]);
+    assert.equal(matched.status(),200);
+    const {rows}=await matched.json();
+    assert.ok(rows.some(row=>row._id===decimalKey));
+    assert.ok(rows.every(row=>row.id_linea===1));
     await page.getByRole('button',{name:'Editar '+decimalKey,exact:true}).click();
     await page.getByRole('dialog').locator('#field-cantidad').fill(edited);
     await page.getByRole('button',{name:'Guardar cambios',exact:true}).click();
     await page.getByRole('dialog').waitFor({state:'hidden'});
-    assert.equal((await api('/entities/consumos_servicio/'+decimalKey)).body.cantidad,edited);
+    const saved=(await api('/entities/consumos_servicio/'+decimalKey)).body;
+    assert.equal(saved.cantidad,edited);
+    assert.equal(saved.fecha,stamp);
+    assert.deepEqual(saved.detalle,detalle);
+    checks.push('Búsqueda por ICCID y edición de consumo con fecha y tipos BSON preservados');
     await route('/reports');
     await Promise.all([page.waitForResponse(r=>r.url().includes('/api/reports/consumos?')&&r.status()===200),
       page.locator('.module-tabs').getByRole('button',{name:'Consumo de servicios',exact:true}).click()]);

@@ -39,6 +39,11 @@ def parse_date(value,date_only=False,oracle=False):
 
 def convert_nested(value,spec):
     kind=spec.get('bsonType')
+    if not spec and isinstance(value,dict):
+        if set(value)=={'$oid'} and isinstance(value['$oid'],str) and ObjectId.is_valid(value['$oid']):
+            return ObjectId(value['$oid'])
+        if set(value)=={'$date'} and isinstance(value['$date'],str):
+            return parse_date(value['$date'])
     if isinstance(value,float) and not math.isfinite(value): raise ValueError()
     if isinstance(value,dict) and set(value)=={'$numberDecimal'}: return bson_decimal(value)
     if isinstance(value,dict) and set(value)=={'$numberLong'}:
@@ -137,9 +142,12 @@ class Service:
         condition={}
         if query.strip():
             q=query.strip(); conditions=[]
+            digits = q.lstrip('0') or '0'
+            number = int(digits) if digits.isdecimal() and len(digits) <= 19 else None
             for key,spec in fields(name).items():
                 if spec['kind']=='string': conditions.append({key:{'$regex':re.escape(q),'$options':'i'}})
-                elif spec['kind']=='number' and q.isdigit(): conditions.append({key:int(q)})
+                elif spec['kind']=='number' and number is not None and number <= 2**63-1:
+                    conditions.append({key:number})
             if ObjectId.is_valid(q): conditions.append({'_id':ObjectId(q)})
             condition={'$or':conditions} if conditions else {'_id':None}
         if status:

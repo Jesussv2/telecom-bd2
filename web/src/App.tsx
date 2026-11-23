@@ -52,6 +52,7 @@ import {
   useToken,
   human,
   display,
+  displayName,
   nested,
   type Meta,
   type Entity,
@@ -201,7 +202,7 @@ function RecordDetails({
               navigate('/module/' + target + '?view=' + encodeURIComponent(String(value)));
             }}
           >
-            {text}
+            {displayName(text)}
           </button>
         ) : (
           <span>Referencia no disponible</span>
@@ -244,7 +245,9 @@ function RecordDetails({
           <DialogTitle>Ficha de {entity.singular}</DialogTitle>
           {identityKey && (
             <p className="record-details-identity">
-              {display(identityKey, nested(row, identityKey))}
+              {identityKey === 'nombre'
+                ? displayName(String(row.nombre))
+                : display(identityKey, nested(row, identityKey))}
             </p>
           )}
           <div className="record-details-meta">
@@ -291,7 +294,9 @@ function RecordDetails({
                           ) : f.kind === 'json' ? (
                             <pre>{JSON.stringify(value, null, 2)}</pre>
                           ) : row[key + '_nombre'] ? (
-                            String(row[key + '_nombre'])
+                            displayName(String(row[key + '_nombre']))
+                          ) : key === 'nombre' ? (
+                            displayName(display(key, value))
                           ) : (
                             display(key, value)
                           )}
@@ -431,11 +436,13 @@ function Records({
   });
   const resource = useResource<Page>('/entities/' + name + '?' + query, revision);
   const group = Object.entries(meta.groups).find(([, names]) => names.includes(name))!;
-  const cell = (row: Row, col: string) =>
-    row[col + '_nombre']
-      ? String(row[col + '_nombre'])
-      : (resource.data?.references?.[col]?.[String(nested(row, col))] ??
-        display(col, nested(row, col)));
+  const cell = (row: Row, col: string) => {
+    const value = nested(row, col);
+    const label = row[col + '_nombre'] ?? resource.data?.references?.[col]?.[String(value)];
+    if (label) return displayName(String(label));
+    const text = display(col, value);
+    return col === 'nombre' ? displayName(text) : text;
+  };
   const total = resource.data?.total ?? 0,
     actual = resource.data?.page ?? page;
   const submitSearch = (e: FormEvent) => {
@@ -844,7 +851,9 @@ function Records({
             <div className="confirm-record">
               <strong>
                 {String(
-                  deleting.nombre ??
+                  (typeof deleting.nombre === 'string'
+                    ? displayName(deleting.nombre)
+                    : deleting.nombre) ??
                     deleting.codigo ??
                     deleting.numero_operacion ??
                     deleting.numero_serie ??

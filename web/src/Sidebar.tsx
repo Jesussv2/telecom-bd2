@@ -15,7 +15,7 @@ import {
   Signal,
   Users,
 } from 'lucide-react';
-import type { Meta, Session } from './api';
+import { displayName, type Meta, type Session } from './api';
 
 type Props = {
   meta: Meta;
@@ -57,7 +57,8 @@ export default function Sidebar({ meta, user, path, go, collapsed, onToggleColla
       </button>
     );
   }
-  const initials = user.display
+  const name = displayName(user.display);
+  const initials = name
     .split(/\s+/)
     .slice(0, 2)
     .map((word) => word[0])
@@ -163,16 +164,16 @@ export default function Sidebar({ meta, user, path, go, collapsed, onToggleColla
       <footer className="sidebar-footer">
         <button
           className={'sidebar-account' + (route === '/account' ? ' is-current' : '')}
-          aria-label={collapsed ? user.display + ' · Mi cuenta' : undefined}
+          aria-label={collapsed ? name + ' · Mi cuenta' : undefined}
           aria-current={route === '/account' ? 'page' : undefined}
-          title={collapsed ? 'Mi cuenta · ' + user.display : undefined}
+          title={collapsed ? 'Mi cuenta · ' + name : undefined}
           onClick={() => go('/account')}
         >
           <span className="sidebar-account-avatar" aria-hidden="true">
             {initials}
           </span>
           <span className="sidebar-account-details">
-            <strong title={user.display}>{user.display}</strong>
+            <strong title={name}>{name}</strong>
             <span>
               {user.role === 'operator' ? 'Operador' : 'Solo consulta'}
               {user.admin ? ' · Administración' : ''}

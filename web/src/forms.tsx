@@ -12,6 +12,7 @@ import {
   nested,
   localDate,
   display,
+  displayName,
   type Row,
   type Json,
   type Entity,
@@ -30,19 +31,16 @@ function initial(entity: Entity, row?: Row, omit: string[] = []): FormValues {
     if (field.readonly || omit.includes(path)) continue;
     const stored = row ? nested(row, path) : undefined;
     if (stored !== undefined && stored !== null) {
-      values[path] =
-        field.kind === 'timestamp'
-          ? localDate(stored)
-          : field.kind === 'date'
-            ? String(stored).slice(0, 10)
-            : stored;
+      // El control muestra hora de Lima. Se conserva el instante original hasta editarlo.
+      values[path] = field.kind === 'date' ? String(stored).slice(0, 10) : stored;
       continue;
     }
     if (!row && field.enum?.length) {
       values[path] = field.enum[0];
       continue;
     }
-    if (field.kind === 'json') values[path] = field.spec?.bsonType === 'array' ? [] : {};
+    if (field.kind === 'json' && (!row || field.required))
+      values[path] = field.spec?.bsonType === 'array' ? [] : {};
     else if (!row && field.required && ['timestamp', 'date'].includes(field.kind))
       values[path] = field.kind === 'date' ? localDate().slice(0, 10) : localDate();
     else values[path] = '';
@@ -217,7 +215,7 @@ function ArrayEditor({
                       }
                       type={date ? 'datetime-local' : 'text'}
                       maxLength={spec.maxLength}
-                      step={date ? 1 : undefined}
+                      step={date ? 'any' : undefined}
                       value={
                         date ? localDate((item as Row)[key]) : String((item as Row)[key] ?? '')
                       }
@@ -294,6 +292,7 @@ function ArrayEditor({
 function Fields({
   entity,
   values,
+  existingName,
   change,
   blur,
   errors,
@@ -302,6 +301,7 @@ function Fields({
 }: {
   entity: Entity;
   values: FormValues;
+  existingName?: Json;
   change: (key: string, value: Json) => void;
   blur: (key: string) => void;
   errors: Record<string, string>;
@@ -335,7 +335,12 @@ function Fields({
             <div className="form-grid">
               {visible.map((path) => {
                 const f = entity.fields[path],
-                  value = values[path] ?? '',
+                  value =
+                    path === 'nombre' &&
+                    typeof existingName === 'string' &&
+                    values[path] === existingName
+                      ? displayName(existingName)
+                      : (values[path] ?? ''),
                   id = 'field-' + path,
                   array = f.kind === 'json' && f.spec?.bsonType === 'array';
                 const wide =
@@ -437,10 +442,10 @@ function Fields({
                         f.kind === 'number' && f.integer
                           ? '1'
                           : f.kind === 'timestamp'
-                            ? 1
+                            ? 'any'
                             : undefined
                       }
-                      value={String(value)}
+                      value={f.kind === 'timestamp' ? localDate(value) : String(value)}
                       maxLength={f.maxLength}
                       onChange={(e) => change(path, e.target.value)}
                     />
@@ -717,6 +722,7 @@ export default function RecordForm({
             )}
             <Fields
               entity={step === 1 ? entities.LINEA : entity}
+              existingName={baseRow?.nombre}
               values={step === 1 ? line : values}
               errors={errors}
               disabled={pending}
