@@ -50,12 +50,12 @@ function table(s,values,cols,y=190,height=405,size=23){
 }
 
 let s=slide('Plataforma de operaciones\nde telecomunicaciones',
-  'Universidad Ricardo Palma. Base de Datos II 2026-2. Tema e. Integrantes confirmados: Jesús Cordova Cornejo 202212095 y Fabrizio Castillo Jorge 202311375. Docente y sección pendientes. Lucía DEMO no es una integrante. Actualización del 10 de noviembre de 2026.');
+  'Universidad Ricardo Palma. Base de Datos II 2026-2. Tema e. Docente: Eduardo Yauri Lozano. Integrantes confirmados: Jesús Cordova Cornejo 202212095 y Fabrizio Castillo Jorge 202311375. Lucía DEMO no es una integrante. Actualización del 23 de noviembre de 2026.');
 text(s,'Oracle y MongoDB',70,288,1070,70,46,false,teal);
 text(s,team.members[0].name+'\n'+team.members[0].code,72,420,530,96,29);
 text(s,team.members[1].name+'\n'+team.members[1].code,650,420,555,96,29);
 text(s,'Universidad Ricardo Palma · Base de Datos II · 2026-2',72,584,1110,40,24,false,gray);
-text(s,'Docente y sección pendientes de confirmar · Actualización del 10 de noviembre',72,634,1110,32,20,false,gray);
+text(s,'Docente: Eduardo Yauri Lozano · Actualización del 23 de noviembre',72,634,1110,32,20,false,gray);
 
 s=slide('Contexto del servicio móvil en Perú',
   'Fuente: OSIPTEL, 27 de febrero de 2026. Cifras del cierre de 2025, no del prototipo ni del total actual. https://www.osiptel.gob.pe/portal-del-usuario/noticias/osiptel-cu%C3%A1ntas-l%C3%ADneas-m%C3%B3viles-hay-en-per%C3%BA-al-cierre-de-2025/ . Checa tu señal, https://checatusenal.osiptel.gob.pe/ , muestra cobertura declarada y distingue cobertura de desempeño.');
@@ -145,7 +145,7 @@ lines(s,['900 registros de negocio más catálogos y auditoría','Igualdad de co
 
 s=slide('Pendientes antes de presentar',
   'Fuente: evidencias/cierre_h08_h13. H08 se cerró para Jesús y H13 mediante tres recorridos con Narrador confirmados auditivamente por el titular, sin certificación WCAG. Fabrizio Castillo Jorge 202311375 está confirmado y tiene cuenta de operador sin administración, con cambio inicial todavía pendiente. H15 y las actividades académicas siguen pendientes.');
-lines(s,['Primer ingreso de Fabrizio y cambio de clave inicial','Instalación y recuperación en un segundo equipo','Copia externa con la clave guardada por separado','Confirmar docente y sección','Ensayo oral y registro real de seguimiento'],75,175,1130,29,86);
+lines(s,['Primer ingreso de Fabrizio y cambio de clave inicial','Instalación y recuperación en un segundo equipo','Copia externa con la clave guardada por separado','Ensayo oral y registro real de seguimiento'],75,175,1130,29,86);
 
 s=slide('Demostración de 12 a 15 minutos',
   'Guion propuesto, sujeto al tiempo que indique el docente. Completar el acceso personal en privado antes de proyectar. Usar una copia de ensayo; no revelar contraseñas ni claves. Mostrar el certificado de recuperación en lugar de repetir una importación larga, salvo solicitud del docente. Acordar el reparto entre integrantes sin inventar aportes.');

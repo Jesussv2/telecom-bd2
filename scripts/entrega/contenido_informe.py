@@ -37,11 +37,10 @@ def write(g):
         [12, 5.2],
         10,
     )
-    p("Docente pendiente de confirmar")
-    p("Sección pendiente de confirmar")
+    p("Docente: " + team.get("teacher", "Eduardo Yauri Lozano"))
     p("Lima, " + team["updated_local_date"])
     p(
-        "Empresa ficticia y datos sintéticos. Completar los datos académicos pendientes con información real antes de presentar."
+        "Empresa ficticia y datos sintéticos utilizados exclusivamente con fines académicos."
     )
 
     page("Resumen de la implementación")
@@ -664,8 +663,8 @@ def write(g):
                 "Trasladar físicamente respaldo y clave a medios separados y protegidos.",
             ],
             [
-                "Docente sección y seguimiento",
-                "Completar docente y sección y registrar las clases reales; no inventar aportes o asistencia.",
+                "Seguimiento en clases",
+                "Registrar las clases reales; no inventar aportes o asistencia.",
             ],
             [
                 "Sustentación",

@@ -1,6 +1,6 @@
 # Guion de sustentación de Telecom
 
-Guion propuesto para 12 a 15 minutos. Ajustar al tiempo que indique el docente. Integrantes confirmados: Jesús Cordova Cornejo, 202212095, y Fabrizio Castillo Jorge, 202311375. Completar docente y sección. El reparto descrito debe acordarse; no acredita aportes individuales ni una práctica oral ya realizada.
+Guion propuesto para 12 a 15 minutos. Ajustar al tiempo que indique el docente (**Eduardo Yauri Lozano**). Integrantes confirmados: Jesús Cordova Cornejo, 202212095, y Fabrizio Castillo Jorge, 202311375. El reparto descrito debe acordarse; no acredita aportes individuales ni una práctica oral ya realizada.
 
 ## Preparación
 
@@ -22,7 +22,7 @@ El ensayo automatizado de la entrega usa bases y cuentas efímeras y se ejecuta 
 
 **Minutos 11 a 13 Reportes y resultados.** Filtrar un reporte por mes, mostrar sus unidades y descargar PDF o CSV. Presentar la matriz de rendimiento: seis escenarios, 99 885 peticiones y cero errores inesperados. Distinguir conflictos 409 previstos y explicar que la carga cerrada local no representa capacidad máxima de producción.
 
-**Minutos 13 a 15 Recuperación y límites.** Mostrar los archivos Data Pump y mongodump, el manifiesto y el certificado. Explicar el corte estable, el remapeo a destinos nuevos, la comparación completa y la conservación del origen. Diferenciar la exportación académica sin verificadores del respaldo privado cifrado. Señalar los cierres H08/H13 y los pendientes actuales: primer ingreso de Fabrizio, otro equipo, copia externa, docente, sección y seguimiento real.
+**Minutos 13 a 15 Recuperación y límites.** Mostrar los archivos Data Pump y mongodump, el manifiesto y el certificado. Explicar el corte estable, el remapeo a destinos nuevos, la comparación completa y la conservación del origen. Diferenciar la exportación académica sin verificadores del respaldo privado cifrado. Señalar los cierres H08/H13 y los pendientes actuales: primer ingreso de Fabrizio, otro equipo, copia externa y seguimiento real.
 
 Si el tiempo disponible es doce minutos, reducir la navegación repetida entre módulos y mostrar una captura del conflicto y el certificado de recuperación. No omitir la explicación de los dos motores ni presentar actividades académicas pendientes como realizadas.
 

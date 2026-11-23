@@ -95,4 +95,4 @@ La prueba completa, con Oracle y MongoDB, se corre con `scripts/Validar-Proyecto
 - Jesús Cordova Cornejo — 202212095
 - Fabrizio Castillo Jorge — 202311375
 
-Proyecto académico. Docente y sección por confirmar. Repositorio privado y sin licencia de redistribución.
+Proyecto académico. Docente: Eduardo Yauri Lozano. Repositorio privado y sin licencia de redistribución.

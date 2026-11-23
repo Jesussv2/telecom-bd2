@@ -1,6 +1,6 @@
 # Entrega académica de Telecom
 
-Edición actualizada del 23 de noviembre de 2026. Integrantes confirmados: **Jesús Cordova Cornejo, 202212095**, y **Fabrizio Castillo Jorge, 202311375**. El docente y la sección siguen pendientes. Lucía Torres Vega [DEMO] es una cuenta ficticia de pruebas, no una integrante del trabajo.
+Edición actualizada del 23 de noviembre de 2026. Docente: **Eduardo Yauri Lozano**. Integrantes confirmados: **Jesús Cordova Cornejo, 202212095**, y **Fabrizio Castillo Jorge, 202311375**. Lucía Torres Vega [DEMO] es una cuenta ficticia de pruebas, no una integrante del trabajo.
 
 **Actualización del 10 de noviembre:** H08 y H13 se cerraron mediante cambio personal de Jesús, retiro de accesos compartidos y prueba con Narrador confirmada por el titular. Después se confirmó al segundo integrante y se creó `fabrizio.castillo`, operador sin administración, con cambio inicial obligatorio todavía pendiente. Los certificados conservan la fecha y el alcance de cada paso.
 
@@ -42,7 +42,7 @@ El guion está en `GUION_SUSTENTACION.md`. Propone 12 a 15 minutos para contexto
 
 Antes de proyectar, ingresar con la cuenta personal, comprobar disponibilidad y usar una copia de ensayo para las escrituras. El cambio inicial de Jesús ya está completado y las cuentas compartidas están desactivadas. No es necesario repetir una importación larga en clase salvo que el docente la pida: mostrar el certificado y los archivos nativos permite explicar la recuperación.
 
-Falta confirmar docente y sección, completar el primer ingreso de Fabrizio, registrar el seguimiento real de clases, practicar oralmente con el equipo y realizar la exposición de semana 15. La matriz distingue productos preparados de actividades que todavía no ocurrieron. No se inventan asistencia, aportes ni una calificación.
+Falta completar el primer ingreso de Fabrizio, registrar el seguimiento real de clases, practicar oralmente con el equipo y realizar la exposición de semana 15. La matriz distingue productos preparados de actividades que todavía no ocurrieron. No se inventan asistencia, aportes ni una calificación.
 
 ## Límites de uso
 
