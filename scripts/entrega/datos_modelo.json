@@ -7200,7 +7200,7 @@
       },
       "tecnologia": "4G",
       "resultado": "EXITOSA",
-      "motivo": "Conexión de demostración en Miraflores",
+      "motivo": "Conexión móvil en Miraflores",
       "ip_asignada": "192.0.2.1",
       "version_esquema": {
         "$numberInt": "1"
@@ -7226,7 +7226,7 @@
       "id_equipo": {
         "$numberInt": "1"
       },
-      "descripcion": "Recuperacion en EB Demo Miraflores (Lima).",
+      "descripcion": "Recuperacion en EB Miraflores (Lima).",
       "detalle": {
         "pais": "PE",
         "departamento": "Lima",
@@ -7256,7 +7256,7 @@
       },
       "nivel": "WARN",
       "componente": "supervisor-lim",
-      "mensaje": "Diagnóstico de laboratorio del equipo PE-DEMO-LIM-0001 en Miraflores.",
+      "mensaje": "Diagnóstico operativo del equipo PE-EQ-LIM-0001 en Miraflores.",
       "contexto": {
         "pais": "PE",
         "zona_horaria": "America/Lima",
@@ -7284,7 +7284,7 @@
           "$numberLong": "1790953200000"
         }
       },
-      "diagnostico": "Revisión de la atención por conexion en Miraflores, Lima. Caso de demostración.",
+      "diagnostico": "Revisión de la atención por conexion en Miraflores, Lima.",
       "acciones": [
         {
           "fecha": {
@@ -7293,7 +7293,7 @@
             }
           },
           "descripcion": "Verificación de la línea 980000001 y de sus registros de conexión.",
-          "autor": "Técnica Demo Rosa Huamán"
+          "autor": "Técnica Rosa Huamán"
         }
       ],
       "evidencias": [],
@@ -7317,21 +7317,21 @@
   "backup": {
     "manifiesto": {
       "formato": 1,
-      "creado_utc": "2026-11-09T15:46:43.476515+00:00",
-      "tag": "4178c2532dfc",
+      "creado_utc": "2026-11-23T17:36:59.261847+00:00",
+      "tag": "ac5dfbb07f39",
       "origen_oracle": "TELECOM_OWNER",
       "origen_mongo": "telecom_operaciones",
-      "oracle_scn": 4366191,
+      "oracle_scn": 7631991,
       "estado": "RESTAURACION_VERIFICADA",
       "credenciales_incluidas": false,
       "filas_negocio_oracle": 540,
       "documentos_negocio_mongo": 360,
       "tablas_oracle": 12,
       "colecciones_mongo": 7,
-      "restauracion_utc": "2026-11-09T15:47:00.743829+00:00",
+      "restauracion_utc": "2026-11-23T17:37:39.157909+00:00",
       "destinos_prueba": {
-        "oracle": "BD2_R_E60D486ECE21",
-        "mongo": "telecom_restore_e60d486ece21"
+        "oracle": "BD2_R_960424CE032A",
+        "mongo": "telecom_restore_960424ce032a"
       },
       "versiones": {
         "oracle_servidor": "23.26.3.0.0",
@@ -7345,13 +7345,13 @@
       "comprobacion_claves_activas": "NINGUNA_EN_ARCHIVOS"
     },
     "restauracion": {
-      "inicio_utc": "2026-11-09T15:46:43.559168+00:00",
-      "oracle_destino": "BD2_R_E60D486ECE21",
-      "mongo_destino": "telecom_restore_e60d486ece21",
+      "inicio_utc": "2026-11-23T17:36:59.354436+00:00",
+      "oracle_destino": "BD2_R_960424CE032A",
+      "mongo_destino": "telecom_restore_960424ce032a",
       "integridad_archivos": 9,
       "estado": "VERIFICADO",
       "origen_sobrescrito": false,
-      "fin_utc": "2026-11-09T15:47:00.743829+00:00",
+      "fin_utc": "2026-11-23T17:37:39.157909+00:00",
       "datos_oracle_iguales": true,
       "estructura_oracle_igual": true,
       "datos_y_estructura_mongo_iguales": true,
@@ -7376,7 +7376,7 @@
       "destinos_eliminados_despues_de_validar": true
     }
   },
-  "backup_path": "exportaciones\\academico_20261109T154554Z_243f1d",
+  "backup_path": "exportaciones\\academico_20261123T173611Z_cd38f3",
   "recovery": {
     "status": "VERIFICADO",
     "scope": "Fase 7, puntos 1 y 2; equipo actual",
@@ -9609,6 +9609,6 @@
     "pages": 4,
     "sha256": "f6abe91cb2cc3cd37b68d53e14b10abd4c654681fd589d56a4bf9dbd3201b92a"
   },
-  "built_utc": "2026-11-09T15:47:21.249972+00:00",
+  "built_utc": "2026-11-23T17:38:04.077649+00:00",
   "rehearsal_evidence": "evidencias\\entrega_final\\ensayo_20261110T230701Z_c49568"
 }

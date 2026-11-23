@@ -12,7 +12,7 @@ Revisa esta lista. Si falta algo, el asistente se detendrá a mitad de camino.
 - [ ] **8 GB de RAM** como mínimo y **20 GB libres** en el disco `C:`.
 - [ ] **Virtualización activada** en la BIOS (la necesita Docker). Si no sabes, sigue adelante: el asistente te avisará.
 - [ ] **Acceso al repositorio:** acepta la invitación a [`Jesussv2/telecom-bd2`](https://github.com/Jesussv2/telecom-bd2) con tu cuenta de GitHub.
-- [ ] **El respaldo de datos:** pídele a Jesús el archivo `Entrega_BD2_Telecom_20261110b.zip` y guárdalo en Descargas. No lo descomprimas. No está en GitHub.
+- [ ] **El respaldo de datos:** pídele a Jesús el archivo `Entrega_BD2_Telecom_20261123.zip` y guárdalo en Descargas. No lo descomprimas. No está en GitHub.
 - [ ] **Git instalado.** Para comprobarlo, abre PowerShell y escribe `git --version`. Si da error, instálalo:
 
   ```powershell
@@ -49,7 +49,7 @@ El asistente avanza en cinco etapas. **No cierres la ventana hasta que termine.*
 | Etapa | Qué ves | Qué tienes que hacer |
 |---|---|---|
 | **1/5** Programas | Una lista con `[OK]` o `[FALTA]` para Python, Node.js, Docker, MongoDB y sus herramientas | Si algo falta, escribe `SI` (en mayúsculas) para que lo instale. Acepta los permisos que pida Windows |
-| **2/5** Respaldo | Una ventana para elegir un archivo | Elige `Entrega_BD2_Telecom_20261110b.zip` |
+| **2/5** Respaldo | Una ventana para elegir un archivo | Elige `Entrega_BD2_Telecom_20261123.zip` |
 | — Tu cuenta | Te pide usuario y nombre | Escribe tu usuario (por ejemplo `fabrizio.castillo`) y tu nombre completo |
 | **3/5** Comprobación | Revisa los programas y que el respaldo sea el correcto | Esperar |
 | **4/5** Instalación | Descarga Oracle, prepara MongoDB, carga los 900 registros y compila la web | Esperar. Es la etapa más larga |

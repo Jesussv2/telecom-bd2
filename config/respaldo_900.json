@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "label": "Corte académico Telecom del 9 de noviembre de 2026",
-  "inventory_sha256": "bec6b27e2247ece394f6e5eb93da4b16d9fb78873cb8b2bb58a1cdd108e56809",
+  "label": "Corte académico Telecom unificado del 23 de noviembre de 2026",
+  "inventory_sha256": "2706cd83391f45614a9a54e35172af6429a18603c4848e328e3b6380ee58bc20",
   "oracle_business_rows": 540,
   "mongo_business_documents": 360,
   "credentials_included": false

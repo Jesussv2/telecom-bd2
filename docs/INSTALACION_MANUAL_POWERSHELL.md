@@ -14,7 +14,7 @@ La descarga e instalación se lanzan por comandos. Windows puede pedir permisos 
 - Al menos 8 GB de RAM y, como referencia, 20 GB libres. Oracle tiene un límite de 3 GB y necesita memoria adicional para Windows y los demás programas.
 - Internet estable: se descargan dependencias y la imagen de Oracle.
 - Haber aceptado la invitación al repositorio privado `Jesussv2/telecom-bd2` con tu propia cuenta de GitHub.
-- Recibir de Jesús `Entrega_BD2_Telecom_20261110b.zip` y guardarlo, por ejemplo, en Descargas. **Este archivo no está en GitHub.**
+- Recibir de Jesús `Entrega_BD2_Telecom_20261123.zip` y guardarlo, por ejemplo, en Descargas. **Este archivo no está en GitHub.**
 
 Tu cuenta de GitHub permite descargar el código. `fabrizio.castillo` es la cuenta de Telecom; las credenciales del equipo de Jesús no se copian.
 
@@ -154,7 +154,7 @@ Los siguientes comandos parten de la raíz del proyecto. Obtén la ruta de Pytho
 Set-Location C:\Proyectos\telecom-bd2
 $python313 = py -3.13 -c "import sys; print(sys.executable)"
 if ($LASTEXITCODE -ne 0) { throw 'No se encontro Python 3.13 con el lanzador py.' }
-$respaldoTelecom = Join-Path $env:USERPROFILE 'Downloads\Entrega_BD2_Telecom_20261110b.zip'
+$respaldoTelecom = Join-Path $env:USERPROFILE 'Downloads\Entrega_BD2_Telecom_20261123.zip'
 if (-not (Test-Path -LiteralPath $respaldoTelecom -PathType Leaf)) {
     throw 'El ZIP no esta en esa ruta. Ajusta $respaldoTelecom a su ubicacion real.'
 }
