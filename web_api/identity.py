@@ -209,9 +209,11 @@ class Store:
             local = ipaddress.ip_address(host).is_loopback
         except ValueError:
             local = host in ("localhost", "testclient")
-        values = [("cuenta", name, 10), ("cuenta_origen", name + "\0" + host, 10)]
-        if not local:
-            values.append(("origen", host, 100))
+        values = [
+            ("cuenta", name, 10),
+            ("cuenta_origen", name + "\0" + host, 10),
+            ("origen", host, 200 if local else 100),
+        ]
         return [
             (hashlib.sha256((kind + "\0" + value).encode()).hexdigest(), limit)
             for kind, value, limit in values

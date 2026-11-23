@@ -110,6 +110,13 @@ class AccessSecurityTests(unittest.TestCase):
             self.assertEqual(self.status('cuenta.distinta', host='192.0.2.10'), 429)
             self.assertEqual(self.status('cuenta.distinta', host='192.0.2.11'), 401)
 
+    def test_loopback_origin_limit_covers_rotating_accounts(self):
+        with patch('web_api.identity.verify', return_value=False):
+            for i in range(200):
+                self.assertEqual(self.status('local.' + str(i), host='127.0.0.1'), 401)
+            self.assertEqual(self.status('local.extra', host='127.0.0.1'), 429)
+            self.assertEqual(self.status('local.extra', host='::1'), 401)
+
     def test_disabled_during_verification_cannot_receive_session(self):
         entered = threading.Event()
         release = threading.Event()
