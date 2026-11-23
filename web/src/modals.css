@@ -233,6 +233,46 @@
   margin-top: 8px;
   font-size: 12.5px;
 }
+.object-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.object-editor-head legend {
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+.object-rows {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.object-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+.object-remove {
+  width: 44px;
+  height: 44px;
+  color: var(--ui-muted);
+}
+.object-remove:hover {
+  color: var(--ui-danger);
+}
+@media (max-width: 640px) {
+  .object-row {
+    grid-template-columns: 1fr auto;
+  }
+  .object-row > .field:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}
 .record-dialog.record-details > .record-details-actions {
   margin: 0;
   padding: 16px 28px;

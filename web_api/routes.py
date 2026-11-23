@@ -191,6 +191,9 @@ def mount_routes(app, state, services, deps, operations, exporter):
                 descriptors["fecha_registro"]["hint"] = (
                     "Asignada automáticamente al guardar (hora local de Lima)."
                 )
+            if name == "consumos_servicio" and "unidad" in descriptors:
+                descriptors["unidad"]["immutable"] = True
+                descriptors["unidad"]["hint"] = "Se ajusta automáticamente según el servicio."
             if name == "ESTACION_BASE":
                 descriptors["distrito"]["readonly"] = True
                 descriptors.update(geography.VIRTUAL)

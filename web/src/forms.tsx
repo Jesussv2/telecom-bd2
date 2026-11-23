@@ -26,6 +26,11 @@ import { decimalText } from './numbers';
 
 type FormValues = Record<string, Json>;
 const SERVICE_UNITS: Record<string, string> = { DATOS: 'MB', VOZ: 'MIN', SMS: 'SMS' };
+const SERVICE_ORIGINS: Record<string, string> = {
+  DATOS: 'CORE_4G',
+  VOZ: 'CENTRAL_VOZ',
+  SMS: 'PLATAFORMA_SMSC',
+};
 function parseStamp(value: Json): number | null {
   if (typeof value !== 'string' || !value.trim()) return null;
   const normalized = localDate(value);
@@ -51,6 +56,8 @@ function initial(entity: Entity, row?: Row, omit: string[] = []): FormValues {
       values[path] = field.spec?.bsonType === 'array' ? [] : {};
     else if (!row && path === 'periodo' && field.format === 'periodo_ym')
       values[path] = localDate().slice(0, 7);
+    else if (!row && path === 'origen' && entity.fields.servicio)
+      values[path] = SERVICE_ORIGINS[String(values.servicio ?? 'DATOS')] ?? 'CORE_4G';
     else if (!row && field.required && ['timestamp', 'date'].includes(field.kind))
       values[path] = field.kind === 'date' ? localDate().slice(0, 10) : localDate();
     else values[path] = '';
@@ -174,6 +181,213 @@ function label(key: string) {
         tipo: 'Tipo de archivo',
       } as Record<string, string>
     )[key] ?? human(key)
+  );
+}
+
+function isPlainRecord(value: Json): value is Row {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+type EntryRow = { id: number; key: string; value: Json; complex: boolean };
+
+function ObjectEditor({
+  path,
+  field,
+  value,
+  change,
+  blur,
+  errors,
+  disabled,
+}: {
+  path: string;
+  field: Field;
+  value: Json;
+  change: (v: Json) => void;
+  blur: (key: string) => void;
+  errors: Record<string, string>;
+  disabled: boolean;
+}) {
+  const id = 'field-' + path,
+    rootError = errors[path];
+  const [rawMode, setRawMode] = useState(() => typeof value === 'string');
+  const nextId = useRef(1);
+  const toRows = (obj: Row): EntryRow[] =>
+    Object.entries(obj).map(([k, v]) => ({
+      id: nextId.current++,
+      key: k,
+      value: v,
+      complex: v !== null && typeof v === 'object',
+    }));
+  const [rows, setRows] = useState<EntryRow[]>(() => (isPlainRecord(value) ? toRows(value) : []));
+
+  function emit(nextRows: EntryRow[]) {
+    setRows(nextRows);
+    const out: Row = {};
+    for (const r of nextRows) {
+      const k = r.key.trim();
+      if (k) out[k] = r.value;
+    }
+    change(out);
+  }
+
+  function addRow() {
+    emit([...rows, { id: nextId.current++, key: '', value: '', complex: false }]);
+  }
+
+  function updateKey(rowId: number, key: string) {
+    emit(rows.map((r) => (r.id === rowId ? { ...r, key } : r)));
+  }
+
+  function updateVal(rowId: number, text: string) {
+    emit(
+      rows.map((r) => {
+        if (r.id !== rowId) return r;
+        if (typeof r.value === 'boolean') return { ...r, value: text === 'true' };
+        if (typeof r.value === 'number' && /^-?\d+(?:\.\d+)?$/.test(text.trim()))
+          return { ...r, value: Number(text.trim()) };
+        return { ...r, value: text };
+      }),
+    );
+  }
+
+  function removeRow(rowId: number) {
+    emit(rows.filter((r) => r.id !== rowId));
+  }
+
+  function toggleMode() {
+    if (!rawMode) {
+      setRawMode(true);
+      return;
+    }
+    if (isPlainRecord(value)) {
+      setRows(toRows(value));
+      setRawMode(false);
+      return;
+    }
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value.trim() || '{}');
+        if (isPlainRecord(parsed)) {
+          change(parsed);
+          setRows(toRows(parsed));
+          setRawMode(false);
+        }
+      } catch {
+        blur(path);
+      }
+    }
+  }
+
+  return (
+    <fieldset
+      className="array-editor object-editor"
+      id={id}
+      tabIndex={-1}
+      aria-describedby={id + '-hint' + (rootError ? ' ' + id + '-error' : '')}
+      aria-invalid={!!rootError}
+      disabled={disabled}
+    >
+      <legend>
+        {field.label}
+        {field.required && <span className="required"> *</span>}
+      </legend>
+      <div className="object-editor-head">
+        <p className="array-hint" id={id + '-hint'}>
+          {rawMode
+            ? 'Edita el objeto en formato JSON válido.'
+            : 'Opcional. Agrega metadatos técnicos en pares campo y valor (ej. apn, tecnologia, causa).'}
+        </p>
+        <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={toggleMode}>
+          {rawMode ? 'Vista de campos' : 'Modo JSON'}
+        </Button>
+      </div>
+      {rootError && (
+        <small className="field-error" id={id + '-error'}>
+          {rootError}
+        </small>
+      )}
+      {rawMode ? (
+        <textarea
+          className="json-input"
+          rows={4}
+          aria-label={field.label + ' en JSON'}
+          disabled={disabled}
+          value={typeof value === 'string' ? value : JSON.stringify(value ?? {}, null, 2)}
+          onBlur={() => blur(path)}
+          onChange={(e) => change(e.target.value)}
+        />
+      ) : (
+        <>
+          {rows.length > 0 && (
+            <div className="object-rows">
+              {rows.map((r, idx) => {
+                const keyId = `${id}-k-${r.id}`;
+                const valId = `${id}-v-${r.id}`;
+                return (
+                  <div className="object-row" key={r.id}>
+                    <div className="field">
+                      <label htmlFor={keyId}>Campo {idx + 1}</label>
+                      <Input
+                        id={keyId}
+                        disabled={disabled || r.complex}
+                        placeholder="ej. apn"
+                        value={r.key}
+                        onBlur={() => blur(path)}
+                        onChange={(e) => updateKey(r.id, e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor={valId}>Valor</label>
+                      {r.complex ? (
+                        <Input
+                          id={valId}
+                          disabled
+                          value={JSON.stringify(r.value)}
+                          title="Edita valores complejos desde Modo JSON"
+                        />
+                      ) : typeof r.value === 'boolean' ? (
+                        <Select
+                          id={valId}
+                          disabled={disabled}
+                          value={r.value ? 'true' : 'false'}
+                          onChange={(e) => updateVal(r.id, e.target.value)}
+                        >
+                          <option value="true">Sí</option>
+                          <option value="false">No</option>
+                        </Select>
+                      ) : (
+                        <Input
+                          id={valId}
+                          disabled={disabled}
+                          placeholder="ej. internet.telecom.pe"
+                          value={String(r.value ?? '')}
+                          onBlur={() => blur(path)}
+                          onChange={(e) => updateVal(r.id, e.target.value)}
+                        />
+                      )}
+                    </div>
+                    <Button
+                      className="object-remove"
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={disabled}
+                      aria-label={`Quitar campo ${r.key || idx + 1}`}
+                      onClick={() => removeRow(r.id)}
+                    >
+                      <Trash2 size={15} />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <Button type="button" variant="outline" disabled={disabled} onClick={addRow}>
+            <Plus size={15} /> Agregar campo
+          </Button>
+        </>
+      )}
+    </fieldset>
   );
 }
 
@@ -473,12 +687,14 @@ function Fields({
                       change={(v) => change(path, v)}
                     />
                   ) : (
-                    <textarea
-                      {...props}
-                      rows={3}
-                      className="json-input"
-                      value={typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
-                      onChange={(e) => change(path, e.target.value)}
+                    <ObjectEditor
+                      path={path}
+                      field={f}
+                      value={value}
+                      disabled={disabled}
+                      errors={errors}
+                      blur={blur}
+                      change={(v) => change(path, v)}
                     />
                   );
                 else if (['descripcion', 'diagnostico', 'mensaje', 'direccion'].includes(path))
@@ -524,7 +740,7 @@ function Fields({
                   );
                 return (
                   <div className={'field ' + (wide ? 'wide' : '')} key={path}>
-                    {array ? (
+                    {f.kind === 'json' ? (
                       input
                     ) : (
                       <>
@@ -657,6 +873,12 @@ export default function RecordForm({
       if (step === 0 && name === 'consumos_servicio' && key === 'servicio') {
         const expected = SERVICE_UNITS[String(value)];
         if (expected) next.unidad = expected;
+        if (!row) {
+          const curOrigin = String(old.origen ?? '').trim();
+          const suggested = SERVICE_ORIGINS[String(value)];
+          if (suggested && (!curOrigin || Object.values(SERVICE_ORIGINS).includes(curOrigin)))
+            next.origen = suggested;
+        }
       }
       if (step === 0 && name === 'SOLICITUD_ATENCION' && key === 'estado') {
         const status = String(value);

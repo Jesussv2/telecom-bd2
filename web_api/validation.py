@@ -55,6 +55,12 @@ INPUT_RULES = {
             "hint": "Mes facturado en formato AAAA-MM.",
         }
     },
+    "consumos_servicio": {
+        "origen": {
+            "placeholder": "CORE_4G, CORE_5G, CENTRAL_VOZ o PLATAFORMA_SMSC",
+            "hint": "Sistema o nodo que reportó el consumo.",
+        }
+    },
 }
 
 
