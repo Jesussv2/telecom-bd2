@@ -1,0 +1,55 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:?Define ORACLE_ADMIN_PASSWORD en tu .env local}
+    ports:
+      - "127.0.0.1:1521:1521"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+
+  mongo:
+    image: mongo:8
+    command: ["mongod", "--replSet", "bd2rs", "--oplogSize", "128", "--bind_ip_all"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ADMIN_USER:?Define MONGO_ADMIN_USER en tu .env local}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ADMIN_PASSWORD:?Define MONGO_ADMIN_PASSWORD en tu .env local}
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      oracle:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    environment:
+      TELECOM_WEB_PORT: "8770"
+      TELECOM_FONT_DIR: "/usr/share/fonts/truetype/dejavu"
+      WEB_SECURE_COOKIES: ${WEB_SECURE_COOKIES:-0}
+      WEB_ALLOWED_HOSTS: ${WEB_ALLOWED_HOSTS:-}
+      WEB_EXTRA_ORIGINS: ${WEB_EXTRA_ORIGINS:-}
+      WEB_DB_CONFIG: ${WEB_DB_CONFIG:?Define WEB_DB_CONFIG en tu .env local}
+      WEB_AUTH_CONFIG: ${WEB_AUTH_CONFIG:?Define WEB_AUTH_CONFIG en tu .env local}
+      WEB_LOGIN_CONFIG: ${WEB_LOGIN_CONFIG:?Define WEB_LOGIN_CONFIG en tu .env local}
+    ports:
+      - "127.0.0.1:8770:8770"
+
+volumes:
+  oracle_data:
+  mongo_data:

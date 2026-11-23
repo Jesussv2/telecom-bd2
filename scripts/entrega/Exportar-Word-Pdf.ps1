@@ -1,9 +1,17 @@
-param([string]$Carpeta)
+﻿param([string]$Carpeta)
 $ErrorActionPreference='Stop'
 $root=Split-Path (Split-Path $PSScriptRoot)
-if(-not $Carpeta){$Carpeta=Join-Path $root 'output\entrega_20261109'}
+if(-not $Carpeta){$Carpeta=Join-Path $root 'output\entrega_20261123'}
 $inputFile=Join-Path $Carpeta 'Informe_implementacion.docx'
 $outputFile=Join-Path $Carpeta 'Informe_implementacion.pdf'
+$soffice=Get-Command soffice -ErrorAction SilentlyContinue
+if($soffice){
+    & $soffice.Source --headless --convert-to pdf --outdir $Carpeta $inputFile
+    if($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $outputFile)){
+        Write-Output ('PDF generado mediante LibreOffice: '+$outputFile)
+        exit 0
+    }
+}
 $word=$null
 $document=$null
 $owned=$false

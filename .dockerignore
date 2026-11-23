@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+*.env
+.ruff_cache
+**/__pycache__
+*.pyc
+configuracion_privada
+evidencias
+exportaciones
+output
+tmp
+web/node_modules
+web/dist

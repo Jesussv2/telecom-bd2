@@ -1,6 +1,7 @@
 """API local autenticada sobre los servicios de negocio compartidos de app/."""
 
 import json
+import os
 from pathlib import Path
 from fastapi import Request, Response, HTTPException, Depends, Query
 from fastapi.responses import JSONResponse
@@ -66,7 +67,13 @@ def mount_routes(app, state, services, deps, operations, exporter):
             request.client.host if request.client else "local",
         )
         response.set_cookie(
-            COOKIE, token, httponly=True, samesite="strict", secure=False, max_age=28800, path="/"
+            COOKIE,
+            token,
+            httponly=True,
+            samesite="strict",
+            secure=os.environ.get("WEB_SECURE_COOKIES") == "1",
+            max_age=28800,
+            path="/",
         )
         return user
 

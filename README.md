@@ -58,6 +58,7 @@ Para conectarte a las bases con SQL Developer o MongoDB Compass, sigue [Conectar
 - [Cuentas y seguridad](docs/SEGURIDAD_DE_ACCESO.md)
 - [Respaldos y restauración](docs/RESPALDOS_Y_RESTAURACION.md)
 - [Contenido de la entrega](docs/ENTREGA_ACADEMICA.md) y [guion de sustentación](docs/GUION_SUSTENTACION.md)
+- [Despliegue portátil con Docker Compose](docs/DOCKER.md)
 - [Índice completo](docs/README.md)
 
 ## Organización del código
@@ -82,7 +83,7 @@ Antes de proponer un cambio, lee [CONTRIBUTING.md](CONTRIBUTING.md). Estas compr
 python -m pip install -r requirements-dev.txt
 python -m ruff check
 python -m ruff format --check
-python -m unittest tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol tests_web.test_install_backup
+python -m unittest tests.test_datos_peru tests.test_numbers tests.test_isolation tests_web.test_access_security tests_web.test_validation tests_web.test_backups tests_web.test_private_backup tests_web.test_load_protocol tests_web.test_operations tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol tests_web.test_install_backup
 npm.cmd --prefix web ci --ignore-scripts
 npm.cmd --prefix web test
 npm.cmd --prefix web run build

@@ -62,7 +62,7 @@ if(Test-Path -LiteralPath $credentialsPath){
     $random=[Security.Cryptography.RandomNumberGenerator]::Create();$keyBytes=New-Object byte[] 512;$random.GetBytes($keyBytes);$random.Dispose()
     [IO.File]::WriteAllText($key,[Convert]::ToBase64String($keyBytes))
     $data=(Join-Path $RuntimeRoot 'mongodb\data').Replace('\','/').Replace("'","''");$log=(Join-Path $RuntimeRoot 'mongodb\log\mongod.log').Replace('\','/').Replace("'","''");$keyPath=$key.Replace('\','/').Replace("'","''")
-    $configuration="storage:`n  dbPath: '$data'`n  wiredTiger:`n    engineConfig:`n      cacheSizeGB: 0.25`nsystemLog:`n  destination: file`n  path: '$log'`n  logAppend: true`nnet:`n  bindIp: 127.0.0.1`n  port: 27018`nsecurity:`n  authorization: enabled`n  keyFile: '$keyPath'`nreplication:`n  replSetName: bd2rs`n"
+    $configuration="storage:`n  dbPath: '$data'`n  wiredTiger:`n    engineConfig:`n      cacheSizeGB: 0.25`nsystemLog:`n  destination: file`n  path: '$log'`n  logAppend: true`nnet:`n  bindIp: 127.0.0.1`n  port: 27018`nsecurity:`n  authorization: enabled`n  keyFile: '$keyPath'`nreplication:`n  replSetName: bd2rs`n  oplogSizeMB: 128`n"
     [IO.File]::WriteAllText((Join-Path $RuntimeRoot 'config\mongod.cfg'),$configuration,[Text.UTF8Encoding]::new($false))
     $installation=[pscustomobject]@{id=[Guid]::NewGuid().ToString('N');stage='PREPARADO';created_utc=[DateTime]::UtcNow.ToString('o');initial_username=$UsuarioInicial}
     $installation | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8
@@ -78,6 +78,9 @@ if($PaqueteRespaldo){
 }
 if($installation.PSObject.Properties['backup'] -and -not(Get-Command mongorestore.exe -ErrorAction SilentlyContinue)){throw 'La instalacion con respaldo requiere mongorestore en PATH.'}
 if($Modo -eq 'Preparar'){Write-Host 'Perfil nuevo preparado, con claves propias cifradas. No se iniciaron motores ni se modifico otra instalacion.';exit 0}
+$driveName=(Split-Path -Qualifier $RuntimeRoot).TrimEnd(':')
+$driveInfo=Get-PSDrive -Name $driveName -ErrorAction SilentlyContinue
+if($driveInfo -and $driveInfo.Free -lt 3GB){throw ('Espacio insuficiente en '+$driveName+': ('+[math]::Round($driveInfo.Free/1GB,2)+' GB libres). Libera al menos 3 GB antes de iniciar Oracle y MongoDB.')}
 foreach($port in @(1521,27018,8770)){
     $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,$port)
     try{$listener.Start()}finally{$listener.Stop()}

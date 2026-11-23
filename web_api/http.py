@@ -21,14 +21,21 @@ ORIGINS = {
 
 def configure_http(app, operations):
     port = int(os.environ.get("TELECOM_WEB_PORT", "8770"))
-    origins = ORIGINS | {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+    extra_origins = {
+        item.strip() for item in os.environ.get("WEB_EXTRA_ORIGINS", "").split(",") if item.strip()
+    }
+    origins = ORIGINS | {f"http://127.0.0.1:{port}", f"http://localhost:{port}"} | extra_origins
+    extra_hosts = [
+        item.strip() for item in os.environ.get("WEB_ALLOWED_HOSTS", "").split(",") if item.strip()
+    ]
 
     @app.exception_handler(identity.IdentityError)
     async def identity_failure(request, exc):
         return JSONResponse({"detail": str(exc)}, status_code=exc.status)
 
     app.add_middleware(
-        TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
+        TrustedHostMiddleware,
+        allowed_hosts=["127.0.0.1", "localhost", "testserver", *extra_hosts],
     )
 
     @app.middleware("http")
