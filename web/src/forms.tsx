@@ -87,12 +87,13 @@ function validate(entity: Entity, values: FormValues, omit: string[] = [], entit
       jsonErrors(value, { bsonType: 'date' }, path, errors);
     if (field.kind === 'number' && field.spec && !errors[path]) {
       const number = Number(value);
-      const { minimum, maximum, exclusiveMinimum, exclusiveMaximum } = field.spec;
+      const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, maxAbs } = field.spec;
       const outOfRange =
         (minimum !== undefined && number < minimum) ||
         (exclusiveMinimum !== undefined && number <= exclusiveMinimum) ||
         (maximum !== undefined && number > maximum) ||
-        (exclusiveMaximum !== undefined && number >= exclusiveMaximum);
+        (exclusiveMaximum !== undefined && number >= exclusiveMaximum) ||
+        (maxAbs !== undefined && Math.abs(number) > Number(maxAbs));
       if (outOfRange) {
         if (entity.storage === 'Oracle' && minimum !== undefined && maximum !== undefined)
           errors[path] = `Debe estar entre ${minimum} y ${maximum}.`;
@@ -109,6 +110,15 @@ function validate(entity: Entity, values: FormValues, omit: string[] = [], entit
         )
           errors[path] = `Debe ser mayor que ${exclusiveMinimum} y menor o igual a ${maximum}.`;
         else errors[path] = 'El valor está fuera del rango permitido.';
+      }
+      if (
+        !errors[path] &&
+        entityName === 'consumos_servicio' &&
+        path === 'cantidad' &&
+        String(values.servicio ?? '') === 'SMS' &&
+        (!Number.isInteger(number) || number < 0)
+      ) {
+        errors[path] = 'Para SMS, la cantidad debe ser un número entero mayor o igual a 0.';
       }
     }
   }
@@ -1071,12 +1081,23 @@ export default function RecordForm({
   async function review() {
     setReviewPending(true);
     try {
-      setLatest(await api<Row>('/entities/' + name + '/' + row![entity.primary]));
+      setLatest(
+        await api<Row>(
+          '/entities/' + name + '/' + encodeURIComponent(String(row![entity.primary])),
+        ),
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setReviewPending(false);
     }
+  }
+  function keepDraftOnLatest() {
+    if (!latest) return;
+    setBaseRow(latest);
+    setLatest(undefined);
+    setConflict(false);
+    setError('');
   }
   function useLatest() {
     if (
@@ -1131,7 +1152,9 @@ export default function RecordForm({
             body: send({ contract: values, line }),
           })
         : await api<{ id: string | number }>(
-            '/entities/' + name + (row ? '/' + row[entity.primary] : ''),
+            '/entities/' +
+              name +
+              (row ? '/' + encodeURIComponent(String(row[entity.primary])) : ''),
             {
               method: row ? 'PUT' : 'POST',
               headers: baseRow ? { 'If-Match': '"' + baseRow._version + '"' } : {},
@@ -1202,44 +1225,58 @@ export default function RecordForm({
                 <Button type="button" variant="outline" disabled={reviewPending} onClick={review}>
                   {reviewPending ? 'Consultando…' : 'Consultar versión actual'}
                 </Button>
-                {latest && (
-                  <>
-                    <div className="table-scroll">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>Campo</th>
-                            <th>Guardado actualmente</th>
-                            <th>Tu formulario</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {Object.entries(entity.fields)
-                            .filter(
-                              ([key, f]) =>
-                                !f.readonly &&
-                                JSON.stringify(nested(latest, key)) !==
-                                  JSON.stringify(nested(baseRow ?? {}, key)),
-                            )
-                            .map(([key, f]) => (
-                              <tr key={key}>
-                                <th>{f.label}</th>
-                                <td>{display(key, nested(latest, key))}</td>
-                                <td>
-                                  {typeof values[key] === 'object'
-                                    ? JSON.stringify(values[key])
-                                    : String(values[key] ?? '—')}
-                                </td>
-                              </tr>
-                            ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <Button type="button" variant="outline" onClick={useLatest}>
-                      Cargar versión actual y descartar mi borrador
-                    </Button>
-                  </>
-                )}
+                {latest &&
+                  (() => {
+                    const diffFields = Object.entries(entity.fields).filter(
+                      ([key, f]) =>
+                        !f.readonly &&
+                        JSON.stringify(nested(latest, key)) !==
+                          JSON.stringify(nested(baseRow ?? {}, key)),
+                    );
+                    return (
+                      <>
+                        {diffFields.length > 0 ? (
+                          <div className="table-scroll">
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>Campo</th>
+                                  <th>Guardado actualmente</th>
+                                  <th>Tu formulario</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {diffFields.map(([key, f]) => (
+                                  <tr key={key}>
+                                    <th>{f.label}</th>
+                                    <td>{display(key, nested(latest, key))}</td>
+                                    <td>
+                                      {typeof values[key] === 'object' && values[key] !== null
+                                        ? JSON.stringify(values[key])
+                                        : display(key, values[key])}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <p>
+                            La versión del registro cambió sin diferencias visibles en los campos
+                            editables.
+                          </p>
+                        )}
+                        <div className="row-actions">
+                          <Button type="button" variant="outline" onClick={keepDraftOnLatest}>
+                            Conservar mi borrador y reintentar
+                          </Button>
+                          <Button type="button" variant="outline" onClick={useLatest}>
+                            Cargar versión actual y descartar mi borrador
+                          </Button>
+                        </div>
+                      </>
+                    );
+                  })()}
               </section>
             )}
             <Fields

@@ -1,6 +1,6 @@
 import TableScroll from './TableScroll';
 import Select from './Select';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Download,

@@ -29,6 +29,7 @@ export default function Integrity({ user }: { user: Session }) {
   const [runs, setRuns] = useState<Run[]>([]),
     [interval, setIntervalSeconds] = useState<number>(),
     [error, setError] = useState(''),
+    [repairError, setRepairError] = useState(''),
     [busy, setBusy] = useState(false),
     [selected, setSelected] = useState<Finding>(),
     [changes, setChanges] = useState<Record<string, number>>({}),
@@ -46,9 +47,14 @@ export default function Integrity({ user }: { user: Session }) {
   }
   useEffect(() => {
     void load();
-    const id = setInterval(() => void load(), 30000);
-    return () => clearInterval(id);
   }, []);
+  useEffect(() => {
+    if (selected) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') void load();
+    }, 30000);
+    return () => clearInterval(id);
+  }, [selected]);
   async function run() {
     setBusy(true);
     setError('');
@@ -70,7 +76,7 @@ export default function Integrity({ user }: { user: Session }) {
     e.preventDefault();
     if (!selected) return;
     setBusy(true);
-    setError('');
+    setRepairError('');
     try {
       await api('/integrity/repair', {
         method: 'POST',
@@ -83,11 +89,12 @@ export default function Integrity({ user }: { user: Session }) {
         }),
       });
       setSelected(undefined);
+      setRepairError('');
       setNotice('Corrección guardada y auditada. Se ejecutará una nueva comprobación.');
       await api('/integrity/run', { method: 'POST' });
       await load();
     } catch (e) {
-      setError((e as Error).message);
+      setRepairError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -213,23 +220,28 @@ export default function Integrity({ user }: { user: Session }) {
           )}
         </section>
       )}
-      <section className="panel operation-card">
-        <h2>Revisiones anteriores</h2>
-        {runs.slice(1, 10).map((r) => (
-          <p key={r.id}>
-            {new Date(r.started).toLocaleString('es-PE')} ·{' '}
-            {r.status === 'CLEAN'
-              ? 'Sin problemas'
-              : r.status === 'ERROR'
-                ? 'Incompleta'
-                : `${r.issue_count} hallazgos`}
-          </p>
-        ))}
-      </section>
+      {runs.length > 1 && (
+        <section className="panel operation-card">
+          <h2>Revisiones anteriores</h2>
+          {runs.slice(1, 10).map((r) => (
+            <p key={r.id}>
+              {new Date(r.started).toLocaleString('es-PE', { timeZone: 'America/Lima' })} ·{' '}
+              {r.status === 'CLEAN'
+                ? 'Sin problemas'
+                : r.status === 'ERROR'
+                  ? 'Incompleta'
+                  : `${r.issue_count} hallazgos`}
+            </p>
+          ))}
+        </section>
+      )}
       <Dialog
         open={!!selected}
         onOpenChange={(v) => {
-          if (!v && !busy) setSelected(undefined);
+          if (!v && !busy) {
+            setSelected(undefined);
+            setRepairError('');
+          }
         }}
       >
         <DialogContent>
@@ -239,9 +251,9 @@ export default function Integrity({ user }: { user: Session }) {
             documento y registra los valores anteriores y nuevos.
           </DialogDescription>
           <form className="operation-form" onSubmit={repair}>
-            {error && (
+            {repairError && (
               <p className="error-banner" role="alert">
-                {error}
+                {repairError}
               </p>
             )}
             {related.map((f) => (

@@ -1,4 +1,4 @@
-import type { Entity, Json, Field } from './api';
+import type { Json, Field } from './api';
 
 export function phoneDigits(value: string) {
   let compact = value.trim().replace(/[\s()\-]/g, '');

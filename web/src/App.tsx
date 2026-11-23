@@ -3,43 +3,27 @@ import DashboardView from './Dashboard';
 import Login from './Login';
 import Sidebar from './Sidebar';
 import Select from './Select';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
-  Activity,
+  AlertCircle,
   ArrowDown,
-  ArrowRight,
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  ChevronsUpDown,
-  ClipboardList,
-  Code2,
-  CreditCard,
-  Ellipsis,
   Eye,
-  EyeOff,
-  FolderOpen,
-  Gauge,
-  LayoutDashboard,
   LoaderCircle,
   LogOut,
   Menu,
-  Network,
+  Pencil,
   Plus,
-  Radio,
   RefreshCw,
   Search,
   ShieldCheck,
   Signal,
-  Users,
-  Wifi,
-  X,
-  Pencil,
   Trash2,
-  AlertCircle,
-  LockKeyhole,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,8 +31,6 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
   api,
-  ApiError,
-  send,
   useToken,
   human,
   lima,
@@ -59,18 +41,18 @@ import {
   type Entity,
   type Row,
   type Session,
-  type Dashboard,
   type Page,
   type Json,
 } from './api';
-import RecordForm from './forms';
-import Reports from './Reports';
-import Dossier from './Dossier';
-import Audit from './Audit';
 import Access, { PasswordForm } from './Access';
-import Integrity from './Integrity';
-import Performance from './Performance';
 import { GeographyProvider, GeoPicker, geoPrefix, emptyGeo, type GeoSelection } from './Geography';
+
+const RecordForm = lazy(() => import('./forms'));
+const Reports = lazy(() => import('./Reports'));
+const Dossier = lazy(() => import('./Dossier'));
+const Audit = lazy(() => import('./Audit'));
+const Integrity = lazy(() => import('./Integrity'));
+const Performance = lazy(() => import('./Performance'));
 
 function useResource<T>(path: string, revision = 0) {
   const [data, setData] = useState<T>(),
@@ -149,17 +131,11 @@ function Status({ value }: { value: unknown }) {
   ].includes(raw);
   return (
     <span className={'status-pill ' + (good ? 'good' : bad ? 'bad' : 'neutral')}>
-      <i />
+      <i aria-hidden="true" />
       {human(raw) || 'Sin estado'}
     </span>
   );
 }
-const icons: Record<string, typeof Users> = {
-  'Clientes y servicios': Users,
-  'Pagos y atención': CreditCard,
-  Infraestructura: Radio,
-  Monitoreo: Activity,
-};
 
 function Brand() {
   return (
@@ -796,45 +772,54 @@ function Records({
               <div className="empty-state">
                 <Search size={28} />
                 <h3>No encontramos registros</h3>
-                <p>Prueba con otro texto o limpia los filtros de búsqueda.</p>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setQ('');
-                    setSearch('');
-                    setStatus('');
-                    setZone(emptyGeo);
-                  }}
+                {search || status || geoPrefix(zone) ? (
+                  <>
+                    <p>Prueba con otro texto o limpia los filtros de búsqueda.</p>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setQ('');
+                        setSearch('');
+                        setStatus('');
+                        setZone(emptyGeo);
+                      }}
+                    >
+                      Limpiar filtros
+                    </Button>
+                  </>
+                ) : (
+                  <p>Todavía no hay registros en este módulo.</p>
+                )}
+              </div>
+            )}
+            {(resource.data?.rows.length ?? 0) > 0 && (
+              <div className="mobile-record-sort">
+                <Select
+                  aria-label="Ordenar registros"
+                  value={sort || entity.primary}
+                  onChange={(e) => sorted(e.target.value)}
                 >
-                  Limpiar filtros
+                  {!entity.columns.includes(entity.primary) && (
+                    <option value={entity.primary}>Orden predeterminado</option>
+                  )}
+                  {entity.columns
+                    .filter((col) => entity.fields[col]?.sortable !== false)
+                    .map((col) => (
+                      <option key={col} value={col}>
+                        {entity.fields[col]?.label ?? human(col)}
+                      </option>
+                    ))}
+                </Select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={desc ? 'Cambiar a orden ascendente' : 'Cambiar a orden descendente'}
+                  onClick={() => sorted(sort || entity.primary)}
+                >
+                  {desc ? <ArrowDown size={18} /> : <ArrowUp size={18} />}
                 </Button>
               </div>
             )}
-            <div className="mobile-record-sort">
-              <Select
-                aria-label="Ordenar registros"
-                value={sort}
-                onChange={(e) => sorted(e.target.value)}
-              >
-                {!entity.columns.includes(entity.primary) && (
-                  <option value={entity.primary}>Orden predeterminado</option>
-                )}
-                {entity.columns
-                  .filter((col) => entity.fields[col]?.sortable !== false)
-                  .map((col) => (
-                    <option key={col} value={col}>
-                      {entity.fields[col]?.label ?? human(col)}
-                    </option>
-                  ))}
-              </Select>
-              <Button
-                variant="outline"
-                aria-label={desc ? 'Cambiar a orden ascendente' : 'Cambiar a orden descendente'}
-                onClick={() => sorted(sort)}
-              >
-                {desc ? <ArrowDown size={18} /> : <ArrowUp size={18} />}
-              </Button>
-            </div>
             <div className="mobile-record-list" aria-busy={resource.loading}>
               {resource.data?.rows.map((row) => (
                 <article className="mobile-record" key={String(row[entity.primary])}>
@@ -920,27 +905,29 @@ function Records({
           : 'Las modificaciones y eliminaciones quedan registradas en el historial de cambios.'}
       </div>
       {editing !== undefined && (
-        <RecordForm
-          name={name}
-          entity={entity}
-          entities={meta.entities}
-          row={editing ?? undefined}
-          onClose={() => setEditing(undefined)}
-          onSaved={(id) => {
-            setEditing(undefined);
-            setQ(id);
-            setSearch(id);
-            setStatus('');
-            setZone(emptyGeo);
-            setPage(1);
-            setRevision((v) => v + 1);
-            toast(
-              name === 'CONTRATO' && !editing
-                ? 'Contrato y línea creados correctamente.'
-                : 'Registro guardado correctamente.',
-            );
-          }}
-        />
+        <Suspense fallback={<Loading />}>
+          <RecordForm
+            name={name}
+            entity={entity}
+            entities={meta.entities}
+            row={editing ?? undefined}
+            onClose={() => setEditing(undefined)}
+            onSaved={(id) => {
+              setEditing(undefined);
+              setQ(id);
+              setSearch(id);
+              setStatus('');
+              setZone(emptyGeo);
+              setPage(1);
+              setRevision((v) => v + 1);
+              toast(
+                name === 'CONTRATO' && !editing
+                  ? 'Contrato y línea creados correctamente.'
+                  : 'Registro guardado correctamente.',
+              );
+            }}
+          />
+        </Suspense>
       )}
       {detailError && (
         <ErrorBox text={detailError} retry={() => setDetailRevision((value) => value + 1)} />
@@ -1134,6 +1121,31 @@ export default function App() {
       useToken('');
     }
   }
+  const name = path.startsWith('/module/') ? path.slice(8).split('?')[0] : undefined;
+  const title = !user
+    ? 'Iniciar sesión'
+    : user.must_change
+      ? 'Cambio de contraseña'
+      : path === '/performance'
+        ? 'Rendimiento'
+        : path === '/users' && user.admin
+          ? 'Usuarios y accesos'
+          : path === '/integrity'
+            ? 'Consistencia entre motores'
+            : path === '/account'
+              ? 'Mi cuenta'
+              : name && meta?.entities[name]
+                ? meta.entities[name].label
+                : path === '/dossier'
+                  ? 'Expediente de línea'
+                  : path === '/reports'
+                    ? 'Reportes'
+                    : path.startsWith('/audit')
+                      ? 'Historial de cambios'
+                      : 'Resumen general';
+  useEffect(() => {
+    document.title = `${title} · Telecom`;
+  }, [title]);
   if (boot)
     return (
       <div className="boot-screen">
@@ -1179,28 +1191,6 @@ export default function App() {
         )}
       </div>
     );
-  const name = path.startsWith('/module/') ? path.slice(8).split('?')[0] : undefined;
-  const activeGroup = name
-    ? Object.entries(meta.groups).find(([, keys]) => keys.includes(name))?.[0]
-    : undefined;
-  const title =
-    path === '/performance'
-      ? 'Rendimiento'
-      : path === '/users'
-        ? 'Usuarios y accesos'
-        : path === '/integrity'
-          ? 'Consistencia entre motores'
-          : path === '/account'
-            ? 'Mi cuenta'
-            : name
-              ? meta.entities[name]?.label
-              : path === '/dossier'
-                ? 'Expediente de línea'
-                : path === '/reports'
-                  ? 'Reportes'
-                  : path.startsWith('/audit')
-                    ? 'Historial de cambios'
-                    : 'Resumen general';
   function go(p: string) {
     navigate(p);
     setMenu(false);
@@ -1277,31 +1267,33 @@ export default function App() {
           </header>
           <Availability />
           <main id="main-content">
-            {path === '/users' && user.admin ? (
-              <Access />
-            ) : path === '/performance' ? (
-              <Performance />
-            ) : path === '/integrity' ? (
-              <Integrity user={user} />
-            ) : path === '/account' ? (
-              <PasswordForm
-                user={user}
-                onComplete={() => {
-                  setUser(null);
-                  useToken('');
-                }}
-              />
-            ) : name && meta.entities[name] ? (
-              <Records key={path} name={name} meta={meta} user={user} toast={setNotice} />
-            ) : path === '/dossier' ? (
-              <Dossier />
-            ) : path.startsWith('/audit') ? (
-              <Audit key={path} meta={meta} />
-            ) : path === '/reports' ? (
-              <Reports />
-            ) : (
-              <DashboardView go={go} />
-            )}
+            <Suspense fallback={<Loading />}>
+              {path === '/users' && user.admin ? (
+                <Access />
+              ) : path === '/performance' ? (
+                <Performance />
+              ) : path === '/integrity' ? (
+                <Integrity user={user} />
+              ) : path === '/account' ? (
+                <PasswordForm
+                  user={user}
+                  onComplete={() => {
+                    setUser(null);
+                    useToken('');
+                  }}
+                />
+              ) : name && meta.entities[name] ? (
+                <Records key={path} name={name} meta={meta} user={user} toast={setNotice} />
+              ) : path === '/dossier' ? (
+                <Dossier />
+              ) : path.startsWith('/audit') ? (
+                <Audit key={path} meta={meta} />
+              ) : path === '/reports' ? (
+                <Reports />
+              ) : (
+                <DashboardView go={go} />
+              )}
+            </Suspense>
             <footer className="page-footer">
               <span>Telecom · Plataforma de operaciones</span>
               <span>Oracle + MongoDB · Proyecto académico</span>

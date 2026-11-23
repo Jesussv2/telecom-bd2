@@ -1,5 +1,13 @@
 import Select from './Select';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { api, type Json } from './api';
 
 type Place = { ubigeo: string; departamento: string; provincia: string; distrito: string };
@@ -35,21 +43,15 @@ export function GeographyProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [version]);
-  return (
-    <Context.Provider
-      value={{
-        rows,
-        loading,
-        error,
-        retry: () => {
-          cached = undefined;
-          setVersion((v) => v + 1);
-        },
-      }}
-    >
-      {children}
-    </Context.Provider>
+  const retry = useCallback(() => {
+    cached = undefined;
+    setVersion((v) => v + 1);
+  }, []);
+  const contextValue = useMemo(
+    () => ({ rows, loading, error, retry }),
+    [rows, loading, error, retry],
   );
+  return <Context.Provider value={contextValue}>{children}</Context.Provider>;
 }
 export type GeoSelection = { department: string; province: string; district: string };
 export const emptyGeo: GeoSelection = { department: '', province: '', district: '' };
@@ -72,19 +74,31 @@ export function GeoPicker({
   prefix?: string;
 }) {
   const { rows, loading, error, retry } = useContext(Context);
-  const departments = [
-    ...new Map(rows.map((r) => [r.ubigeo.slice(0, 2), r.departamento])).entries(),
-  ].sort((a, b) => a[1].localeCompare(b[1], 'es'));
-  const provinces = [
-    ...new Map(
+  const departments = useMemo(
+    () =>
+      [...new Map(rows.map((r) => [r.ubigeo.slice(0, 2), r.departamento])).entries()].sort((a, b) =>
+        a[1].localeCompare(b[1], 'es'),
+      ),
+    [rows],
+  );
+  const provinces = useMemo(
+    () =>
+      [
+        ...new Map(
+          rows
+            .filter((r) => r.ubigeo.startsWith(value.department))
+            .map((r) => [r.ubigeo.slice(0, 4), r.provincia]),
+        ).entries(),
+      ].sort((a, b) => a[1].localeCompare(b[1], 'es')),
+    [rows, value.department],
+  );
+  const districts = useMemo(
+    () =>
       rows
-        .filter((r) => r.ubigeo.startsWith(value.department))
-        .map((r) => [r.ubigeo.slice(0, 4), r.provincia]),
-    ).entries(),
-  ].sort((a, b) => a[1].localeCompare(b[1], 'es'));
-  const districts = rows
-    .filter((r) => value.province && r.ubigeo.startsWith(value.province))
-    .sort((a, b) => a.distrito.localeCompare(b.distrito, 'es'));
+        .filter((r) => value.province && r.ubigeo.startsWith(value.province))
+        .sort((a, b) => a.distrito.localeCompare(b.distrito, 'es')),
+    [rows, value.province],
+  );
   const levels = [
     {
       key: 'department',

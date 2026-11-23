@@ -32,7 +32,9 @@ export default function Availability() {
   }
   useEffect(() => {
     void check();
-    const timer = setInterval(() => void check(), 20000);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') void check();
+    }, 20000);
     return () => {
       clearInterval(timer);
       current.current?.abort();
