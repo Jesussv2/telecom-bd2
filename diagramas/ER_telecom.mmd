@@ -1,44 +1,35 @@
 erDiagram
-  CLIENTE ||--o{ CONTRATO : contrata
-  PLAN_SERVICIO ||--o{ CONTRATO : define
-  CONTRATO ||--o| LINEA : asigna
-  CONTRATO ||--o{ PAGO : recibe
-  LINEA ||--o{ SOLICITUD_ATENCION : genera
-  ESTACION_BASE ||--o{ ANTENA : contiene
-  ESTACION_BASE ||--o{ EQUIPO : aloja
+  CLIENTE ||--o{ CONTRATO : "contrata"
+  PLAN_SERVICIO ||--o{ CONTRATO : "define"
+  CONTRATO ||--o| LINEA : "asigna (1:0..1)"
+  CONTRATO ||--o{ PAGO : "recibe"
+  LINEA ||--o{ SOLICITUD_ATENCION : "genera"
+  ESTACION_BASE ||--o{ ANTENA : "contiene"
+  ESTACION_BASE ||--o{ EQUIPO : "aloja"
+
   CLIENTE {
     NUMBER id_cliente PK
-    VARCHAR2 tipo_documento
-    VARCHAR2 numero_documento
+    VARCHAR2 tipo_documento UK
+    VARCHAR2 numero_documento UK
     VARCHAR2 nombre
     VARCHAR2 correo
-    VARCHAR2 telefono_contacto
+    VARCHAR2 telefono_contacto UK
     TIMESTAMP fecha_registro
     VARCHAR2 estado
   }
   PLAN_SERVICIO {
     NUMBER id_plan PK
-    VARCHAR2 codigo
-    VARCHAR2 nombre
+    VARCHAR2 codigo UK
+    VARCHAR2 nombre UK
     NUMBER cargo_mensual
     NUMBER datos_mb
     NUMBER minutos
     NUMBER sms
     VARCHAR2 estado
   }
-  ESTACION_BASE {
-    NUMBER id_estacion PK
-    VARCHAR2 codigo
-    VARCHAR2 nombre
-    VARCHAR2 distrito
-    VARCHAR2 direccion
-    NUMBER latitud
-    NUMBER longitud
-    VARCHAR2 estado
-  }
   CONTRATO {
     NUMBER id_contrato PK
-    VARCHAR2 codigo
+    VARCHAR2 codigo UK
     NUMBER id_cliente FK
     NUMBER id_plan FK
     DATE fecha_inicio
@@ -46,37 +37,18 @@ erDiagram
     NUMBER precio_pactado
     VARCHAR2 estado
   }
-  ANTENA {
-    NUMBER id_antena PK
-    NUMBER id_estacion FK
-    VARCHAR2 codigo
-    VARCHAR2 tecnologia
-    NUMBER banda_mhz
-    NUMBER azimut
-    VARCHAR2 estado
-  }
-  EQUIPO {
-    NUMBER id_equipo PK
-    NUMBER id_estacion FK
-    VARCHAR2 numero_serie
-    VARCHAR2 tipo
-    VARCHAR2 fabricante
-    VARCHAR2 modelo
-    DATE fecha_instalacion
-    VARCHAR2 estado
-  }
   LINEA {
     NUMBER id_linea PK
-    NUMBER id_contrato FK
-    VARCHAR2 numero
-    VARCHAR2 iccid
+    NUMBER id_contrato FK,UK
+    VARCHAR2 numero UK
+    VARCHAR2 iccid UK
     TIMESTAMP fecha_activacion
     VARCHAR2 estado
   }
   PAGO {
     NUMBER id_pago PK
+    VARCHAR2 numero_operacion UK
     NUMBER id_contrato FK
-    VARCHAR2 numero_operacion
     TIMESTAMP fecha_pago
     VARCHAR2 periodo
     NUMBER monto
@@ -85,7 +57,7 @@ erDiagram
   }
   SOLICITUD_ATENCION {
     NUMBER id_solicitud PK
-    VARCHAR2 codigo
+    VARCHAR2 codigo UK
     NUMBER id_linea FK
     VARCHAR2 categoria
     VARCHAR2 descripcion
@@ -93,4 +65,33 @@ erDiagram
     VARCHAR2 estado
     TIMESTAMP fecha_apertura
     TIMESTAMP fecha_cierre
+  }
+  ESTACION_BASE {
+    NUMBER id_estacion PK
+    VARCHAR2 codigo UK
+    VARCHAR2 nombre UK
+    VARCHAR2 distrito
+    VARCHAR2 direccion
+    NUMBER latitud
+    NUMBER longitud
+    VARCHAR2 estado
+  }
+  ANTENA {
+    NUMBER id_antena PK
+    NUMBER id_estacion FK
+    VARCHAR2 codigo UK
+    VARCHAR2 tecnologia
+    NUMBER banda_mhz
+    NUMBER azimut
+    VARCHAR2 estado
+  }
+  EQUIPO {
+    NUMBER id_equipo PK
+    NUMBER id_estacion FK
+    VARCHAR2 numero_serie UK
+    VARCHAR2 tipo
+    VARCHAR2 fabricante
+    VARCHAR2 modelo
+    DATE fecha_instalacion
+    VARCHAR2 estado
   }

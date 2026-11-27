@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph IN1["En alcance (Inventario y Gestión)"]
+    T["Terminal del Abonado<br/>• Línea telefónica y SIM (ICCID)<br/>• Plan contratado (Voz, Datos, SMS)"]
+    RAN["Acceso Radio (NG-RAN)<br/>• Estación Base (UBIGEO / GPS)<br/>• Antenas 4G/5G y Equipos<br/>• Mediciones de señal simuladas"]
+  end
+
+  subgraph OUT["Fuera de la simulación"]
+    CORE["Transporte y Núcleo de Red<br/>• Enrutamiento físico y señalización<br/>• Provisión real en operadora"]
+  end
+
+  subgraph IN2["En alcance (Registro Operativo)"]
+    SRV["Servicios y Operación<br/>• Consumos y sesiones de conexión<br/>• Eventos de red y fallos de antena<br/>• Logs técnicos y reportes de incidencia"]
+  end
+
+  T -->|"Acceso móvil"| RAN
+  RAN -.->|"Capa física no simulada"| CORE
+  CORE -.->|"Flujo operativo"| SRV
+  RAN -->|"Referencias lógicas<br/>(id_antena, id_estacion, id_equipo)"| SRV
+
+  classDef scope fill:#E8F6F4,stroke:#087F7A,stroke-width:2px,color:#13354B
+  classDef excluded fill:#F8FAFC,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 6 4,color:#475569
+  class T,RAN,SRV scope
+  class CORE excluded

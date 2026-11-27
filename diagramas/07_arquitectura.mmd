@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph CLIENT["Cliente Web (Navegador)"]
+    UI["SPA React 19 + TypeScript estricto<br/>• Vite (code splitting React.lazy)<br/>• Tailwind CSS + shadcn/ui<br/>• ErrorBoundary · ObjectEditor / ArrayEditor<br/>• Cookie HttpOnly/SameSite + CSRF + If-Match"]
+  end
+
+  subgraph API["Servidor de Aplicación (FastAPI + Supervisor)"]
+    APP["API REST + Estáticos (mismo origen)<br/>• Autenticación scrypt + cuotas (100/200 min)<br/>• Autorización por rol (operator / reader / admin)<br/>• Coordinación acotada Oracle↔MongoDB<br/>• Monitor de consistencia y reportes CSV/PDF"]
+  end
+
+  subgraph DATA["Capa de Datos (Mínimo Privilegio)"]
+    direction TB
+    ORA_B["Oracle 23ai — TELECOM_OWNER<br/>• TELECOM_APP: DML negocio + INSERT audit<br/>• TELECOM_LECTOR: solo SELECT<br/>• 9 tablas de negocio + 3 auxiliares"]
+    ORA_A["Oracle 23ai — TELECOM_AUTH_OWNER<br/>• TELECOM_AUTH (sesiones, usuarios, intentos)<br/>• 7 tablas aisladas + 5 índices operativos"]
+    MNG["MongoDB Replica Set bd2rs<br/>• telecom_app (CRUD negocio + insert audit)<br/>• telecom_lector (solo find)<br/>• 6 colecciones negocio + auditoria_web"]
+  end
+
+  UI <-->|"HTTPS/HTTP JSON<br/>Cookie + X-CSRF-Token + If-Match"| APP
+  APP <-->|"python-oracledb<br/>(FOR UPDATE WAIT 5)"| ORA_B
+  APP <-->|"python-oracledb<br/>(pool sesiones/scrypt)"| ORA_A
+  APP <-->|"PyMongo<br/>(majority, max_commit_time_ms=7000)"| MNG
+
+  classDef cli fill:#F3F7F8,stroke:#13354B,stroke-width:2px,color:#13354B
+  classDef srv fill:#E8F6F4,stroke:#087F7A,stroke-width:2.5px,color:#13354B
+  classDef db fill:#EBF3F8,stroke:#13354B,stroke-width:2px,color:#13354B
+  class UI cli
+  class APP srv
+  class ORA_B,ORA_A,MNG db

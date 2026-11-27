@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph GEO["Clasificación Geográfica (Oracle TELECOM_OWNER)"]
+    direction TB
+    EB["ESTACION_BASE<br/>PK id_estacion<br/>codigo · nombre · distrito"]
+    EU["ESTACION_UBIGEO<br/>PK, FK id_estacion (ON DELETE CASCADE)<br/>FK ubigeo · fecha_clasificacion"]
+    UB["UBIGEO_PERU (Catálogo INEI)<br/>PK ubigeo (6 dígitos)<br/>departamento · provincia · distrito<br/>1 893 distritos (solo lectura)"]
+    EB -->|"1 : 0..1"| EU
+    UB -->|"1 : N"| EU
+  end
+
+  subgraph AUD["Auditoría Append-Only (Sin FK al registro borrado)"]
+    direction TB
+    AO["Oracle: AUDITORIA_WEB<br/>PK id · fecha · usuario · rol<br/>entidad · registro · accion · operacion<br/>antes (CLOB JSON) · despues (CLOB JSON)<br/>Índices: fecha, registro, operacion, usuario"]
+    AM["MongoDB: auditoria_web<br/>_id · fecha (Date) · usuario · rol<br/>entidad · registro · accion · operacion<br/>antes/despues (snapshot BSON)<br/>Transacción ACID en replica set bd2rs"]
+  end
+
+  EB -.->|"Registro auditado<br/>(sin DELETE en auditoría)"| AO
+  AO ---|"Correlación por<br/>X-Request-ID / operacion"| AM
+
+  classDef geo fill:#EBF3F8,stroke:#13354B,stroke-width:2px,color:#13354B
+  classDef aud fill:#E8F6F4,stroke:#087F7A,stroke-width:2px,color:#13354B
+  class EB,EU,UB geo
+  class AO,AM aud

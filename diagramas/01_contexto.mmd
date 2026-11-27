@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph PROC["Macroprocesos de la Operadora de Telecomunicaciones"]
+    P1["1. Contratación y Alta<br/>• Registro de cliente (DNI/CE/RUC)<br/>• Plan y precio pactado<br/>• Contrato y línea (SIM/ICCID)"]
+    P2["2. Prestación y Monitoreo<br/>• Estaciones, antenas y equipos<br/>• Consumos (Datos, Voz, SMS)<br/>• Señal (RSRP/RSRQ) y conexiones"]
+    P3["3. Atención y Resolución<br/>• Solicitud de atención del abonado<br/>• Diagnóstico e intervenciones<br/>• Cierre auditado y evidencias"]
+  end
+
+  subgraph DB["Persistencia Híbrida Especializada"]
+    ORA["Oracle Database 23ai — TELECOM_OWNER<br/>• 9 tablas maestras y comerciales<br/>• Integridad declarativa: PK, FK, UNIQUE, CHECK<br/>• Catálogo UBIGEO INEI y AUDITORIA_WEB"]
+    MNG["MongoDB Replica Set bd2rs — telecom_operaciones<br/>• 6 colecciones técnicas y reportes anidados<br/>• Validación estricta $jsonSchema y $expr<br/>• Decimal128 (34 cifras) y auditoria_web"]
+  end
+
+  P1 -->|"Transacción ACID<br/>(contrato + línea)"| ORA
+  P2 -->|"Inventario de red"| ORA
+  P2 -->|"Telemetría temporal"| MNG
+  P3 -->|"Estado y cierre"| ORA
+  P3 -->|"Reportes embebidos"| MNG
+
+  classDef proc fill:#F3F7F8,stroke:#13354B,stroke-width:2px,color:#13354B
+  classDef ora fill:#EBF3F8,stroke:#13354B,stroke-width:2.5px,color:#13354B
+  classDef mng fill:#E8F6F4,stroke:#087F7A,stroke-width:2.5px,color:#13354B
+  class P1,P2,P3 proc
+  class ORA ora
+  class MNG mng

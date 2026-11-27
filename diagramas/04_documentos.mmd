@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph MONGO["MongoDB — telecom_operaciones (6 Colecciones de Negocio con $jsonSchema estricto)"]
+    direction LR
+    C1["consumos_servicio<br/>• _id: ObjectId · version_esquema: 1<br/>• id_linea · fecha (Date)<br/>• servicio (DATOS|VOZ|SMS) · unidad<br/>• cantidad (Decimal128) · origen<br/>• detalle: { objeto extensible }"]
+    C2["mediciones_senal<br/>• _id: ObjectId · version_esquema: 1<br/>• id_antena · fecha · tecnologia<br/>• metricas: { rsrp_dbm, rsrq_db, sinr_db }<br/>• ubicacion: { latitud, longitud }"]
+    C3["registros_conexion<br/>• _id: ObjectId · version_esquema: 1<br/>• id_linea · id_antena<br/>• inicio · fin ($expr fin >= inicio)<br/>• resultado · motivo · ip_asignada"]
+    C4["eventos_red<br/>• _id: ObjectId · version_esquema: 1<br/>• fecha · tipo · severidad<br/>• id_estacion · id_antena · id_equipo<br/>• descripcion · detalle: { extensible }"]
+    C5["logs_tecnicos<br/>• _id: ObjectId · version_esquema: 1<br/>• id_equipo · fecha · nivel<br/>• componente · mensaje · correlacion<br/>• contexto: { objeto extensible }"]
+    C6["reportes_incidencia<br/>• _id: ObjectId · version_esquema: 1<br/>• id_solicitud · fecha · diagnostico<br/>• acciones: [ { fecha, descripcion, autor } ]<br/>• evidencias: [ { nombre, ruta, tipo } ]<br/>• recursos: { id_antena[], id_equipo[] }"]
+  end
+
+  subgraph ORA["Referencias Lógicas hacia Oracle (TELECOM_OWNER)"]
+    direction LR
+    OL["LINEA<br/>(id_linea)"]
+    OA["ANTENA<br/>(id_antena)"]
+    OB["ESTACION_BASE<br/>(id_estacion)"]
+    OE["EQUIPO<br/>(id_equipo)"]
+    OS["SOLICITUD_ATENCION<br/>(id_solicitud)"]
+  end
+
+  C1 -.->|"id_linea"| OL
+  C3 -.->|"id_linea"| OL
+  C2 -.->|"id_antena"| OA
+  C3 -.->|"id_antena"| OA
+  C4 -.->|"id_antena"| OA
+  C4 -.->|"id_estacion"| OB
+  C4 -.->|"id_equipo"| OE
+  C5 -.->|"id_equipo"| OE
+  C6 -.->|"id_solicitud"| OS
+  C6 -.->|"recursos.id_antena[]"| OA
+  C6 -.->|"recursos.id_equipo[]"| OE
+
+  classDef col fill:#E8F6F4,stroke:#087F7A,stroke-width:2px,color:#13354B,text-align:left
+  classDef ora fill:#EBF3F8,stroke:#13354B,stroke-width:2px,color:#13354B
+  class C1,C2,C3,C4,C5,C6 col
+  class OL,OA,OB,OE,OS ora

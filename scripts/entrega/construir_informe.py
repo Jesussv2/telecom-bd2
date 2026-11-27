@@ -1,9 +1,10 @@
 """Genera informe y modelos desde el esquema implementado y las evidencias locales."""
 
 import argparse
-import json
 import html
+import json
 import os
+import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from docx import Document
@@ -184,7 +185,45 @@ class Diagram:
         (FIG / (self.name + ".svg")).write_text("".join(self.svg) + "</svg>", encoding="utf-8")
 
 
+def models_pdf():
+    c = canvas.Canvas(str(OUT / "Modelos_y_mapas.pdf"), pagesize=landscape(A3))
+    w, h = landscape(A3)
+    for name in [
+        "01_contexto",
+        "02_red",
+        "03_ER_negocio",
+        "04_documentos",
+        "05_auxiliares",
+        "06_identidades",
+        "07_arquitectura",
+    ]:
+        im = Image.open(FIG / (name + ".png"))
+        iw, ih = im.size
+        scale = min((w - 50) / iw, (h - 50) / ih)
+        c.drawImage(
+            str(FIG / (name + ".png")),
+            (w - iw * scale) / 2,
+            (h - ih * scale) / 2,
+            iw * scale,
+            ih * scale,
+        )
+        c.showPage()
+    c.save()
+
+
+def render_mermaid_if_available():
+    script = Path(__file__).with_name("renderizar_mermaid.cjs")
+    if not script.is_file():
+        return False
+    env = dict(os.environ, TELECOM_DELIVERY_DIR=str(OUT))
+    proc = subprocess.run(["node", str(script)], cwd=ROOT, env=env, capture_output=True, text=True)
+    return proc.returncode == 0
+
+
 def diagrams():
+    if render_mermaid_if_available():
+        models_pdf()
+        return
     q = Diagram("01_contexto", "Procesos de una operadora y datos asociados", 2400, 1250)
     boxes = [
         (
@@ -210,6 +249,10 @@ def diagrams():
         q.box(x, y, 650, t, ls, 40)
     q.line([(730, 320), (870, 320)])
     q.line([(1520, 320), (1660, 320)])
+    q.line([(405, 500), (405, 710)])
+    q.line([(1195, 500), (1195, 605), (605, 605), (605, 710)], dash=True)
+    q.line([(1195, 500), (1195, 605), (1795, 605), (1795, 710)])
+    q.line([(1985, 500), (1985, 710)])
     q.box(
         140,
         710,
@@ -549,30 +592,7 @@ def diagrams():
         25,
     )
     q.save()
-    # PDF de modelos, una hoja A3 por figura, con fuentes SVG aparte.
-    c = canvas.Canvas(str(OUT / "Modelos_y_mapas.pdf"), pagesize=landscape(A3))
-    w, h = landscape(A3)
-    for name in [
-        "01_contexto",
-        "02_red",
-        "03_ER_negocio",
-        "04_documentos",
-        "05_auxiliares",
-        "06_identidades",
-        "07_arquitectura",
-    ]:
-        im = Image.open(FIG / (name + ".png"))
-        iw, ih = im.size
-        scale = min((w - 50) / iw, (h - 50) / ih)
-        c.drawImage(
-            str(FIG / (name + ".png")),
-            (w - iw * scale) / 2,
-            (h - ih * scale) / 2,
-            iw * scale,
-            ih * scale,
-        )
-        c.showPage()
-    c.save()
+    models_pdf()
 
 
 doc = Document()
@@ -588,36 +608,133 @@ for name in ["Normal", "Body Text"]:
     s = doc.styles[name]
     s.font.name = "Arial"
     s.font.size = Pt(10)
+    s.font.color.rgb = RGBColor.from_string("1E293B")
     s.paragraph_format.space_after = Pt(6)
-doc.styles["Normal"].paragraph_format.line_spacing = 1.08
-for name, size in [
-    ("Title", 26),
-    ("Heading 1", 19),
-    ("Heading 2", 14),
-    ("Heading 3", 11),
+doc.styles["Normal"].paragraph_format.line_spacing = 1.15
+for name, size, hex_color, before, after in [
+    ("Title", 24, "13354B", 0, 6),
+    ("Subtitle", 13, "087F7A", 0, 10),
+    ("Heading 1", 16, "13354B", 10, 6),
+    ("Heading 2", 12.5, "087F7A", 9, 4),
+    ("Heading 3", 10.5, "13354B", 6, 3),
 ]:
     s = doc.styles[name]
     s.font.name = "Arial"
     s.font.size = Pt(size)
-    s.font.color.rgb = RGBColor.from_string("000000")
-doc.core_properties.title = "Plataforma de operaciones de telecomunicaciones"
-doc.core_properties.author = "Jesús Cordova Cornejo"
-sec.header.paragraphs[0].text = "UNIVERSIDAD RICARDO PALMA     BASE DE DATOS II     2026 2"
+    s.font.bold = name != "Subtitle"
+    s.font.color.rgb = RGBColor.from_string(hex_color)
+    s.paragraph_format.space_before = Pt(before)
+    s.paragraph_format.space_after = Pt(after)
+    s.paragraph_format.keep_with_next = True
+doc.core_properties.title = "Plataforma de Operaciones de Telecomunicaciones — Informe BD2"
+doc.core_properties.author = "Jesús Cordova Cornejo; Fabrizio Castillo Jorge"
+update_fields = OxmlElement("w:updateFields")
+update_fields.set(qn("w:val"), "true")
+doc.settings.element.append(update_fields)
+sec.header.paragraphs[
+    0
+].text = (
+    "UNIVERSIDAD RICARDO PALMA   ·   BASE DE DATOS II (2026-2)   ·   TEMA E: TELECOMUNICACIONES"
+)
 sec.header.paragraphs[0].runs[0].font.size = Pt(8)
+sec.header.paragraphs[0].runs[0].font.color.rgb = RGBColor.from_string("516675")
 foot = sec.footer.paragraphs[0]
 foot.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-foot.add_run("Telecomunicaciones  |  ")
+r_foot = foot.add_run("Plataforma de Operaciones de Telecomunicaciones  |  Página ")
+r_foot.font.size = Pt(8.5)
+r_foot.font.color.rgb = RGBColor.from_string("516675")
 fld = OxmlElement("w:fldSimple")
 fld.set(qn("w:instr"), "PAGE")
 foot._p.append(fld)
 
 
-def p(t, style=None):
+def p(t, style=None, justify=False):
     paragraph = doc.add_paragraph(t, style)
     previous = paragraph._p.getprevious()
     if previous is not None and previous.tag == qn("w:tbl"):
         paragraph.paragraph_format.space_before = Pt(7)
+    if justify:
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     return paragraph
+
+
+def bullet(text, lead=None):
+    para = doc.add_paragraph(style="List Bullet")
+    para.paragraph_format.space_after = Pt(3)
+    para.paragraph_format.line_spacing = 1.12
+    if lead:
+        r_lead = para.add_run(lead)
+        r_lead.bold = True
+        r_lead.font.color.rgb = RGBColor.from_string("13354B")
+    para.add_run(text)
+    return para
+
+
+def callout(title, body):
+    box = doc.add_table(rows=1, cols=1)
+    box.autofit = False
+    cell = box.rows[0].cells[0]
+    cell.width = Cm(17.2)
+    pr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:fill"), "F0F7F7")
+    pr.append(shd)
+    borders = OxmlElement("w:tcBorders")
+    for side, sz, color in [
+        ("top", "4", "CFE3E2"),
+        ("bottom", "4", "CFE3E2"),
+        ("right", "4", "CFE3E2"),
+        ("left", "24", "087F7A"),
+    ]:
+        b = OxmlElement("w:" + side)
+        b.set(qn("w:val"), "single")
+        b.set(qn("w:sz"), sz)
+        b.set(qn("w:color"), color)
+        borders.append(b)
+    pr.append(borders)
+    margins = OxmlElement("w:tcMar")
+    for side, val in [("top", "100"), ("bottom", "100"), ("left", "160"), ("right", "140")]:
+        m = OxmlElement("w:" + side)
+        m.set(qn("w:w"), val)
+        m.set(qn("w:type"), "dxa")
+        margins.append(m)
+    pr.append(margins)
+    para = cell.paragraphs[0]
+    para.paragraph_format.space_after = Pt(2)
+    r_title = para.add_run(title + "\n")
+    r_title.bold = True
+    r_title.font.size = Pt(9.5)
+    r_title.font.color.rgb = RGBColor.from_string("13354B")
+    r_body = para.add_run(body)
+    r_body.font.size = Pt(9.2)
+    r_body.font.color.rgb = RGBColor.from_string("1E293B")
+    box.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+    return box
+
+
+def toc():
+    para = doc.add_paragraph()
+    para.paragraph_format.space_after = Pt(6)
+    run = para.add_run()
+    fld_begin = OxmlElement("w:fldChar")
+    fld_begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = ' TOC \\o "1-2" \\h \\z \\u '
+    fld_sep = OxmlElement("w:fldChar")
+    fld_sep.set(qn("w:fldCharType"), "separate")
+    fld_end = OxmlElement("w:fldChar")
+    fld_end.set(qn("w:fldCharType"), "end")
+    run._r.append(fld_begin)
+    run._r.append(instr)
+    run._r.append(fld_sep)
+    placeholder = para.add_run("Tabla de contenido generada automáticamente al exportar en Word.")
+    placeholder.italic = True
+    placeholder.font.size = Pt(9)
+    placeholder.font.color.rgb = RGBColor.from_string("516675")
+    run_end = para.add_run()
+    run_end._r.append(fld_end)
+    return para
 
 
 def heading(t, level=1):
@@ -688,28 +805,102 @@ def table(headers, rows, widths=None, size=8.6):
     return t
 
 
-def image(name, caption, width=17):
+def image(name, caption, width=16.6, max_height=17.5):
+    file_path = FIG / (name + ".png")
+    with Image.open(file_path) as im:
+        iw, ih = im.size
+    eff_width = min(width, max_height * (iw / ih))
     pp = p("")
     pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pp.add_run().add_picture(str(FIG / (name + ".png")), width=Cm(width))
+    pp.paragraph_format.keep_with_next = True
+    pp.paragraph_format.space_before = Pt(4)
+    pp.paragraph_format.space_after = Pt(2)
+    pp.add_run().add_picture(str(file_path), width=Cm(eff_width))
     cp = p(caption)
+    cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cp.paragraph_format.space_after = Pt(8)
     cp.runs[0].italic = True
-    cp.runs[0].font.size = Pt(8)
+    cp.runs[0].font.size = Pt(8.2)
+    cp.runs[0].font.color.rgb = RGBColor.from_string("516675")
 
 
-def shot(rel, caption):
+def shot(rel, caption, width=16.6):
     pp = p("")
-    pp.add_run().add_picture(str(ROOT / rel), width=Cm(17))
+    pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pp.paragraph_format.keep_with_next = True
+    pp.paragraph_format.space_before = Pt(4)
+    pp.paragraph_format.space_after = Pt(2)
+    pp.add_run().add_picture(str(ROOT / rel), width=Cm(width))
     cp = p(caption)
-    cp.runs[0].font.size = Pt(8)
+    cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cp.paragraph_format.space_after = Pt(8)
+    cp.runs[0].italic = True
+    cp.runs[0].font.size = Pt(8.2)
+    cp.runs[0].font.color.rgb = RGBColor.from_string("516675")
 
 
-def code(t):
-    pp = p("")
-    pp.paragraph_format.space_after = Pt(6)
-    r = pp.add_run(t)
+def code(t, title=None):
+    box = doc.add_table(rows=2 if title else 1, cols=1)
+    box.autofit = False
+    row_idx = 0
+    if title:
+        hcell = box.rows[0].cells[0]
+        hcell.width = Cm(17.2)
+        hpr = hcell._tc.get_or_add_tcPr()
+        hshd = OxmlElement("w:shd")
+        hshd.set(qn("w:fill"), "13354B")
+        hpr.append(hshd)
+        hm = OxmlElement("w:tcMar")
+        for side, val in [("top", "55"), ("bottom", "55"), ("left", "140"), ("right", "120")]:
+            m = OxmlElement("w:" + side)
+            m.set(qn("w:w"), val)
+            m.set(qn("w:type"), "dxa")
+            hm.append(m)
+        hpr.append(hm)
+        hp = hcell.paragraphs[0]
+        hp.paragraph_format.space_after = Pt(0)
+        hr = hp.add_run(title)
+        hr.bold = True
+        hr.font.name = "Consolas"
+        hr.font.size = Pt(8.2)
+        hr.font.color.rgb = RGBColor.from_string("FFFFFF")
+        box.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        row_idx = 1
+    cell = box.rows[row_idx].cells[0]
+    cell.width = Cm(17.2)
+    pr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:fill"), "F6F8FA")
+    pr.append(shd)
+    borders = OxmlElement("w:tcBorders")
+    for side, sz, color in [
+        ("top", "4", "D5DEE6"),
+        ("bottom", "4", "D5DEE6"),
+        ("right", "4", "D5DEE6"),
+        ("left", "18", "087F7A"),
+    ]:
+        b = OxmlElement("w:" + side)
+        b.set(qn("w:val"), "single")
+        b.set(qn("w:sz"), sz)
+        b.set(qn("w:color"), color)
+        borders.append(b)
+    pr.append(borders)
+    margins = OxmlElement("w:tcMar")
+    for side, val in [("top", "85"), ("bottom", "85"), ("left", "140"), ("right", "120")]:
+        m = OxmlElement("w:" + side)
+        m.set(qn("w:w"), val)
+        m.set(qn("w:type"), "dxa")
+        margins.append(m)
+    pr.append(margins)
+    para = cell.paragraphs[0]
+    para.paragraph_format.space_after = Pt(0)
+    para.paragraph_format.line_spacing = 1.05
+    r = para.add_run(t.strip("\n"))
     r.font.name = "Consolas"
-    r.font.size = Pt(7.5)
+    r.font.size = Pt(7.8)
+    r.font.color.rgb = RGBColor.from_string("0F172A")
+    box.rows[row_idx]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+    return box
 
 
 def report():

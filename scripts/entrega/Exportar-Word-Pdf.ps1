@@ -27,6 +27,8 @@ try {
     $word.DisplayAlerts=0
     $word.AutomationSecurity=3
     $document=$word.Documents.Open($tmpDoc,$false,$true,$false)
+    foreach ($toc in $document.TablesOfContents) { $toc.Update() }
+    $document.Fields.Update() | Out-Null
     $document.Repaginate()
     $document.ExportAsFixedFormat($tmpPdf,17)
     Copy-Item -LiteralPath $tmpPdf -Destination $outputFile -Force
