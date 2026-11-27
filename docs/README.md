@@ -6,6 +6,7 @@ Las rutas escritas como comandos o código en estas guías parten de la raíz de
 
 - [Instalar desde GitHub y recuperar los 900 registros](INSTALAR_DESDE_GITHUB.md).
 - [Instalación manual por PowerShell (referencia avanzada)](INSTALACION_MANUAL_POWERSHELL.md).
+- [Despliegue portátil con Docker Compose](DOCKER.md).
 - [Trabajar en equipo](../CONTRIBUTING.md).
 
 ## Operación y seguridad

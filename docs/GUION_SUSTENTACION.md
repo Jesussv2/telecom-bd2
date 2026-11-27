@@ -48,7 +48,7 @@ Si el tiempo disponible es doce minutos, reducir la navegación repetida entre m
 
 **Qué prueban los tiempos de respuesta.** Describen seis escenarios HTTP en este equipo, con calentamiento, cinco minutos de admisión y pausa entre acciones. Se informan muestras y percentiles por operación. No prueban saturación, disponibilidad continua ni un despliegue público.
 
-**Qué queda pendiente.** H08 y H13 se cerraron el 10 de noviembre: cambio personal, retiro de cuentas compartidas y prueba con Narrador confirmada por el titular. Faltan instalación y recuperación en otro equipo, copia externa separada de su clave, datos reales de portada y las actividades académicas del equipo. La edición del día 10 incorpora ambos integrantes y los cierres H08/H13; la versión del día 9 se conserva como histórica. Fabrizio todavía debe completar el primer cambio de su cuenta.
+**Qué queda pendiente.** H08 y H13 se cerraron el 10 de noviembre: cambio personal, retiro de cuentas compartidas y prueba con Narrador confirmada por el titular. Los datos de portada (docente **Eduardo Yauri Lozano**, ambos integrantes y fecha **23 de noviembre de 2026**) ya están actualizados en la edición vigente del 23 de noviembre. Quedan pendientes el primer cambio de contraseña de Fabrizio, la instalación y recuperación completas en otro equipo (H15), la copia física externa separada de su clave y las actividades académicas presenciales (seguimiento en clases y exposición de Semana 15).
 
 ## Registro real de seguimiento
 

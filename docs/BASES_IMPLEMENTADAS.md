@@ -1,6 +1,6 @@
 # Primera implementación de las bases
 
-Estado al 3 de noviembre de 2026: modelo físico creado y datos de muestra cargados en Oracle y MongoDB locales. Es una etapa del proyecto; no representa todavía la entrega académica completa.
+Estado al 3 de noviembre de 2026: modelo físico inicial creado y primeras muestras (30 por entidad) cargadas en Oracle y MongoDB locales. **Nota vigente (23 de noviembre de 2026):** la implementación final amplía el volumen a **60 registros por cada una de las 15 entidades de negocio (900 registros)**, añade restricciones `UNIQUE` en `CLIENTE.telefono_contacto`, `PLAN_SERVICIO.nombre` y `ESTACION_BASE.nombre`, suma índices compuestos y multikey en ambos motores y separa el esquema `TELECOM_AUTH_OWNER`; consultar `ENTREGA_ACADEMICA.md`.
 
 ## Resultado
 
@@ -29,8 +29,8 @@ El resultado ejecutado se conserva en `evidencias/verificacion_modelo.json`.
 - `mongodb/04_datos.js`: muestras en Extended JSON, con fechas BSON y ObjectId.
 - `mongodb/modelo.json`: especificación completa de campos, documentos anidados y validadores.
 - `mongodb/06_consultas.js`: consultas y agregaciones iniciales.
-- `diagramas/ER_telecom.mmd`: diagrama entidad-relación editable en Mermaid.
-- `diagramas/referencias_documentales.mmd`: mapa editable de referencias entre ambos motores; las flechas discontinuas son referencias lógicas, no FK automáticas.
+- `diagramas/ER_telecom.mmd`: diagrama entidad-relación completo en Mermaid (`PK`, `FK`, `UK` y cardinalidades Crow's Foot).
+- `diagramas/01_contexto.mmd`, `02_red.mmd`, `04_documentos.mmd`, `05_auxiliares.mmd`, `07_arquitectura.mmd`, `identidades.mmd`, `ubicaciones.mmd` y `referencias_documentales.mmd`: fuentes editables en Mermaid del contexto, red, modelo documental, objetos auxiliares, identidades y arquitectura.
 
 ## Uso y repetición
 

@@ -16,13 +16,13 @@ Se verificaron el cambio personal y el acceso de Jesús a **Usuarios y accesos**
 
 ## Límite de intentos y eventos
 
-Se reservan como máximo diez verificaciones fallidas o en curso por cuenta y por combinación cuenta/origen durante una ventana de 60 segundos. Un origen remoto tiene además un máximo de cien verificaciones fallidas o en curso, sumando cuentas. Cambiar la dirección de origen no evita el límite de la cuenta. Las direcciones locales de loopback no comparten el límite global de origen: distintas personas en este equipo pueden usar sus cuentas aunque otra esté bloqueada.
+Se reservan como máximo diez verificaciones fallidas o en curso por cuenta y por combinación cuenta/origen durante una ventana de 60 segundos. Un origen remoto tiene además un máximo de cien verificaciones fallidas o en curso sumando cuentas, y un origen local en loopback aplica un tope acotado de doscientas verificaciones por minuto para evitar bucles de denegación de servicio sobre `scrypt` sin interferir con el trabajo normal ni las pruebas locales. Cambiar la dirección de origen no evita el límite de la cuenta.
 
 Cada acceso correcto descuenta exclusivamente su propia reserva; conserva los fallos anteriores, incluso los de esa misma cuenta. No reinicia el contador de otra cuenta. La ventana se identifica también por su inicio: una verificación tardía no descuenta intentos de una ventana nueva. La reserva se confirma antes del cálculo de contraseña y se coordina mediante el bloqueo persistente de Oracle. Los reinicios no borran los contadores.
 
 Los fallos confirmados generan `ACCESO_FALLIDO`; al alcanzar el límite, `ACCESO_BLOQUEADO`. Los bloqueos repetidos se agrupan por ventana para evitar un evento por cada petición rechazada. El actor es `anonimo`, porque todavía no hay una identidad autenticada. El detalle contiene el usuario intentado acotado, la huella SHA-256 del origen y un motivo genérico. No contiene contraseña, sal, verificador, cookie ni token CSRF. La respuesta de credenciales inválidas es la misma para cuenta ausente, inactiva o clave incorrecta.
 
-Los contadores caducados se eliminan al procesar nuevos intentos. Los eventos se conservan durante esta fase sin borrado automático; la política para mantenimiento es **un mínimo de 90 días en línea y archivo privado verificado antes de purgar**. La tarea de archivo y retención automatizada se completa en la fase 5 (H16). No se otorgó DELETE sobre los eventos a la cuenta de la aplicación. Los bloqueos son temporales; no desactivan permanentemente al usuario.
+Los contadores caducados se eliminan al procesar nuevos intentos. La política de mantenimiento conserva **un mínimo de 90 días en línea y archivo privado cifrado y verificado antes de purgar**, implementada mediante `scripts/Retener-Operacion.ps1` (eventos de acceso e informes) y `scripts/retencion_auditoria.py` (retención administrativa de auditoría web). No se otorgó DELETE sobre los eventos a la cuenta de la aplicación. Los bloqueos son temporales; no desactivan permanentemente al usuario.
 
 ## Contraseñas compatibles y actualizadas
 
@@ -46,6 +46,6 @@ Cada paquete se restaura en un esquema nuevo, con otro usuario auxiliar; se comp
 
 ## Verificación
 
-Ejecuta `scripts/Validar-Proyecto.ps1` para probar ambas muestras (30 y 60 registros por entidad), las dos interfaces y el recorrido individual en el navegador, siempre sobre destinos efímeros. Las pruebas cubren límite persistente, accesos concurrentes, rotación de cuenta/origen, actualización compatible, revocación, permisos y rechazo de respaldos alterados. Se compara la huella del origen antes/después y se eliminan únicamente los destinos de esa ejecución.
+Ejecuta `scripts/Validar-Proyecto.ps1` para probar ambas muestras (30 y 60 registros por entidad), el servicio de negocio, la API web y el recorrido individual en el navegador, siempre sobre destinos efímeros. Las pruebas cubren límite persistente, cuota remota y loopback, accesos concurrentes, rotación de cuenta/origen, actualización compatible, revocación, permisos y rechazo de respaldos alterados. Se compara la huella del origen antes/después y se eliminan únicamente los destinos de esa ejecución.
 
 H08 quedó cerrado el 10 de noviembre: cambio realizado por el titular, ingreso posterior y administración comprobados, cuentas compartidas desactivadas y rechazo HTTP confirmado, sin sesiones compartidas restantes. Evidencia: `evidencias/cierre_h08_h13/h08.json` y `accesos_http.json`. El procedimiento de comprobación conserva los certificados anteriores y admite cuentas desactivadas; no prueba la clave inicial cuando la persona ya eligió su contraseña.

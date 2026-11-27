@@ -20,7 +20,7 @@ Sigue la **[guía de instalación](docs/INSTALAR_DESDE_GITHUB.md)**. En resumen:
 2. Ejecuta **`Instalar-Facil.cmd`**. Instala lo que falte, crea las bases y carga los datos.
 3. Abre **`Ver-Accesos-Web.cmd`** para ver tu clave inicial y entra a **http://127.0.0.1:8770**.
 
-Necesitas Windows de 64 bits, 8 GB de RAM, 20 GB libres y el respaldo `Entrega_BD2_Telecom_20261123.zip`, que se comparte aparte (no está en GitHub).
+Necesitas Windows de 64 bits, 8 GB de RAM, 20 GB libres y el respaldo `Entrega_BD2_Telecom_20261123.zip`, que se comparte aparte (no está en GitHub). Si prefieres un despliegue portátil en contenedores, consulta [Despliegue portátil con Docker Compose](docs/DOCKER.md).
 
 ## Usar
 
@@ -43,12 +43,12 @@ Para conectarte a las bases con SQL Developer o MongoDB Compass, sigue [Conectar
 
 | Entregable del enunciado | Dónde |
 |---|---|
-| Diagrama entidad-relación y modelo de documentos | `diagramas/` y `mongodb/modelo.json` |
+| Diagrama entidad-relación y modelo de documentos | `diagramas/*.mmd` (7 diagramas en Mermaid renderizados con `scripts/entrega/renderizar_mermaid.cjs`) y `mongodb/modelo.json` |
 | Scripts de creación, seguridad, datos y CRUD de Oracle | `oracle/` (en orden: `01_esquema.sql`, `02_seguridad.sql`, `03_datos.sql`…) |
 | Scripts de colecciones, índices, datos y CRUD de MongoDB | `mongodb/` (en orden: `01_colecciones.js`, `02_indices.js`, `04_datos.js`…) |
 | Exportación de las bases | Dentro del ZIP de entrega, que se comparte aparte |
 | Aplicación de interfaz | `web/` (pantallas) y `web_api/` (servidor que se conecta a las bases) |
-| Informe y presentación | Reproducibles con `scripts/entrega/construir_informe.py` (`python-docx`), `Exportar-Word-Pdf.ps1` (LibreOffice/Word) y `scripts/entrega/construir_presentacion.py` (`python-pptx`) |
+| Informe y presentación | Reproducibles con `scripts/entrega/construir_informe.py` (`python-docx` + Mermaid HD), `Exportar-Word-Pdf.ps1` (LibreOffice/Word) y `scripts/entrega/construir_presentacion.py` (`python-pptx`) |
 
 ## Documentación
 
@@ -83,8 +83,10 @@ Antes de proponer un cambio, lee [CONTRIBUTING.md](CONTRIBUTING.md). Estas compr
 python -m pip install -r requirements-dev.txt
 python -m ruff check
 python -m ruff format --check
+python -m ruff check --isolated --select F --extend-exclude web,output .
 python -m unittest tests.test_datos_peru tests.test_numbers tests.test_isolation tests_web.test_access_security tests_web.test_validation tests_web.test_backups tests_web.test_private_backup tests_web.test_load_protocol tests_web.test_operations tests_web.test_identity tests_web.test_delivery_bundle tests_web.test_repository_readiness tests_web.test_recovery_protocol tests_web.test_install_backup
 npm.cmd --prefix web ci --ignore-scripts
+npm.cmd --prefix web run lint
 npm.cmd --prefix web test
 npm.cmd --prefix web run build
 ```

@@ -29,11 +29,9 @@ En el alta de contrato y línea, un error de la línea se señala en el segundo 
 
 ## Uso y pruebas
 
-Actualiza la web con F5. Después del reinicio de la API necesitas iniciar sesión nuevamente; las credenciales son las mismas.
+Actualiza la web con F5. Las sesiones se conservan en Oracle (`TELECOM_AUTH_OWNER.AUTH_SESSIONS`), por lo que sobreviven a un reinicio del servidor mientras no hayan expirado o sido revocadas. Para campos JSON flexibles (`detalle`, `contexto`) los formularios integran `ObjectEditor` (vista de pares campo/valor con cambio a *Modo JSON*) y `ArrayEditor` para `acciones` y `evidencias`.
 
-Las pruebas de integración, formatos y los recorridos de formularios en Chrome se ejecutan con `scripts/Validar-Proyecto.ps1`. Los casos de escritura crean registros temporales y los eliminan al terminar.
-
-Las capturas y el resultado específico de formularios están en `evidencias/formularios/`.
+Las pruebas unitarias de validación de formularios se ejecutan con `npm --prefix web test`, y las pruebas de integración y recorridos E2E en Chrome se ejecutan con `scripts/Validar-Proyecto.ps1`. Los casos de escritura crean registros temporales y los eliminan al terminar.
 
 ## Referencias
 
