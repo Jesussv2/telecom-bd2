@@ -9,9 +9,9 @@ flowchart LR
 
   subgraph DATA["Capa de Datos (Mínimo Privilegio)"]
     direction TB
-    ORA_B["Oracle 23ai — TELECOM_OWNER<br/>• TELECOM_APP: DML negocio + INSERT audit<br/>• TELECOM_LECTOR: solo SELECT<br/>• 9 tablas de negocio + 3 auxiliares"]
-    ORA_A["Oracle 23ai — TELECOM_AUTH_OWNER<br/>• TELECOM_AUTH (sesiones, usuarios, intentos)<br/>• 7 tablas aisladas + 5 índices operativos"]
-    MNG["MongoDB Replica Set bd2rs<br/>• telecom_app (CRUD negocio + insert audit)<br/>• telecom_lector (solo find)<br/>• 6 colecciones negocio + auditoria_web"]
+    ORA_B["Oracle 23ai — TELECOM_OWNER<br/>•&nbsp;TELECOM_APP: DML negocio + INSERT audit<br/>•&nbsp;TELECOM_LECTOR: solo SELECT<br/>•&nbsp;9 tablas de negocio + 3 auxiliares"]
+    ORA_A["Oracle 23ai — TELECOM_AUTH_OWNER<br/>•&nbsp;TELECOM_AUTH (sesiones, usuarios, intentos)<br/>•&nbsp;7 tablas aisladas + 5 índices operativos"]
+    MNG["MongoDB Replica Set bd2rs<br/>•&nbsp;telecom_app (CRUD negocio + insert audit)<br/>•&nbsp;telecom_lector (solo find)<br/>•&nbsp;6 colecciones negocio + auditoria_web"]
   end
 
   UI <-->|"HTTPS/HTTP JSON<br/>Cookie + X-CSRF-Token + If-Match"| APP

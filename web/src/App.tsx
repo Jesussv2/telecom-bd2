@@ -41,7 +41,7 @@ import {
   type Session,
   type Page,
 } from './api';
-import Access, { PasswordForm } from './Access';
+import Access, { AccountView, PasswordForm } from './Access';
 import StatusPill from './StatusPill';
 import { GeographyProvider, GeoPicker, geoPrefix, emptyGeo, type GeoSelection } from './Geography';
 
@@ -985,14 +985,15 @@ export default function App() {
           <main id="main-content">
             <Suspense fallback={<Loading />}>
               {path === '/users' && user.admin ? (
-                <Access />
+                <Access currentUser={user} go={go} />
               ) : path === '/performance' ? (
                 <Performance />
               ) : path === '/integrity' ? (
-                <Integrity user={user} />
+                <Integrity user={user} meta={meta} go={go} />
               ) : path === '/account' ? (
-                <PasswordForm
+                <AccountView
                   user={user}
+                  go={go}
                   onComplete={() => {
                     setUser(null);
                     useToken('');

@@ -44,7 +44,7 @@ Cerrar la pestaña no detiene el servidor local. **Detener-Web.cmd** cierra úni
 
 ## Organización y ejecución técnica
 
-`web/` contiene el código de la interfaz; `web_api/` contiene la API; `tests_web/` contiene las pruebas de integración y de navegador. El entorno Python de administración de bases está en `C:\Users\Jesus\BD2-Tools\.venv`; la API utiliza un entorno independiente en `C:\Users\Jesus\BD2-Tools\web-venv`. Las dependencias web están fijadas en `web/package-lock.json` y `web_api/requirements.txt`.
+`web/` contiene el código de la interfaz; `web_api/` contiene la API; `tests_web/` contiene las pruebas de integración y de navegador. El entorno Python de administración de bases está en `%USERPROFILE%\BD2-Tools\.venv`; la API utiliza un entorno independiente en `%USERPROFILE%\BD2-Tools\web-venv`. Las dependencias web están fijadas en `web/package-lock.json` y `web_api/requirements.txt`.
 
 La API se ejecuta en **127.0.0.1:8770** y sirve la compilación de `web/dist`. Oracle conserva el puerto 1521 y MongoDB del proyecto el 27018. La instancia ajena al proyecto en 27017 no se utiliza. La aplicación funciona localmente en este equipo; no fue publicada en Internet.
 

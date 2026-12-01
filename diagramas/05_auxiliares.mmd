@@ -2,7 +2,7 @@ flowchart LR
   subgraph GEO["Clasificación Geográfica (Oracle TELECOM_OWNER)"]
     direction TB
     EB["ESTACION_BASE<br/>PK id_estacion<br/>codigo · nombre · distrito"]
-    EU["ESTACION_UBIGEO<br/>PK, FK id_estacion (ON DELETE CASCADE)<br/>FK ubigeo · fecha_clasificacion"]
+    EU["ESTACION_UBIGEO<br/>PK, FK id_estacion (ON DELETE CASCADE)<br/>FK ubigeo · índice ix_estacion_ubigeo"]
     UB["UBIGEO_PERU (Catálogo INEI)<br/>PK ubigeo (6 dígitos)<br/>departamento · provincia · distrito<br/>1 893 distritos (solo lectura)"]
     EB -->|"1 : 0..1"| EU
     UB -->|"1 : N"| EU
@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph AUD["Auditoría Append-Only (Sin FK al registro borrado)"]
     direction TB
-    AO["Oracle: AUDITORIA_WEB<br/>PK id · fecha · usuario · rol<br/>entidad · registro · accion · operacion<br/>antes (CLOB JSON) · despues (CLOB JSON)<br/>Índices: fecha, registro, operacion, usuario"]
-    AM["MongoDB: auditoria_web<br/>_id · fecha (Date) · usuario · rol<br/>entidad · registro · accion · operacion<br/>antes/despues (snapshot BSON)<br/>Transacción ACID en replica set bd2rs"]
+    AO["Oracle: AUDITORIA_WEB<br/>PK id · fecha · usuario · entidad<br/>registro · accion · operacion<br/>antes / despues (CLOB JSON)<br/>version_antes · version_despues<br/>Índices: fecha, registro, operacion, usuario"]
+    AM["MongoDB: auditoria_web<br/>_id · fecha (Date) · usuario · entidad<br/>registro · accion · operacion<br/>antes/despues (snapshot BSON)<br/>Transacción ACID en replica set bd2rs"]
   end
 
   EB -.->|"Registro auditado<br/>(sin DELETE en auditoría)"| AO

@@ -308,10 +308,20 @@ def main():
     patterns = privacy_patterns()
     bundle.mkdir(exist_ok=False)
     deck_name = (DOCUMENTS / "presentacion_final.txt").read_text().strip()
+    extra_decks = [
+        name
+        for name in ("Presentacion_Oracle_y_MongoDB_Canva.pptx",)
+        if name != deck_name and (DOCUMENTS / name).is_file()
+    ]
+    with zipfile.ZipFile(DOCUMENTS / deck_name) as deck_zip:
+        slide_count = sum(
+            1 for entry in deck_zip.namelist() if re.match(r"^ppt/slides/slide\d+\.xml$", entry)
+        )
     for name in (
         "Informe_implementacion.docx",
         "Informe_implementacion.pdf",
         deck_name,
+        *extra_decks,
     ):
         copy(DOCUMENTS / name, bundle / "01_Informe_y_presentacion" / name)
     copy(DOCUMENTS / "Modelos_y_mapas.pdf", bundle / "02_Modelos/Modelos_y_mapas.pdf")
@@ -483,7 +493,7 @@ def main():
             "pending": matrix["portada_pendiente"],
         },
         "report_pages": len(reader.pages),
-        "slides": 16,
+        "slides": slide_count,
         "business_records": 900,
         "private_operational_backup_included": False,
         "active_passwords_or_verifiers_found": False,
@@ -520,7 +530,7 @@ def main():
         "sha256": digest,
         "files": len(files),
         "report_pages": len(reader.pages),
-        "slides": 16,
+        "slides": slide_count,
         "private_material_matches": 0,
         "source_git_base": release["git_base"],
         "requirements": len(matrix["requisitos"]),

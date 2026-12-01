@@ -35,7 +35,7 @@ Oracle y MongoDB siguen siendo motores separados: las transacciones descritas pr
 
 La preparación ya se ejecutó en este equipo. El respaldo previo está en `exportaciones/antes_auditoria_20261104T052500585846Z/`, con los 450 registros de negocio, las tablas geográficas auxiliares y un manifiesto SHA256. Es una instantánea JSON/Extended JSON previa al cambio. Los dumps nativos finales, que incluyen auditoría, ya se generaron y restauraron en destinos aislados; consultar `RESPALDOS_Y_RESTAURACION.md`.
 
-La configuración MongoDB anterior se conserva en `C:/Users/Jesus/BD2-Tools/config/mongod.antes-auditoria.cfg`; el keyfile se mantiene únicamente en el directorio local de configuración. No contiene contraseñas en los scripts del proyecto.
+La configuración MongoDB anterior se conserva en `%USERPROFILE%\BD2-Tools\config\mongod.antes-auditoria.cfg`; el keyfile se mantiene únicamente en el directorio local de configuración. No contiene contraseñas en los scripts del proyecto.
 
 Para preparar un entorno equivalente con el proyecto ya instalado, ejecutar `scripts/Preparar-Auditoria.ps1` antes de arrancar la nueva API. Utiliza las credenciales cifradas existentes, respalda los datos, configura exclusivamente la instancia de 27018 y crea los objetos auxiliares. No modifica las nueve tablas de negocio ni los validadores originales de las seis colecciones.
 

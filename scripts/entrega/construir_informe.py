@@ -187,6 +187,8 @@ class Diagram:
 
 def models_pdf():
     c = canvas.Canvas(str(OUT / "Modelos_y_mapas.pdf"), pagesize=landscape(A3))
+    c.setTitle("Plataforma de Operaciones de Telecomunicaciones — Modelos y Mapas")
+    c.setAuthor("Jesús Cordova Cornejo; Fabrizio Castillo Jorge")
     w, h = landscape(A3)
     for name in [
         "01_contexto",
@@ -859,6 +861,7 @@ def code(t, title=None):
         hpr.append(hm)
         hp = hcell.paragraphs[0]
         hp.paragraph_format.space_after = Pt(0)
+        hp.paragraph_format.keep_with_next = True
         hr = hp.add_run(title)
         hr.bold = True
         hr.font.name = "Consolas"

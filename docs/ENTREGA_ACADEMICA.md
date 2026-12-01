@@ -6,7 +6,7 @@ Edición actualizada del 23 de noviembre de 2026. Docente: **Eduardo Yauri Lozan
 
 ## Productos
 
-La carpeta `output/entrega_20261123/` contiene el informe editable y PDF con ambos integrantes, los modelos en PDF A3, PNG y SVG, la presentación editable de 16 diapositivas, ejemplos BSON y fuentes. El ZIP `output/Entrega_BD2_Telecom_20261123.zip` reúne la entrega organizada, su manifiesto de integridad y las exportaciones de la base unificada (900 registros).
+La carpeta `output/entrega_20261123/` contiene el informe editable y PDF con ambos integrantes, los modelos en PDF A3, PNG y SVG, las presentaciones editables (general de 22 diapositivas y técnica Oracle/MongoDB de 16 diapositivas), ejemplos BSON y fuentes. El ZIP `output/Entrega_BD2_Telecom_20261123.zip` reúne la entrega organizada, su manifiesto de integridad y las exportaciones de la base unificada (900 registros).
 
 Al descomprimir el ZIP, abrir `01_Informe_y_presentacion` para el informe y la presentación; `02_Modelos` para los diagramas; `05_Exportaciones` para los archivos nativos; y `07_Guias` para instalación, guion y matriz de requisitos. El código y la interfaz compilada están en `04_Aplicacion`: esa carpeta es la raíz desde la que se siguen los pasos de instalación. No es necesario copiar las evidencias de revisión a la base ni ejecutar migraciones sobre el equipo de origen para leer la entrega.
 

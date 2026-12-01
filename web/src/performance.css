@@ -1,0 +1,568 @@
+/* Rendimiento de la aplicación: diseño sereno y destilado, sin ruido visual. */
+.perf-view {
+  --perf-gap: 20px;
+  --perf-padding: 22px;
+  --perf-radius: 12px;
+}
+
+.perf-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin-block-end: var(--perf-gap);
+  flex-wrap: wrap;
+}
+
+.perf-heading > div:first-child {
+  min-inline-size: 0;
+  flex: 1 1 320px;
+}
+
+.perf-heading h1 {
+  font-size: var(--type-title);
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--ui-text);
+}
+
+.perf-heading-lead {
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--ui-muted);
+  margin-block-start: 6px;
+}
+
+.perf-meta-line {
+  margin-block-start: 8px;
+  font-size: var(--type-meta);
+  color: var(--ui-muted);
+}
+
+.perf-view button[data-slot='button'] {
+  min-block-size: 44px;
+  height: auto;
+  white-space: normal;
+  box-shadow: none;
+  font-size: var(--type-meta);
+}
+
+.perf-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-block-end: 20px;
+  border: 1px solid #dca4ae;
+  border-radius: 10px;
+  background: #fff3f4;
+  color: var(--ui-text);
+}
+
+.perf-error > svg {
+  color: var(--ui-danger);
+  margin-block-start: 2px;
+}
+
+.perf-error > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.perf-error strong {
+  display: block;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--ui-danger);
+}
+
+.perf-error p {
+  font-size: var(--type-meta);
+  line-height: 1.55;
+  color: var(--ui-text);
+  margin-block-start: 4px;
+  overflow-wrap: anywhere;
+}
+
+.perf-error > button {
+  flex-shrink: 0;
+}
+
+/* Esqueleto de carga */
+.perf-skeleton-panel {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--perf-radius);
+  background: var(--ui-surface);
+  padding: var(--perf-padding);
+  display: grid;
+  gap: 16px;
+}
+
+.perf-skeleton-bar {
+  block-size: 20px;
+  inline-size: min(260px, 60%);
+  border-radius: 6px;
+  background: #e8eef2;
+}
+
+.perf-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.perf-skeleton-cell {
+  block-size: 56px;
+  border-radius: 8px;
+  background: #eff3f6;
+}
+
+/* Resumen principal compacto */
+.perf-overview.operation-card {
+  padding: 0;
+  margin-block-end: var(--perf-gap);
+  border-radius: var(--perf-radius);
+  overflow: clip;
+}
+
+.perf-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: var(--perf-padding);
+}
+
+.perf-verdict-mark {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.perf-verdict-mark.is-pass {
+  background: #edf7f0;
+  color: var(--ui-success);
+}
+
+.perf-verdict-mark.is-warn {
+  background: #fff7e9;
+  color: var(--ui-warning);
+}
+
+.perf-verdict-mark.is-fail {
+  background: #fff0f1;
+  color: var(--ui-danger);
+}
+
+.perf-verdict-mark.is-empty {
+  background: #edf3f5;
+  color: var(--ui-muted);
+}
+
+.perf-verdict-copy {
+  min-inline-size: 0;
+}
+
+.perf-verdict-copy h2 {
+  font-size: var(--type-section);
+  line-height: 1.35;
+  font-weight: 650;
+  color: var(--ui-text);
+  margin: 0;
+}
+
+.perf-verdict-copy p {
+  margin: 4px 0 0;
+  font-size: var(--type-meta);
+  color: var(--ui-muted);
+  line-height: 1.55;
+  max-inline-size: 72ch;
+}
+
+.perf-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-block-start: 1px solid #edf1f4;
+}
+
+.perf-stat {
+  padding: 16px var(--perf-padding);
+  min-inline-size: 0;
+}
+
+.perf-stat + .perf-stat {
+  border-inline-start: 1px solid #edf1f4;
+}
+
+.perf-stat dt {
+  font-size: var(--type-meta);
+  font-weight: 500;
+  color: var(--ui-muted);
+}
+
+.perf-stat dd {
+  margin: 4px 0 0;
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+}
+
+.perf-stat dd.is-pass {
+  color: var(--ui-success);
+}
+
+.perf-stat dd.is-fail {
+  color: var(--ui-danger);
+}
+
+/* Secciones de tabla */
+.perf-section.operation-card {
+  padding: 0;
+  margin-block-end: var(--perf-gap);
+  border-radius: var(--perf-radius);
+  overflow: clip;
+}
+
+.perf-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 20px var(--perf-padding) 16px;
+  flex-wrap: wrap;
+}
+
+.perf-section-header h2 {
+  font-size: var(--type-section);
+  line-height: 1.35;
+  font-weight: 650;
+  color: var(--ui-text);
+  margin: 0;
+}
+
+.perf-section-header p {
+  font-size: var(--type-meta);
+  line-height: 1.5;
+  color: var(--ui-muted);
+  margin: 4px 0 0;
+  max-inline-size: 68ch;
+}
+
+.perf-selects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.perf-select-field {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 190px;
+}
+
+.perf-select-field > label {
+  font-size: var(--type-meta);
+  font-weight: 500;
+  color: var(--ui-muted);
+}
+
+.perf-context-line {
+  padding: 0 var(--perf-padding) 16px;
+  font-size: var(--type-meta);
+  color: var(--ui-muted);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablas sobrias y escaneables */
+.perf-table-container {
+  container: perf-table / inline-size;
+}
+
+.perf-desktop-table {
+  overflow-x: auto;
+  inline-size: 100%;
+}
+
+.perf-desktop-table:focus-visible {
+  outline: 2px solid var(--ui-action);
+  outline-offset: -2px;
+}
+
+.perf-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.perf-table caption {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.perf-table th {
+  background: #f9fafc;
+  color: var(--ui-muted);
+  font-weight: 600;
+  font-size: var(--type-meta);
+  padding: 10px 16px;
+  border-block-start: 1px solid #edf1f4;
+  border-block-end: 1px solid #edf1f4;
+}
+
+.perf-table th:first-child,
+.perf-table td:first-child {
+  padding-inline-start: var(--perf-padding);
+}
+
+.perf-table th:last-child,
+.perf-table td:last-child {
+  padding-inline-end: var(--perf-padding);
+}
+
+.perf-table td {
+  padding: 11px 16px;
+  border-block-end: 1px solid #edf1f4;
+  color: var(--ui-text);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.perf-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.perf-table tbody tr:hover {
+  background: #fbfcfd;
+}
+
+.perf-col-num,
+.perf-table th.perf-col-num,
+.perf-col-state,
+.perf-table th.perf-col-state {
+  text-align: right;
+}
+
+.perf-muted-cell {
+  color: var(--ui-muted);
+}
+
+/* Selección silenciosa en Comparación de escenarios */
+.perf-scenario-row {
+  cursor: pointer;
+}
+
+.perf-scenario-row.is-selected {
+  background: #f2f9f7;
+}
+
+.perf-scenario-row.is-selected:hover {
+  background: #eaf5f2;
+}
+
+.perf-scenario-btn {
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--ui-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.perf-scenario-row.is-selected .perf-scenario-btn {
+  color: var(--ui-action);
+  font-weight: 650;
+}
+
+.perf-rps-strong,
+.perf-p95-value {
+  font-weight: 650;
+  color: var(--ui-text);
+}
+
+.perf-p95-value.is-fail {
+  color: var(--ui-danger);
+}
+
+.perf-status-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: var(--type-meta);
+  font-weight: 600;
+}
+
+.perf-status-text.is-pass {
+  color: var(--ui-success);
+}
+
+.perf-status-text.is-fail {
+  color: var(--ui-danger);
+}
+
+.perf-section-footer {
+  padding: 12px var(--perf-padding);
+  border-block-start: 1px solid #edf1f4;
+  font-size: var(--type-meta);
+  color: var(--ui-muted);
+  line-height: 1.5;
+}
+
+.perf-section-footer p {
+  margin: 0;
+  max-inline-size: 74ch;
+}
+
+.perf-mobile-list {
+  display: none;
+}
+
+/* Nota metodológica sobria al pie (sin caja pesada) */
+.perf-scope {
+  padding: 18px 4px 4px;
+  border-block-start: 1px solid var(--ui-border);
+  margin-block-start: 8px;
+}
+
+.perf-scope h2 {
+  font-size: var(--type-body);
+  font-weight: 650;
+  color: var(--ui-text);
+  margin: 0 0 6px;
+}
+
+.perf-scope p {
+  margin: 4px 0 0;
+  font-size: var(--type-meta);
+  line-height: 1.6;
+  color: var(--ui-muted);
+  max-inline-size: 76ch;
+}
+
+.perf-scope-hw {
+  color: var(--ui-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Adaptación por contenedor */
+@container perf-table (inline-size < 920px) {
+  .perf-table th,
+  .perf-table td {
+    padding: 10px 10px;
+  }
+}
+
+@container perf-table (inline-size < 740px) {
+  .perf-desktop-table {
+    display: none;
+  }
+
+  .perf-mobile-list {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .perf-mobile-item {
+    padding: 14px var(--perf-padding);
+    border-block-start: 1px solid #edf1f4;
+  }
+
+  .perf-mobile-item.is-selected {
+    background: #f2f9f7;
+  }
+
+  .perf-mobile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .perf-mobile-title {
+    font-size: var(--type-body);
+    font-weight: 600;
+    color: var(--ui-text);
+  }
+
+  .perf-mobile-dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    margin: 10px 0 0;
+  }
+
+  .perf-mobile-dl dt {
+    font-size: var(--type-meta);
+    color: var(--ui-muted);
+  }
+
+  .perf-mobile-dl dd {
+    margin: 2px 0 0;
+    font-size: var(--type-meta);
+    color: var(--ui-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .perf-mobile-select-btn {
+    margin-block-start: 10px;
+    inline-size: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .perf-view {
+    --perf-gap: 16px;
+    --perf-padding: 18px;
+  }
+
+  .perf-heading h1 {
+    font-size: 1.625rem;
+  }
+
+  .perf-heading > button {
+    inline-size: 100%;
+  }
+
+  .perf-stats,
+  .perf-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .perf-stat + .perf-stat {
+    border-inline-start: 0;
+    border-block-start: 1px solid #edf1f4;
+  }
+
+  .perf-selects,
+  .perf-select-field {
+    inline-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perf-view .spin {
+    animation: none;
+  }
+}

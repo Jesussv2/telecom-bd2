@@ -2,7 +2,12 @@
 
 Estado al 3 de noviembre de 2026: modelo físico inicial creado y primeras muestras (30 por entidad) cargadas en Oracle y MongoDB locales. **Nota vigente (23 de noviembre de 2026):** la implementación final amplía el volumen a **60 registros por cada una de las 15 entidades de negocio (900 registros)**, añade restricciones `UNIQUE` en `CLIENTE.telefono_contacto`, `PLAN_SERVICIO.nombre` y `ESTACION_BASE.nombre`, suma índices compuestos y multikey en ambos motores y separa el esquema `TELECOM_AUTH_OWNER`; consultar `ENTREGA_ACADEMICA.md`.
 
-## Resultado
+## Resultado vigente (corte final)
+
+- **Oracle (`TELECOM_OWNER` + `TELECOM_AUTH_OWNER`):** 9 tablas de negocio × 60 filas = **540 filas**, más 3 auxiliares (`UBIGEO_PERU` 1 893 distritos INEI, `ESTACION_UBIGEO` 60 clasificaciones y `AUDITORIA_WEB`) y 7 tablas aisladas de identidad (`TELECOM_AUTH_OWNER`).
+- **MongoDB (`telecom_operaciones`, Replica Set `bd2rs`):** 6 colecciones de negocio × 60 documentos = **360 documentos** (**900 registros de negocio totales**), más `auditoria_web` con transacciones ACID multi-documento.
+
+## Resultado de la primera implementación (3 de noviembre)
 
 - Oracle: 9 tablas con 30 filas cada una, 270 filas en total.
 - La versión web añade dos tablas auxiliares: UBIGEO_PERU (1.893 códigos del catálogo INEI 2026) y ESTACION_UBIGEO (30 asociaciones de las estaciones de muestra). No forman parte de las nueve tablas de negocio originales. Consultar `UBICACIONES_Y_REPORTES.md`.

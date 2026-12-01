@@ -3,6 +3,9 @@
 @import './sidebar.css';
 @import './login.css';
 @import './dashboard.css';
+@import './integrity.css';
+@import './access.css';
+@import './performance.css';
 @import './modals.css';
 
 @theme inline {
